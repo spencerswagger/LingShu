@@ -104,44 +104,19 @@ onMounted(refreshCaptcha)
 
 <template>
   <div class="register-page">
-    <!-- 左：品牌区 -->
-    <aside class="brand">
-      <div class="brand-inner">
-        <div class="brand-head">
-          <span class="brand-mark">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path
-                d="M12 2 4 6.5v11L12 22l8-4.5v-11L12 2Zm0 2.6 5.6 3.15v6.5L12 17.4l-5.6-3.15v-6.5L12 4.6Zm-2.2 5.05L12 7.65l2.2 2v2.7L12 14.35l-2.2-2v-2.7Z"
-                fill="#fff"
-              />
-            </svg>
-          </span>
-          <span class="brand-name">AI网关</span>
-        </div>
+    <div class="aura" aria-hidden="true"></div>
+    <div class="grid" aria-hidden="true"></div>
 
-        <div class="brand-body">
-          <h1 class="brand-title">统一 AI 调用平面</h1>
-          <p class="brand-desc">
-            渠道接入 · 模型定价 · 令牌鉴权 · 智能路由 · 全链路计费，一处掌控
-          </p>
-          <ul class="brand-points">
-            <li>OpenAI 兼容统一网关入口</li>
-            <li>语义标签智能路由与会话亲和</li>
-            <li>国密加密与安全合规默认内置</li>
-          </ul>
-        </div>
+    <main class="register-main">
+      <!-- 真实品牌标识：public/brand/lockup.svg，放在背景上、卡片之外 -->
+      <img class="logo" src="/brand/lockup.svg" alt="灵枢 LingShu" />
 
-        <div class="brand-foot">© 2026 AI Gateway · Internal Console</div>
-      </div>
-    </aside>
-
-    <!-- 右：注册表单 -->
-    <main class="form-side">
-      <div class="form-box">
+      <div class="register-card">
         <div class="form-head">
           <div class="form-title">创建账号</div>
-          <div class="form-sub">注册成功后即可进入控制台</div>
+          <p class="form-sub">注册成功后即可进入控制台</p>
         </div>
+
         <el-form ref="formRef" :model="form" :rules="rules" size="large" @keyup.enter="onSubmit">
           <el-form-item prop="username">
             <el-input v-model="form.username" placeholder="用户名" clearable />
@@ -149,32 +124,48 @@ onMounted(refreshCaptcha)
           <el-form-item prop="password">
             <el-input v-model="form.password" type="password" placeholder="密码" show-password />
           </el-form-item>
-          <div class="field-hint">密码需至少 8 位，且包含字母、数字等至少两类字符</div>
-          <el-form-item prop="nickname" style="margin-top: 16px">
+          <div class="field-hint">密码需至少 8 位，且包含字母、数字、符号中的至少两类</div>
+          <el-form-item prop="nickname">
             <el-input v-model="form.nickname" placeholder="昵称（选填）" clearable />
           </el-form-item>
           <el-form-item prop="captchaCode">
             <div class="captcha-row">
               <el-input v-model="form.captchaCode" placeholder="验证码" clearable @keyup.enter="onSubmit" />
-              <img
+              <div
                 v-if="captcha.ImageDataURI"
-                class="captcha-img"
-                :src="captcha.ImageDataURI"
-                alt="验证码"
-                title="点击刷新"
+                class="captcha-wrap"
                 :class="{ 'is-loading': captchaLoading }"
                 @click="refreshCaptcha"
-              />
+              >
+                <img class="captcha-img" :src="captcha.ImageDataURI" alt="验证码" />
+                <!-- 默认不显示文字，悬停时出半透明蒙版提示刷新 -->
+                <div class="captcha-mask">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <path d="M21 3v6h-6" />
+                  </svg>
+                  点击刷新
+                </div>
+              </div>
               <span v-else class="captcha-placeholder" @click="refreshCaptcha">点击获取</span>
             </div>
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" class="login-btn" :loading="loading" @click="onSubmit">
-              注 册
-            </el-button>
+            <el-button type="primary" class="submit-btn" :loading="loading" @click="onSubmit">注 册</el-button>
           </el-form-item>
         </el-form>
-        <div class="form-sub back-login">
+
+        <div class="back-login">
           <el-link type="info" @click="router.push('/login')">返回登录</el-link>
         </div>
         <ErrorBubble v-if="errMsg || errReqId" :message="errMsg" :request-id="errReqId" />
@@ -185,146 +176,128 @@ onMounted(refreshCaptcha)
 
 <style scoped>
 .register-page {
-  display: flex;
+  position: relative;
   min-height: 100vh;
-  background: var(--bg);
-}
-
-/* ===== 品牌区 ===== */
-.brand {
-  flex: 1.1;
-  background:
-    radial-gradient(900px 520px at 8% 0%, rgba(99, 102, 241, 0.45) 0%, transparent 60%),
-    radial-gradient(700px 480px at 100% 100%, rgba(139, 92, 246, 0.30) 0%, transparent 55%),
-    linear-gradient(160deg, #171c3b 0%, #10142b 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  overflow: hidden;
+  background: #06080f;
+  padding: 40px 20px;
+  box-sizing: border-box;
 }
 
-.brand-inner {
-  max-width: 460px;
-  padding: 48px 32px;
-  display: flex;
-  flex-direction: column;
-  min-height: 78vh;
+/* 呼吸渐变光晕（与登录页一致） */
+.aura {
+  position: absolute;
+  width: 120vmax;
+  height: 120vmax;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    #4c6fe8 0%,
+    #7b5cf0 18%,
+    #101a30 32%,
+    #06080f 45%,
+    #06080f 55%,
+    #101a30 68%,
+    #4c6fe8 84%,
+    #4c6fe8 100%
+  );
+  filter: blur(90px);
+  opacity: 0.34;
+  animation: breathe 14s ease-in-out infinite, spin 46s linear infinite;
+  pointer-events: none;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.24;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.46;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+@keyframes spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg) scale(1.04);
+  }
+}
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(#ffffff08 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(70% 60% at 50% 45%, #000 0%, transparent 100%);
+  pointer-events: none;
 }
 
-.brand-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--brand-gradient);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.5);
-}
-
-.brand-name {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.brand-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 48px 0;
-}
-
-.brand-title {
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1.25;
-  margin: 0 0 16px;
-  letter-spacing: 0.5px;
-}
-
-.brand-desc {
-  font-size: 15px;
-  line-height: 1.8;
-  color: rgba(255, 255, 255, 0.72);
-  margin: 0 0 32px;
-}
-
-.brand-points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.brand-points li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.brand-points li::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--brand-gradient);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28);
-  flex-shrink: 0;
-}
-
-.brand-foot {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.35);
-}
-
-/* ===== 表单区 ===== */
-.form-side {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-}
-
-.form-box {
+.register-main {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  max-width: 380px;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+/* 大号 Logo：放在背景上，不再塞进卡片 */
+.logo {
+  width: 300px;
+  max-width: 82%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 30px rgba(76, 111, 232, 0.35));
+}
+
+.register-card {
+  width: 100%;
+  padding: 28px 28px 22px;
+  border-radius: 16px;
+  border: 1px solid #26324a;
+  background: linear-gradient(175deg, rgba(16, 23, 40, 0.92), rgba(9, 13, 21, 0.94));
+  box-shadow: 0 40px 90px -46px #4c6fe8aa, inset 0 1px #ffffff0a;
+  backdrop-filter: blur(10px);
 }
 
 .form-head {
-  margin-bottom: 28px;
+  text-align: center;
+  margin-bottom: 20px;
 }
-
 .form-title {
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 800;
-  color: var(--color-text);
+  color: var(--ink);
   letter-spacing: 0.3px;
 }
-
 .form-sub {
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--color-text-secondary);
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.field-hint {
+  margin: -4px 0 12px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
 }
 
-.field-hint {
-  margin-top: -8px;
-  margin-bottom: 8px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
+:deep(.el-form-item) {
+  margin-bottom: 16px;
+}
+:deep(.el-input__wrapper) {
+  background: #0b101c;
+  box-shadow: 0 0 0 1px #222c40 inset;
+}
+:deep(.el-input__inner) {
+  color: var(--ink);
 }
 
 .captcha-row {
@@ -333,53 +306,80 @@ onMounted(refreshCaptcha)
   gap: 12px;
   width: 100%;
 }
-
-.captcha-img {
-  width: 110px;
-  height: 40px;
-  border-radius: 8px;
-  border: 1px solid var(--color-border, #dcdfe6);
-  object-fit: cover;
+/* 验证码：白底 + 固定比例，PNG 透明底也能看清数字 */
+.captcha-wrap {
+  position: relative;
+  width: 120px;
+  height: 44px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid #26324a;
+  background: #fff;
   cursor: pointer;
   flex-shrink: 0;
-  opacity: 1;
-  transition: opacity 0.2s;
 }
-
-.captcha-img.is-loading {
-  opacity: 0.5;
+.captcha-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+  display: block;
+}
+.captcha-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgba(6, 8, 15, 0.56);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.captcha-wrap:hover .captcha-mask,
+.captcha-wrap:focus-visible .captcha-mask {
+  opacity: 1;
+}
+.captcha-wrap.is-loading {
+  opacity: 0.6;
   cursor: not-allowed;
 }
-
 .captcha-placeholder {
-  width: 110px;
-  height: 40px;
-  border-radius: 8px;
-  border: 1px dashed var(--color-border, #dcdfe6);
+  width: 120px;
+  height: 44px;
+  border-radius: 9px;
+  border: 1px dashed #26324a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  color: var(--color-text-secondary);
+  color: var(--ink-3);
   cursor: pointer;
   flex-shrink: 0;
 }
 
-.back-login {
-  margin-top: 16px;
-  text-align: center;
-}
-
-.login-btn {
+.submit-btn {
   width: 100%;
-  border-radius: 10px;
-  font-size: 15px;
+  height: 42px;
+  border-radius: 9px;
+  font-size: 14px;
   letter-spacing: 4px;
 }
 
-@media (max-width: 900px) {
-  .brand {
-    display: none;
+.back-login {
+  margin-top: 14px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .logo {
+    width: 220px;
+  }
+  .register-card {
+    padding: 22px 18px;
   }
 }
 </style>
