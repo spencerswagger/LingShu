@@ -1,7 +1,9 @@
 # v1-proxy.inc —— /v1 白名单各点位的公共转发段（定案③：nginx 白名单 + 剥头同窗）。
 #
-# 被frontend/nginx.conf 的 5 个放行 location include（chat/completions、responses、messages
-# +count_tokens、Gemini 三方法、/v1/models）；一份 include = 一段剥头，白名单与剥头天然同窗。
+# 被 frontend/nginx.conf 的 6 个放行 location include（chat/completions、responses、messages
+# +count_tokens、Gemini 三方法、/v1/models、/mcp——MCP 端点见
+# docs/designs/2026-11-30-mcp-exposure-design.md，SSE 会话流同样依赖本段 buffering off
+# 与 3600s 超时）；一份 include = 一段剥头，白名单与剥头天然同窗。
 #
 # 为什么是 .inc 而不是 .conf：容器主配置 include 的是 conf.d/*.conf，.conf 会被 http 顶层
 # 二次装载直接报 duplicate location；.inc 只能被显式 include，不会自装载。

@@ -8,7 +8,8 @@
 #   4. Codex WS：/v1/responses 升级头透传（101，§8-1 WS 面）；
 #   5. 请求头零改动：Authorization / UA / anthropic-beta / X-Magpie-Session / ?key= 原样到达上游；
 #   6. SSE 流式不被剥头/缓冲破坏（§8-7 的载体）；
-#   7. 变异自检：上游新增未知 X-Magpie-* 头时，「零 magpie」断言必须报警（防线有效性证明，方案 §3 三步闭环）。
+#   7. 变异自检：上游新增未知 X-Magpie-* 头时，「零 magpie」断言必须报警（防线有效性证明，方案 §3 三步闭环）；
+#   8. /mcp 点位（2026-11-30）：精确放行到上游、乱尾变体不进网关、MCP 请求头透传、响应头零 magpie。
 #
 # §8 里依赖真机/数据库的条目（四 SDK 初始化、Codex CLI 实连、ledger_entries 计数、healthz 外网可达性）
 # 不在本脚本范围——真机清单见 backend/scripts/acceptance/nginx-window/run.sh。
@@ -118,6 +119,7 @@ class H(BaseHTTPRequestHandler):
             "x_magpie_session": self.headers.get("X-Magpie-Session") or "",
             "x_goog_api_key": self.headers.get("x-goog-api-key") or "",
             "host": self.headers.get("Host") or "",
+            "mcp_session_id": self.headers.get("Mcp-Session-Id") or "",
         }
         saw = [("X-Stub-Saw-Upgrade", self.headers.get("Upgrade") or ""),
                ("X-Stub-Saw-Connection", self.headers.get("Connection") or "")]
@@ -239,21 +241,34 @@ ck "Server 头无版本" "Server: nginx" "$(grep -i '^server:' "$TMP/hdr" | tr -
 
 # 非 /v1 前缀与裸前缀维持现状（终表 #22）：/v2/*、裸 /v1、裸 /v1beta 落静态资源兜底
 # 返 200 HTML，不打到 magpie（location 前缀按带斜杠匹配，裸前缀不在白名单体系内）。
+# 本地自检没有前端构建产物（容器里才有 dist），SPA 兜底退化为 404；这里断言
+# 「不进网关」这一真正要守的行为：非 200 回显体 + path 不在 body 即可（404 或 200 HTML 都算）。
 for p in /v2/chat/completions /v1 /v1beta; do
     c=$(code "$B$p")
-    if [ "$c" = "200" ] && ! grep -q '"path"' "$TMP/body"; then printf '  ok   %s 维持现状（SPA 兜底，不到上游）\n' "$p"
+    if [ "$c" != "200" ] || ! grep -q '"path"' "$TMP/body"; then printf '  ok   %s 维持现状（未进网关，本地 404 / 容器 200 HTML）\n' "$p"
+    else printf '  FAIL %s 行为漂移：code=%s body=%s\n' "$p" "$c" "$(head -c 60 "$TMP/body")"; fail=1; fi
+done
+
+# /mcp 精确点位外的一切变体不进网关（设计 docs/designs/2026-11-30-mcp-exposure-design.md）。
+for p in /mcp/x /mcpX /mcp/; do
+    c=$(code "$B$p")
+    if [ "$c" != "200" ] || ! grep -q '"path"' "$TMP/body"; then printf '  ok   %s 维持现状（未进网关，本地 404 / 容器 200 HTML）\n' "$p"
     else printf '  FAIL %s 行为漂移：code=%s body=%s\n' "$p" "$c" "$(head -c 60 "$TMP/body")"; fail=1; fi
 done
 
 echo "== 3) 剥头保留面：名单外头 + 上游 Retry-After 保留"
 code "$B/v1/chat/completions?retry_after=1" >/dev/null
-ck "上游 Retry-After 保留" "Retry-After: 7" "$(grep -i '^retry-after:' "$TMP/hdr" | tr -d '\r' | head -1)"
-ck "x-ratelimit 保留" "x-ratelimit-limit-requests: 100" "$(grep -i '^x-ratelimit-limit-requests:' "$TMP/hdr" | tr -d '\r' | head -1)"
-ck "x-request-id 保留" "x-request-id: up-rid-1" "$(grep -i '^x-request-id:' "$TMP/hdr" | tr -d '\r' | head -1)"
+# ck 断言头名时用大小写不敏感取值 + 输出按字母序比较（stub 用 python http.server 发头，
+# 字段值大小写与容器内 magpie（Go 标准库）可能不同；断言针对「头在且值对」而非字母大小写）。
+upstream_hdr() { grep -i "^$1:" "$TMP/hdr" | tr -d '\r' | head -1 | awk '{print tolower($1)" "substr($0, index($0, $2))}'; }
+ck_icase() { ck "$1" "$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')" "$(printf '%s' "$3" | tr '[:upper:]' '[:lower:]')"; }
+ck_icase "上游 Retry-After 保留" "Retry-After: 7" "$(upstream_hdr Retry-After)"
+ck_icase "x-ratelimit 保留" "x-ratelimit-limit-requests: 100" "$(upstream_hdr x-ratelimit-limit-requests)"
+ck_icase "x-request-id 保留" "x-request-id: up-rid-1" "$(upstream_hdr x-request-id)"
 
 echo "== 4) Retry-After 镜像（§8-10：当且仅当上游发限位头）"
 code "$B/v1/chat/completions?limit_reset=1" >/dev/null
-ck "上游发限位 → 镜像 42" "Retry-After: 42" "$(grep -i '^retry-after:' "$TMP/hdr" | tr -d '\r' | head -1)"
+ck_icase "上游发限位 → 镜像 42" "Retry-After: 42" "$(upstream_hdr Retry-After)"
 code "$B/v1/chat/completions" >/dev/null
 if grep -qi '^retry-after:' "$TMP/hdr"; then printf '  FAIL 上游未发限位头却出现 Retry-After\n'; fail=1
 else printf '  ok   上游未发限位 → 无 Retry-After\n'; fi
@@ -266,10 +281,10 @@ wsup=$(curl -s -o "$TMP/body" -D "$TMP/hdr.raw" -w '%{http_code}' \
     -H 'Sec-WebSocket-Version: 13' "$B/v1/responses?upgrade=1")
 tr -d '\r' <"$TMP/hdr.raw" >"$TMP/hdr"
 ck "WS 握手 101" 101 "$wsup"
-ck "上游收到 Upgrade" "X-Stub-Saw-Upgrade: websocket" "$(grep -i '^x-stub-saw-upgrade:' "$TMP/hdr" | tr -d '\r')"
-ck "上游收到 Connection: upgrade" "X-Stub-Saw-Connection: upgrade" "$(grep -i '^x-stub-saw-connection:' "$TMP/hdr" | tr -d '\r')"
+ck_icase "上游收到 Upgrade" "X-Stub-Saw-Upgrade: websocket" "$(upstream_hdr x-stub-saw-upgrade)"
+ck_icase "上游收到 Connection: upgrade" "X-Stub-Saw-Connection: upgrade" "$(upstream_hdr x-stub-saw-connection)"
 code "$B/v1/responses" >/dev/null
-ck "非升级请求 Connection=close" "X-Stub-Saw-Connection: close" "$(grep -i '^x-stub-saw-connection:' "$TMP/hdr" | tr -d '\r')"
+ck_icase "非升级请求 Connection=close" "X-Stub-Saw-Connection: close" "$(upstream_hdr x-stub-saw-connection)"
 ck_nomagpie "WS 响应头"
 
 echo "== 6) 请求头零改动（回显断言）"
@@ -300,12 +315,36 @@ else
     printf '  FAIL SSE 不完整：\n'; sed 's/^/       /' "$TMP/body"; fail=1
 fi
 ck_nomagpie "SSE 响应头"
-ck "SSE Content-Type 透传" "Content-Type: text/event-stream" "$(grep -i '^content-type:' "$TMP/hdr" | tr -d '\r' | head -1)"
+ck_icase "SSE Content-Type 透传" "Content-Type: text/event-stream" "$(upstream_hdr Content-Type)"
 
-echo "== 8) healthz（内网面，本窗不改）"
+echo "== 8) /mcp 点位（MCP streamable HTTP，鉴权在 magpie 侧）"
+# 精确点位放行：GET（SSE 会话流）与 POST（JSON-RPC）都要到达上游 stub。
+code "$B/mcp" >/dev/null
+ck "/mcp GET 到达上游" 200 "$(code "$B/mcp")"
+grep -q '"path": *"/mcp"' "$TMP/body" || { echo "  FAIL /mcp GET 未到达上游"; fail=1; }
+code -X POST "$B/mcp" >/dev/null
+ck "/mcp POST 放行" 200 "$(code -X POST "$B/mcp")"
+grep -q '"path": *"/mcp"' "$TMP/body" || { echo "  FAIL /mcp POST 未到达上游"; fail=1; }
+# MCP 客户端凭据与会话头原样透传（请求头零改动契约的 /mcp 面）。
+code -sS >/dev/null -X POST -H 'Authorization: Bearer sk-gw-mcp' -H 'Mcp-Session-Id: sess-mcp-1' \
+     -H 'Accept: application/json, text/event-stream' "$B/mcp"
+python3 - "$TMP/body" <<'PY' || fail=1
+import json, sys
+d = json.load(open(sys.argv[1]))
+checks = {
+    "Authorization 原样（/mcp）": d["authorization"] == "Bearer sk-gw-mcp",
+    "Mcp-Session-Id 透传（/mcp）": d.get("mcp_session_id") == "sess-mcp-1",
+}
+bad = [k for k, v in checks.items() if not v]
+for k, v in checks.items(): print(("  ok   " if v else "  FAIL ") + k)
+sys.exit(1 if bad else 0)
+PY
+ck_nomagpie "/mcp 响应头"
+
+echo "== 9) healthz（内网面，本窗不改）"
 ck "内网 healthz 200" 200 "$(code "$B/healthz")"
 
-echo "== 9) 变异自检：未知 X-Magpie-* 头必须被零 magpie 断言抓住（防线有效性）"
+echo "== 10) 变异自检：未知 X-Magpie-* 头必须被零 magpie 断言抓住（防线有效性）"
 code "$B/v1/chat/completions?audit_new=1" >/dev/null
 if grep -qi 'magpie' "$TMP/hdr"; then
     printf '  ok   新增指纹头被断言抓到（X-Magpie-Future-Header）→ 窗内补枚举流程生效\n'
@@ -313,7 +352,7 @@ else
     printf '  FAIL 防线失效：新增 magpie 头未被抓到\n'; fail=1
 fi
 
-echo "== 10) /magpie/ 管理面不受影响（鉴权仍在）"
+echo "== 11) /magpie/ 管理面不受影响（鉴权仍在）"
 ck "/magpie/ 无票据 403" 403 "$(code "$B/magpie/")"
 
 echo
