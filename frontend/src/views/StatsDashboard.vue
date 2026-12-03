@@ -377,14 +377,15 @@ const fmtTime = (iso: string) => {
   return d.toLocaleTimeString('zh-CN', { hour12: false })
 }
 
-// ===== 图表主题 =====
+// ===== 图表主题（深色）=====
+// 与 theme.css 的石墨底一致：浅色文字 + 深色网格，否则坐标轴/图例在深色页面上不可见。
 const C = {
-  primary: '#4f46e5',
-  violet: '#7c3aed',
-  text: '#101828',
-  sub: '#667085',
-  grid: '#eef0f6',
-  series: ['#4f46e5', '#8b5cf6', '#06b6d4', '#f79009', '#12b76a', '#f04438'],
+  primary: '#4c6fe8',
+  violet: '#a78bfa',
+  text: '#e9eefb',
+  sub: '#a2adc6',
+  grid: '#1b2331',
+  series: ['#4c6fe8', '#a78bfa', '#22b8cf', '#f79009', '#12b76a', '#f04438'],
 }
 const axisCommon = {
   axisLine: { lineStyle: { color: C.grid } },
@@ -392,10 +393,10 @@ const axisCommon = {
   axisLabel: { color: C.sub, fontSize: 11 },
 }
 const tooltipCommon = {
-  backgroundColor: 'rgba(255,255,255,0.96)',
-  borderColor: C.grid,
+  backgroundColor: 'rgba(16,23,40,0.96)',
+  borderColor: '#28334a',
   textStyle: { color: C.text, fontSize: 12 },
-  extraCssText: 'box-shadow:0 6px 20px rgba(16,24,40,0.12);border-radius:8px;',
+  extraCssText: 'box-shadow:0 6px 20px rgba(0,0,0,0.5);border-radius:8px;',
 }
 
 // ===== ① 首屏大数字 =====
@@ -572,8 +573,8 @@ const trendMetricName = computed(() =>
   trendMetric.value === 'tokens' ? 'Token' : trendMetric.value === 'credits' ? '积分' : '请求数',
 )
 const HOUR_SLOTS = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`)
-// 颜色按 Offset 递增：今天的线最深，越往前越浅。
-const TREND_COLORS = ['#4f46e5', '#a5b4fc', '#c4b5fd', '#e9d5ff', '#94a3b8', '#cbd5e1', '#e2e8f0']
+// 颜色按 Offset 递增：今天的线最亮，越往前越暗（深色底上「越旧越暗」才符合直觉）。
+const TREND_COLORS = ['#6b88ee', '#5a74d8', '#4a60b8', '#3d4f96', '#334174', '#2a3556', '#232c46']
 
 interface TrendSeries {
   label: string
@@ -953,7 +954,7 @@ const compositionOption = computed<EChartsCoreOption>(() => {
         radius: ['48%', '72%'],
         center: ['50%', '44%'],
         avoidLabelOverlap: true,
-        itemStyle: { borderColor: '#fff', borderWidth: 2 },
+        itemStyle: { borderColor: '#0d1220', borderWidth: 2 },
         label: { show: false },
         color: C.series,
         data: items.length ? items : [{ name: '暂无数据', value: 0 }],
@@ -1450,7 +1451,7 @@ const modeLabel = (m: string) =>
   font-size: 12px;
   font-weight: 600;
   color: var(--color-success);
-  background: #e8f8f0;
+  background: rgba(95, 158, 110, 0.16);
   padding: 5px 12px;
   border-radius: 999px;
 }
@@ -1514,8 +1515,8 @@ const modeLabel = (m: string) =>
   color: var(--brand-primary);
   flex-shrink: 0;
 }
-.big-glyph[data-tone='violet'] { background: #f5f3ff; color: #7c3aed; }
-.big-glyph[data-tone='info'] { background: #f0f9ff; color: #0284c7; }
+.big-glyph[data-tone='violet'] { background: rgba(124, 58, 237, 0.18); color: #b39dff; }
+.big-glyph[data-tone='info'] { background: rgba(2, 132, 199, 0.18); color: #7cc7f5; }
 .big-label {
   font-size: 13px;
   color: var(--color-text-secondary);
@@ -1532,8 +1533,8 @@ const modeLabel = (m: string) =>
   cursor: default;
   white-space: nowrap;
 }
-.win-tag[data-tone='violet'] { background: #f5f3ff; color: #7c3aed; }
-.win-tag[data-tone='info'] { background: #f0f9ff; color: #0284c7; }
+.win-tag[data-tone='violet'] { background: rgba(124, 58, 237, 0.18); color: #b39dff; }
+.win-tag[data-tone='info'] { background: rgba(2, 132, 199, 0.18); color: #7cc7f5; }
 .big-value {
   font-size: 32px;
   font-weight: 800;
@@ -1645,7 +1646,7 @@ const modeLabel = (m: string) =>
   white-space: nowrap;
 }
 .mini-value[data-tone='ok'] { color: var(--color-success); }
-.mini-value[data-tone='info'] { color: #0284c7; }
+.mini-value[data-tone='info'] { color: #7cc7f5; }
 /* 后端未提供的指标：值位显示 — + 「待后端」小标，不自己造数 */
 .mini-value[data-pending='true'] {
   color: var(--color-text-tertiary);
@@ -1659,7 +1660,7 @@ const modeLabel = (m: string) =>
   font-weight: 500;
   padding: 1px 6px;
   border-radius: 999px;
-  background: #f2f4f7;
+  background: rgba(255, 255, 255, 0.06);
   color: var(--color-text-tertiary);
 }
 .unmatched-note {
@@ -1711,7 +1712,7 @@ const modeLabel = (m: string) =>
   white-space: nowrap;
 }
 .win-chip { background: var(--brand-primary-soft); color: var(--brand-primary); }
-.gran-chip { background: #f2f4f7; color: var(--color-text-secondary); }
+.gran-chip { background: rgba(255, 255, 255, 0.06); color: var(--color-text-secondary); }
 .trend-legend {
   display: flex;
   gap: 12px;
@@ -1737,7 +1738,7 @@ const modeLabel = (m: string) =>
   gap: 10px;
 }
 .model-card {
-  background: #fafbfd;
+  background: var(--panel-2);
   border: 1px solid var(--color-border);
   border-radius: 10px;
   padding: 12px 14px;
@@ -1763,12 +1764,12 @@ const modeLabel = (m: string) =>
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #f0f1f4;
+  background: rgba(255, 255, 255, 0.06);
   color: var(--color-text-tertiary);
   flex-shrink: 0;
 }
 .model-state[data-active='true'] {
-  background: #e8f8f0;
+  background: rgba(95, 158, 110, 0.16);
   color: var(--color-success);
 }
 .model-row {
@@ -1834,8 +1835,8 @@ const modeLabel = (m: string) =>
 
 /* ===== ④ 实时区 ===== */
 .live-block {
-  background: linear-gradient(160deg, #eef0ff, #f8fafc);
-  border: 1px solid #dde1f5;
+  background: linear-gradient(160deg, rgba(76, 111, 232, 0.10), rgba(13, 18, 32, 0.6));
+  border: 1px solid #23304a;
   border-radius: var(--radius-m);
   padding: 14px 16px;
   margin-bottom: 14px;
@@ -1888,7 +1889,7 @@ const modeLabel = (m: string) =>
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: #fafbfd;
+  background: var(--panel-2);
   border: 1px solid var(--color-border);
   border-radius: 10px;
   padding: 12px 14px;
@@ -1899,11 +1900,11 @@ const modeLabel = (m: string) =>
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-card);
 }
-.xcard[data-idle='true'] { background: #f7f8fa; }
+.xcard[data-idle='true'] { background: #0a0e18; }
 /* 离开中（淡出）卡片：同一节点就地变暗 + 虚线边，不参与计数；到 ExitedAt+FadeWindow 后节点被移除 */
 .xcard.is-fading {
   opacity: 0.62;
-  background: #f8f9fb;
+  background: #0a0e18;
   border-style: dashed;
   filter: saturate(0.7);
 }
@@ -1912,8 +1913,8 @@ const modeLabel = (m: string) =>
   transition: opacity 0.4s ease;
 }
 .xcard-badge[data-fading='true'] {
-  background: #fff4e5;
-  color: #b54708;
+  background: rgba(201, 162, 39, 0.18);
+  color: #e0b94a;
 }
 .live-fade-note {
   font-size: 11px;
@@ -1943,13 +1944,13 @@ const modeLabel = (m: string) =>
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #e8f8f0;
+  background: rgba(95, 158, 110, 0.16);
   color: var(--color-success);
   white-space: nowrap;
   flex-shrink: 0;
 }
 .xcard-badge[data-idle='true'] {
-  background: #f0f1f4;
+  background: rgba(255, 255, 255, 0.06);
   color: var(--color-text-tertiary);
 }
 .xcard-stats {

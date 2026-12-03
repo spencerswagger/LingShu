@@ -1,6 +1,36 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
+// 全部路由组件静态导入（同步打包进主包），不再按需拆分 chunk。
+// 原因：本项目部署在 CDN 之后，版本更新后旧的哈希分块会立即消失，
+// 而仍在浏览的页面按需拉取 /assets/*.js 会 404/521，表现为「点注册/新增用户没反应」。
+// 进入时一次性加载可彻底消除运行时二次请求分块的问题。
+import Login from '@/views/Login.vue'
+import Register from '@/views/Register.vue'
+import AdminLayout from '@/layouts/AdminLayout.vue'
+import DevLayout from '@/layouts/DevLayout.vue'
+import StatsDashboard from '@/views/StatsDashboard.vue'
+import Topology from '@/views/admin/v2/Topology.vue'
+import Subscriptions from '@/views/admin/v2/Subscriptions.vue'
+import Ledger from '@/views/admin/v2/Ledger.vue'
+import ModelList from '@/views/admin/ModelList.vue'
+import ModelCreate from '@/views/admin/ModelCreate.vue'
+import ModelEdit from '@/views/admin/ModelEdit.vue'
+import UserList from '@/views/admin/UserList.vue'
+import UserCreate from '@/views/admin/UserCreate.vue'
+import UserDetail from '@/views/admin/UserDetail.vue'
+import AdminTokenList from '@/views/admin/AdminTokenList.vue'
+import BillingQuery from '@/views/admin/BillingQuery.vue'
+import BillingDetail from '@/views/admin/BillingDetail.vue'
+import BillingConfig from '@/views/admin/BillingConfig.vue'
+import AnnouncementList from '@/views/admin/AnnouncementList.vue'
+import AnnouncementEdit from '@/views/admin/AnnouncementEdit.vue'
+import DevTokenList from '@/views/dev/TokenList.vue'
+import DevTokenDetail from '@/views/dev/TokenDetail.vue'
+import DevAnnouncementList from '@/views/dev/AnnouncementList.vue'
+import ChangePassword from '@/views/ChangePassword.vue'
+import Forbidden from '@/views/Forbidden.vue'
+
 // 路由表：/login、/register 公开；/admin/* 仅 ADMIN；/dev/* 仅 DEVELOPER
 const router = createRouter({
   history: createWebHistory(),
@@ -8,30 +38,30 @@ const router = createRouter({
     {
       path: '/login',
       name: 'login',
-      component: () => import('@/views/Login.vue'),
+      component: Login,
     },
     {
       path: '/register',
       name: 'register',
-      component: () => import('@/views/Register.vue'),
+      component: Register,
     },
     {
       path: '/admin',
-      component: () => import('@/layouts/AdminLayout.vue'),
+      component: AdminLayout,
       meta: { roles: ['ADMIN'] },
       children: [
         { path: '', redirect: '/admin/dashboard' },
         {
           path: 'dashboard',
           name: 'admin-dashboard',
-          component: () => import('@/views/StatsDashboard.vue'),
+          component: StatsDashboard,
           meta: { title: '统计' },
         },
         // ===== V2 运营台（阶段三）=====
         // 与阶段二后端接口一一对应；接口未上线时页面自行出空态（不弹红条、不显示 0）。
-        { path: 'topology', name: 'admin-topology', component: () => import('@/views/admin/v2/Topology.vue'), meta: { title: '拓扑' } },
-        { path: 'subscriptions', name: 'admin-subscriptions', component: () => import('@/views/admin/v2/Subscriptions.vue'), meta: { title: '订阅' } },
-        { path: 'ledger', name: 'admin-ledger', component: () => import('@/views/admin/v2/Ledger.vue'), meta: { title: '账本' } },
+        { path: 'topology', name: 'admin-topology', component: Topology, meta: { title: '拓扑' } },
+        { path: 'subscriptions', name: 'admin-subscriptions', component: Subscriptions, meta: { title: '订阅' } },
+        { path: 'ledger', name: 'admin-ledger', component: Ledger, meta: { title: '账本' } },
         { path: 'reconcile', redirect: '/admin/billings' },
         { path: 'pnl', redirect: '/admin/reconcile' },
         // 渠道族（渠道 / 渠道协议 / 渠道密钥 / 渠道模型）与标签、服务状态页在 V2 整体下线：
@@ -42,64 +72,64 @@ const router = createRouter({
         { path: 'tags/:pathMatch(.*)*', redirect: '/admin/topology' },
         { path: 'service-status', redirect: '/admin/topology' },
         // 模型（Auto 模型族已与渠道族同批退役：页内切换与 Auto 页一并删除，这里只剩对外模型列表）
-        { path: 'models', name: 'admin-models', component: () => import('@/views/admin/ModelList.vue'), meta: { title: '模型' } },
-        { path: 'models/create', name: 'admin-model-create', component: () => import('@/views/admin/ModelCreate.vue'), meta: { title: '新建模型' } },
-        { path: 'models/:id/edit', name: 'admin-model-edit', component: () => import('@/views/admin/ModelEdit.vue'), meta: { title: '编辑模型' } },
+        { path: 'models', name: 'admin-models', component: ModelList, meta: { title: '模型' } },
+        { path: 'models/create', name: 'admin-model-create', component: ModelCreate, meta: { title: '新建模型' } },
+        { path: 'models/:id/edit', name: 'admin-model-edit', component: ModelEdit, meta: { title: '编辑模型' } },
         // Auto 模型（auto_models / auto_model_members，0024 删表、接口 410）整体下线：
         // 与渠道族同一套「1 行老书签兜底」，落到对外模型列表，不留死链。
         { path: 'auto-models/:pathMatch(.*)*', redirect: '/admin/models' },
         // 用户管理
-        { path: 'users', name: 'admin-users', component: () => import('@/views/admin/UserList.vue'), meta: { title: '用户' } },
-        { path: 'users/create', name: 'admin-user-create', component: () => import('@/views/admin/UserCreate.vue'), meta: { title: '新建用户' } },
-        { path: 'users/:id', name: 'admin-user-detail', component: () => import('@/views/admin/UserDetail.vue'), meta: { title: '用户详情' } },
+        { path: 'users', name: 'admin-users', component: UserList, meta: { title: '用户' } },
+        { path: 'users/create', name: 'admin-user-create', component: UserCreate, meta: { title: '新建用户' } },
+        { path: 'users/:id', name: 'admin-user-detail', component: UserDetail, meta: { title: '用户详情' } },
         // 令牌管理
-        { path: 'tokens', name: 'admin-tokens', component: () => import('@/views/admin/AdminTokenList.vue'), meta: { title: '令牌' } },
+        { path: 'tokens', name: 'admin-tokens', component: AdminTokenList, meta: { title: '令牌' } },
         // 会话管理（V2 下线：新链路不写 sessions，Spec §1.2）——只留老书签兜底，菜单已摘除。
         { path: 'sessions/:pathMatch(.*)*', redirect: '/admin/dashboard' },
         // 账单
-        { path: 'billings', name: 'admin-billings', component: () => import('@/views/admin/BillingQuery.vue'), meta: { title: '账单' } },
-        { path: 'billings/:id', name: 'admin-billing-detail', component: () => import('@/views/admin/BillingDetail.vue'), meta: { title: '账单详情' } },
+        { path: 'billings', name: 'admin-billings', component: BillingQuery, meta: { title: '账单' } },
+        { path: 'billings/:id', name: 'admin-billing-detail', component: BillingDetail, meta: { title: '账单详情' } },
         // 系统管理（系统级全局配置统一铺在这一页）
-        { path: 'system', name: 'admin-system', component: () => import('@/views/admin/BillingConfig.vue'), meta: { title: '系统' } },
+        { path: 'system', name: 'admin-system', component: BillingConfig, meta: { title: '系统' } },
         { path: 'system/config', redirect: '/admin/system' },
         { path: 'system/gateway', redirect: '/admin/system' },
         // 成本（V1 页 JOIN channel_keys/channels，0024 后必 500）：由盈亏页取代（Spec §1.2），
         // 老书签兜底到盈亏，菜单已摘除。
         { path: 'cost/:pathMatch(.*)*', redirect: '/admin/pnl' },
         // 公告
-        { path: 'announcements', name: 'admin-announcements', component: () => import('@/views/admin/AnnouncementList.vue'), meta: { title: '公告' } },
-        { path: 'announcements/create', name: 'admin-announcement-create', component: () => import('@/views/admin/AnnouncementEdit.vue'), meta: { title: '新建公告' } },
-        { path: 'announcements/:id', name: 'admin-announcement-edit', component: () => import('@/views/admin/AnnouncementEdit.vue'), meta: { title: '编辑公告' } },
+        { path: 'announcements', name: 'admin-announcements', component: AnnouncementList, meta: { title: '公告' } },
+        { path: 'announcements/create', name: 'admin-announcement-create', component: AnnouncementEdit, meta: { title: '新建公告' } },
+        { path: 'announcements/:id', name: 'admin-announcement-edit', component: AnnouncementEdit, meta: { title: '编辑公告' } },
       ],
     },
     {
       path: '/dev',
-      component: () => import('@/layouts/DevLayout.vue'),
+      component: DevLayout,
       meta: { roles: ['DEVELOPER'] },
       children: [
         { path: '', redirect: '/dev/dashboard' },
         {
           path: 'dashboard',
           name: 'dev-dashboard',
-          component: () => import('@/views/StatsDashboard.vue'),
+          component: StatsDashboard,
           meta: { title: '统计' },
         },
         {
           path: 'tokens',
           name: 'dev-tokens',
-          component: () => import('@/views/dev/TokenList.vue'),
+          component: DevTokenList,
           meta: { title: '令牌' },
         },
         {
           path: 'tokens/:id',
           name: 'dev-token-detail',
-          component: () => import('@/views/dev/TokenDetail.vue'),
+          component: DevTokenDetail,
           meta: { title: '令牌详情' },
         },
         {
           path: 'models',
           name: 'dev-model-list',
-          component: () => import('@/views/admin/ModelList.vue'),
+          component: ModelList,
           meta: { title: '模型' },
           props: { mode: 'self' },
         },
@@ -112,20 +142,20 @@ const router = createRouter({
         {
           path: 'announcements',
           name: 'dev-announcements',
-          component: () => import('@/views/dev/AnnouncementList.vue'),
+          component: DevAnnouncementList,
           meta: { title: '公告' },
         },
         {
           path: 'billings',
           name: 'dev-billings',
-          component: () => import('@/views/admin/BillingQuery.vue'),
+          component: BillingQuery,
           meta: { title: '账单' },
           props: { mode: 'self' },
         },
         {
           path: 'billings/:id',
           name: 'dev-billing-detail',
-          component: () => import('@/views/admin/BillingDetail.vue'),
+          component: BillingDetail,
           meta: { title: '账单详情' },
           props: { mode: 'self' },
         },
@@ -137,10 +167,10 @@ const router = createRouter({
     {
       path: '/change-password',
       name: 'change-password',
-      component: () => import('@/views/ChangePassword.vue'),
+      component: ChangePassword,
     },
     // 403 / 兜底
-    { path: '/403', name: 'forbidden', component: () => import('@/views/Forbidden.vue') },
+    { path: '/403', name: 'forbidden', component: Forbidden },
     { path: '/:pathMatch(.*)*', redirect: '/login' },
   ],
 })

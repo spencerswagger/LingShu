@@ -267,13 +267,13 @@ function fmt(n: number | undefined) {
   border: 1px solid var(--color-border);
 }
 .trail-eq.is-ok {
-  background: #f2fcf5;
-  border-color: #b7ebc6;
+  background: rgba(95, 158, 110, 0.14);
+  border-color: #2f5a3d;
 }
 .trail-eq.is-bad {
-  background: #fef3f2;
-  border-color: #fecdca;
-  color: #b42318;
+  background: rgba(196, 85, 63, 0.14);
+  border-color: #6b322a;
+  color: #f08a7a;
 }
 .trail-flows {
   margin-top: 8px;
