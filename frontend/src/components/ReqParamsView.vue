@@ -255,12 +255,12 @@ function copy(text: string) {
   line-height: 1.5;
 }
 .rp-clip-tag.is-omitted {
-  background: #fde5bc;
-  color: #b35c00;
+  background: rgba(240, 144, 9, 0.20);
+  color: #f0a94a;
 }
 .rp-clip-tag.is-dropped {
-  background: #fcd5d2;
-  color: #b42318;
+  background: rgba(244, 63, 94, 0.18);
+  color: #f08a7a;
 }
 .rp-clip-tag.is-redacted {
   background: var(--el-color-info-light-9, #f0f1f4);

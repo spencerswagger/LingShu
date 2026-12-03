@@ -132,7 +132,7 @@ async function onSubmit() {
 }
 .form-actions {
   margin-top: 16px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--line);
   padding-top: 16px;
 }
 </style>

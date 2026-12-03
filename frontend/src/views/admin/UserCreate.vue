@@ -5,6 +5,18 @@ import { ElMessage } from 'element-plus'
 import { createUser } from '@/api/admin'
 import ErrorBubble from '@/components/ErrorBubble.vue'
 
+// 后端口令规则：≥8 位且至少包含小写/大写/数字/符号中的两类。
+function passwordClassCount(pwd: string): number {
+  let lower = false, upper = false, digit = false, symbol = false
+  for (const ch of pwd) {
+    if (ch >= 'a' && ch <= 'z') lower = true
+    else if (ch >= 'A' && ch <= 'Z') upper = true
+    else if (ch >= '0' && ch <= '9') digit = true
+    else symbol = true
+  }
+  return [lower, upper, digit, symbol].filter(Boolean).length
+}
+
 const router = useRouter()
 const saving = ref(false)
 const errInfo = ref<{ message: string; requestId: string }>({ message: '', requestId: '' })
@@ -20,6 +32,11 @@ const form = reactive({
 async function onSubmit() {
   if (!form.username.trim()) return ElMessage.warning('请填写用户名')
   if (!form.password) return ElMessage.warning('请填写密码')
+  // 与后端 validatePasswordStrength 保持一致：≥8 位且至少两类字符。
+  // 前端先拦一次，避免提交后才看到后端报错、误以为「点了没反应」。
+  if (form.password.length < 8 || passwordClassCount(form.password) < 2) {
+    return ElMessage.warning('密码至少 8 位，且需包含字母、数字、符号中的至少两类')
+  }
 
   saving.value = true
   errInfo.value = { message: '', requestId: '' }
@@ -53,6 +70,7 @@ async function onSubmit() {
         </el-form-item>
         <el-form-item label="密码" required>
           <el-input v-model="form.password" type="password" show-password placeholder="初始登录密码" />
+          <div class="field-hint">密码需至少 8 位，且包含字母、数字、符号中的至少两类</div>
         </el-form-item>
         <el-form-item label="角色" required>
           <el-radio-group v-model="form.role">

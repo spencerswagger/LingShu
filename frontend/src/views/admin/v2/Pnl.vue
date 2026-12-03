@@ -317,13 +317,13 @@ const chartOption = computed(() => {
   background: #0b101c;
 }
 .identity.is-ok {
-  border-color: #b7ebc6;
+  border-color: #2f5a3d;
   background: rgba(95,158,110,.1);
 }
 .identity.is-bad {
-  border-color: #fecdca;
+  border-color: #6b322a;
   background: rgba(196,85,63,.1);
-  color: #b42318;
+  color: #f08a7a;
 }
 .neg {
   color: var(--color-danger);

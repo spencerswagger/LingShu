@@ -570,8 +570,8 @@ function fixBy(reason: BlockReasonCode) {
   padding: 8px 12px;
   border-radius: var(--radius-s);
   background: rgba(201,162,39,.08);
-  border: 1px solid #ffe0a3;
-  color: #8a5a00;
+  border: 1px solid #6b5520;
+  color: #e0b94a;
   font-size: 13px;
 }
 .sub {
@@ -629,11 +629,11 @@ function fixBy(reason: BlockReasonCode) {
   background: #0b101c;
 }
 .verdict.is-ok {
-  border-color: #b7ebc6;
+  border-color: #2f5a3d;
   background: rgba(95,158,110,.1);
 }
 .verdict.is-block {
-  border-color: #ffd8a8;
+  border-color: #6b5520;
   background: rgba(201,162,39,.06);
 }
 .verdict-head {

@@ -275,7 +275,8 @@ const crumbBack = computed(() => {
 }
 
 .main {
-  padding: 0;
+  /* 与管理端保持一致的内容边距，避免开发端页面贴边、与管理端不对齐 */
+  padding: 20px clamp(16px, 2.2vw, 40px) 40px;
   overflow: auto;
 }
 </style>

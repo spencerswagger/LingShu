@@ -278,11 +278,11 @@ async function copy(text: string) {
 }
 .fresh.is-warn {
   background: rgba(201,162,39,.08);
-  border-color: #ffe0a3;
+  border-color: #6b5520;
 }
 .fresh.is-danger {
   background: rgba(196,85,63,.1);
-  border-color: #fecdca;
+  border-color: #6b322a;
 }
 .fresh-item {
   display: inline-flex;
