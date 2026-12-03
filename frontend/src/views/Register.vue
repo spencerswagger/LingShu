@@ -279,14 +279,14 @@ onMounted(refreshCaptcha)
 }
 .form-sub {
   margin: 8px 0 0;
-  font-size: 12.5px;
-  color: var(--ink-3);
+  font-size: 13px;
+  color: var(--ink-2);
 }
 .field-hint {
   margin: -4px 0 12px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.6;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 :deep(.el-form-item) {
@@ -355,8 +355,8 @@ onMounted(refreshCaptcha)
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  color: var(--ink-3);
+  font-size: 12.5px;
+  color: var(--ink-2);
   cursor: pointer;
   flex-shrink: 0;
 }
