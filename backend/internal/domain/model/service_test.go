@@ -18,6 +18,9 @@ import (
 	"github.com/team/llmgateway/internal/pkg/resp"
 )
 
+// saleV2IDsQ 与 store.SaleV2IDs 一致（SyncPrices 先查 v2 行再列模型），供构造 mock 期望。
+const saleV2IDsQ = `SELECT id FROM external_models WHERE sale_v2 IS NOT NULL AND sale_v2 <> 'null'::jsonb AND deleted_at IS NULL`
+
 func saleRates() billing.Rates {
 	return billing.Rates{"input": 1, "output": 2, "cache_read": 0.1}
 }
@@ -285,6 +288,10 @@ func TestService_PriceReferenceNotFound(t *testing.T) {
 func TestService_ApplyPrice(t *testing.T) {
 	s, mock := mockService(t)
 	now := time.Now()
+	// v2 判存先行（非 v2 → nil，继续旧三段路径）。
+	mock.ExpectQuery(regexp.QuoteMeta(`SELECT sale_v2 FROM external_models WHERE id = $1 AND deleted_at IS NULL`)).
+		WithArgs(int64(1)).
+		WillReturnRows(sqlmock.NewRows([]string{"sale_v2"}).AddRow(nil))
 	mock.ExpectQuery(regexp.QuoteMeta(`SELECT ` + cols + ` FROM external_models WHERE id = $1`)).
 		WithArgs(int64(1)).
 		WillReturnRows(extRow(&ExternalModel{ID: 1, ExternalName: "qw-max", Enabled: true, SaleRates: saleRates(), CreatedAt: now, UpdatedAt: now}, `{"input":1,"output":2,"cache_read":0.1}`))
@@ -405,6 +412,7 @@ func TestService_SyncPrices_InvalidatesEvenOnError(t *testing.T) {
 	listQ := `SELECT ` + cols + ` FROM external_models WHERE deleted_at IS NULL ORDER BY id ASC`
 	rows := extRow(&ExternalModel{ID: 1, ExternalName: "a", CreatedAt: now, UpdatedAt: now}, `{"input":1}`)
 	rows.AddRow(int64(2), "b", "", true, `{"input":1}`, nil, nil, `[]`, nil, nil, now, now)
+	mock.ExpectQuery(regexp.QuoteMeta(saleV2IDsQ)).WillReturnRows(sqlmock.NewRows([]string{"id"}))
 	mock.ExpectQuery(regexp.QuoteMeta(listQ)).WillReturnRows(rows)
 	// 第 1 行成功写入。
 	mock.ExpectExec(regexp.QuoteMeta(`UPDATE external_models SET sale_rates=$1, updated_at=now() WHERE id=$2`)).
@@ -444,6 +452,7 @@ func TestService_SyncPrices_SuccessInvalidatesOnce(t *testing.T) {
 	rows := extRow(&ExternalModel{ID: 1, ExternalName: "a", CreatedAt: now, UpdatedAt: now}, `{"input":1}`)
 	rows.AddRow(int64(2), "b", "", true, `{"input":1}`, nil, nil, `[]`, nil, nil, now, now)
 	rows.AddRow(int64(3), "c", "", true, `{"input":1}`, nil, nil, `[]`, nil, nil, now, now)
+	mock.ExpectQuery(regexp.QuoteMeta(saleV2IDsQ)).WillReturnRows(sqlmock.NewRows([]string{"id"}))
 	mock.ExpectQuery(regexp.QuoteMeta(listQ)).WillReturnRows(rows)
 
 	// 两行成功写入（a/b）；c 无参考价不触发写。
@@ -491,6 +500,7 @@ func TestService_SyncPrices_AllSkippedNoInvalidate(t *testing.T) {
 	listQ := `SELECT ` + cols + ` FROM external_models WHERE deleted_at IS NULL ORDER BY id ASC`
 	rows := extRow(&ExternalModel{ID: 1, ExternalName: "a", CreatedAt: now, UpdatedAt: now}, `{"input":1}`)
 	rows.AddRow(int64(2), "b", "", true, `{"input":1}`, nil, nil, `[]`, nil, nil, now, now)
+	mock.ExpectQuery(regexp.QuoteMeta(saleV2IDsQ)).WillReturnRows(sqlmock.NewRows([]string{"id"}))
 	mock.ExpectQuery(regexp.QuoteMeta(listQ)).WillReturnRows(rows)
 
 	// 预置缓存条目：全部跳过时不得被清空。

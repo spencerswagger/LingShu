@@ -3,6 +3,7 @@ package model
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -410,7 +411,26 @@ func (s *Service) CreateModel(ctx context.Context, in ExternalModelInput) (*Exte
 	return created, nil
 }
 
-// UpdateModel 更新对外模型。不存在 → 40401；对外名冲突（改到其它已存在名）→ 40901。
+// ErrV2ModelLegacyRates v2 模型上的三段价写入（40901）：v2 生效时 sale_rates 归档只读，
+// 手改三段不会参与计费——放行会让运营误以为改价成功。401/409 语义：换路径（应用参考价
+// /恢复三段口径）可解，不是服务故障。
+func ErrV2ModelLegacyRates() *APIError {
+	return errConflict("该模型已切换 v2 目录价，三段价不参与计费；请用「应用参考价」更新 v2 价，或先「恢复三段口径」")
+}
+
+// isV2Priced 报告模型当前是否生效 v2 售价口径（sale_v2 存在且可解析）。
+// 供写路径拦截三段价修改（v2 生效时 sale_rates 不参与计费，静默接受 = 假改价）。
+func (s *Service) isV2Priced(ctx context.Context, id int64) bool {
+	raw, err := s.store.GetSaleV2(ctx, id)
+	if err != nil || len(raw) == 0 || string(raw) == "null" {
+		return false
+	}
+	_, e := billing.V2PricesFromTree(raw)
+	return e == nil
+}
+
+// UpdateModel 更新对外模型。不存在 → 40401；对外名冲突（改到其它已存在名）→ 40901；
+// v2 模型上修改三段价/时段/分档 → 40901（v2 行不参与这些字段的计费，避免假改价）。
 func (s *Service) UpdateModel(ctx context.Context, id int64, in ExternalModelInput) (*ExternalModel, error) {
 	if err := s.validateInput(in); err != nil {
 		return nil, err
@@ -421,6 +441,15 @@ func (s *Service) UpdateModel(ctx context.Context, id int64, in ExternalModelInp
 			return nil, errNotFound("模型不存在")
 		}
 		return nil, fmt.Errorf("get external model: %w", err)
+	}
+	// v2 生效时三段价/时段/分档都不参与计费：手改只会造成「页面改了、实际没变」，
+	// 统一 409 引导走 apply-catalog / revert-legacy。
+	if s.isV2Priced(ctx, id) {
+		if !ratesEqual(in.SaleRates, existing.SaleRates) ||
+			!timeConfigEqual(in.TimeConfig, existing.TimeConfig) ||
+			!tiersEqual(in.ContextTiers, existing.ContextTiers) {
+			return nil, ErrV2ModelLegacyRates()
+		}
 	}
 	// 别名命名空间校验（更新时排除自身 external_name）。
 	aliases, err := s.validateAliases(ctx, in.Aliases, in.ExternalName, id)
@@ -537,7 +566,11 @@ func (s *Service) PriceReference(ctx context.Context, id int64) (*PriceRef, erro
 
 // ApplyPrice 把 models.dev 参考价折算后的人民币倍率应用到售价 input/output/cache_read，
 // 其余键保持不变，更新入库（三段口径无缓存写/推理段，models.dev 对应价格忽略）。
+// v2 生效的模型拒绝（40901）：一键应用写的是旧三段，对 v2 行不生效，会假成功。
 func (s *Service) ApplyPrice(ctx context.Context, id int64) (*ExternalModel, error) {
+	if s.isV2Priced(ctx, id) {
+		return nil, ErrV2ModelLegacyRates()
+	}
 	m, err := s.store.GetByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -694,6 +727,23 @@ func (s *Service) SaleV2IDs(ctx context.Context) (map[int64]bool, error) {
 	return s.store.SaleV2IDs(ctx)
 }
 
+// V2PriceOf 读取某模型的 v2 四段价（管理端编辑页回显现价）。
+// 无 v2 或形状不可解析时返回错误。
+func (s *Service) V2PriceOf(ctx context.Context, id int64) (PriceView, error) {
+	raw, err := s.store.GetSaleV2(ctx, id)
+	if err != nil {
+		return PriceView{}, fmt.Errorf("get sale_v2: %w", err)
+	}
+	if len(raw) == 0 || string(raw) == "null" {
+		return PriceView{}, sql.ErrNoRows
+	}
+	p, err := billing.V2PricesFromTree(raw)
+	if err != nil {
+		return PriceView{}, fmt.Errorf("parse sale_v2: %w", err)
+	}
+	return PriceView{Input: p.Input, Output: p.Output, CacheRead: p.CacheRead, CacheWrite: p.CacheWrite}, nil
+}
+
 // PriceCatalog 按关键词搜索 models.dev 价格目录；返回条目列表与同步元信息。
 // 无价格源返回空列表与零值时间。
 func (s *Service) PriceCatalog(ctx context.Context, q string) ([]CatalogEntry, time.Time, int, error) {
@@ -711,10 +761,15 @@ type SyncPricesResult struct {
 }
 
 // SyncPrices 用 models.dev 参考价折算后的人民币倍率批量刷新所有对外模型的售价；
-// models.dev 中无参考价的模型跳过。
+// models.dev 中无参考价的模型跳过；v2 生效的模型跳过（旧三段不参与计费，避免假改价）。
 func (s *Service) SyncPrices(ctx context.Context) (*SyncPricesResult, error) {
 	if s.pricer == nil {
 		return nil, errInternal()
+	}
+	// 一次查出全部 v2 行：批量同步里跳过（不写 sale_rates，也不计入 Updated/Skipped 语义歧义）。
+	v2ids, err := s.SaleV2IDs(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("list v2 models: %w", err)
 	}
 	models, err := s.store.List(ctx, nil)
 	if err != nil {
@@ -732,6 +787,9 @@ func (s *Service) SyncPrices(ctx context.Context) (*SyncPricesResult, error) {
 		}
 	}()
 	for _, m := range models {
+		if v2ids[m.ID] {
+			continue // v2 生效：三段价不参与计费，跳过不报「已更新」
+		}
 		ref, ok := s.pricer.ReferencePrice(m.ExternalName)
 		if !ok {
 			res.Skipped = append(res.Skipped, m.ExternalName)
@@ -762,3 +820,41 @@ func (s *Service) SyncPrices(ctx context.Context) (*SyncPricesResult, error) {
 // SetReadCacheEnabled 开关对外模型名读缓存（默认开启）；关闭后 GetByExternalName 直查 DB。
 // 由装配层在启动时按配置设置，属于「直查 fallback 安全开关」。
 func (s *Service) SetReadCacheEnabled(on bool) { s.store.SetReadCacheEnabled(on) }
+
+// ratesEqual 判定两份三段价是否等值（nil 与空表等价；逐键比较，多出的未知键参与比较——
+// v2 拦截是防假改价，从严不错放）。
+func ratesEqual(a, b billing.Rates) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for k, av := range a {
+		bv, ok := b[k]
+		if !ok || av != bv {
+			return false
+		}
+	}
+	return true
+}
+
+// timeConfigEqual 判定时段配置是否等值（指针 nil 归一等价；JSON 序列化比较）。
+func timeConfigEqual(a, b *billing.TimeCoeffConfig) bool {
+	if a == nil && b == nil {
+		return true
+	}
+	if a == nil || b == nil {
+		return false
+	}
+	aj, _ := json.Marshal(a)
+	bj, _ := json.Marshal(b)
+	return string(aj) == string(bj)
+}
+
+// tiersEqual 判定上下文分档是否等值（nil 与空切片等价；JSON 序列化比较）。
+func tiersEqual(a, b []billing.TierRule) bool {
+	if len(a) == 0 && len(b) == 0 {
+		return true
+	}
+	aj, _ := json.Marshal(a)
+	bj, _ := json.Marshal(b)
+	return string(aj) == string(bj)
+}

@@ -61,6 +61,9 @@ type adminViewModel struct {
 	// PricingMode 是当前生效的售价口径：v2（sale_v2 已切换）或 legacy（旧三段）。
 	// 前端据此在 v2 模型上禁用三段价手改、引导走「应用参考价/恢复三段」。
 	PricingMode string `json:"PricingMode"`
+	// V2Prices 是 v2 生效的四段价（人民币/百万 token；PricingMode=v2 时非 nil）。
+	// 编辑页据此回显现价——否则运营在 v2 模型上看不到「现在到底按什么价收费」。
+	V2Prices *PriceView `json:"V2Prices,omitempty"`
 }
 
 func toView(m *ExternalModel) viewModel {
@@ -139,13 +142,16 @@ func (h *Handler) HandleListAdmin(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	// 批量标注定价口径（sale_v2 命中 = v2）。查询失败不阻断列表，全部按 legacy 展示。
+	// 批量标注定价口径与 v2 现价（sale_v2 命中 = v2）。查询失败不阻断列表，全部按 legacy 展示。
 	v2ids, _ := h.svc.SaleV2IDs(r.Context())
 	list := make([]adminViewModel, 0, len(models))
 	for i := range models {
 		av := toAdminView(&models[i])
 		if v2ids[av.ID] {
 			av.PricingMode = "v2"
+			if p, e := h.svc.V2PriceOf(r.Context(), av.ID); e == nil {
+				av.V2Prices = &p
+			}
 		}
 		list = append(list, av)
 	}
