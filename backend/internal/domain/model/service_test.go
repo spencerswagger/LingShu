@@ -251,15 +251,21 @@ type fakePriceSource struct {
 }
 
 func (f fakePriceSource) ReferencePrice(_ string) (PriceRef, bool) { return f.refPrice, f.has }
-func (fakePriceSource) SearchPrices(_ string) []CatalogEntry       { return nil }
-func (fakePriceSource) LastUpdated() time.Time                     { return time.Time{} }
+func (fakePriceSource) ResolveCatalog(_, _, _ string) (CatalogPrice, bool) {
+	return CatalogPrice{}, false
+}
+func (fakePriceSource) SearchPrices(_ string) []CatalogEntry { return nil }
+func (fakePriceSource) LastUpdated() time.Time               { return time.Time{} }
 
 // namePriceSource 按模型外部名提供参考价：命中 map 视为有参考价，缺失视为无（用于验证 SyncPrices 的跳过分类）。
 type namePriceSource map[string]PriceRef
 
 func (m namePriceSource) ReferencePrice(name string) (PriceRef, bool) { r, ok := m[name]; return r, ok }
-func (namePriceSource) SearchPrices(_ string) []CatalogEntry          { return nil }
-func (namePriceSource) LastUpdated() time.Time                        { return time.Time{} }
+func (namePriceSource) ResolveCatalog(_, _, _ string) (CatalogPrice, bool) {
+	return CatalogPrice{}, false
+}
+func (namePriceSource) SearchPrices(_ string) []CatalogEntry { return nil }
+func (namePriceSource) LastUpdated() time.Time               { return time.Time{} }
 
 func TestService_PriceReferenceNotFound(t *testing.T) {
 	s, mock := mockService(t)

@@ -69,6 +69,10 @@ type Node struct {
 	Stale       bool
 	// CostRates 是灵枢可写的成本价（V3）；同步器不覆盖它。
 	CostRates json.RawMessage
+	// CostV2 是 v2 成本价形状（models.dev v2 cost 树，0031）；非空时结算走 v2 引擎。
+	CostV2 json.RawMessage
+	// HasCostV2 表示 cost_v2 非空（定价口径已切到 v2）。
+	HasCostV2 bool
 }
 
 // Link 是 model_links 的一行（画布落位，不含绑定语义）。
