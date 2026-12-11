@@ -71,10 +71,6 @@ const (
 var (
 	// ErrRebillGroupUnpriced 该组当前没有售价：先定价再补收（客户端问题 → 400）。
 	ErrRebillGroupUnpriced = errors.New("该组当前没有可用的售价口径，请先在拓扑页绑定售价后再补收")
-	// ErrRebillDisabled kill-switch 关闭（env V3_SETTLE_ENABLED 未设置走旧链路）。
-	// 补收的定价逻辑 = 新链路 resolvePrice：开关关闭通常意味着对新链路定价存疑（真机
-	// 出账异常时的应急动作），此时放行补收等于把同一套存疑逻辑重放进账本 → 一并拒绝（400）。
-	ErrRebillDisabled = fmt.Errorf("新结算链路未启用（%s 未设置，走旧链路），补收不可用", EnvSettleEnabled)
 )
 
 // rebillRow 是扫描到的一条待补收 unpriced 账单（req/served/route_id 来自账本行 JOIN）。
@@ -152,9 +148,6 @@ const rebillScanSQL = `
 // 集合——不再折叠成单一 ref 形态。此前单形态归一在「无组快照桥」时会把能按绑定定价的
 // Ref（auto/<m>、裸名）误判成「该组没有售价口径」直接 400。
 func (p *Poller) Rebill(ctx context.Context, groupName string) (*RebillResult, error) {
-	if !p.newSettle {
-		return nil, ErrRebillDisabled
-	}
 	refs := groupRefForms(groupName)
 	if len(refs) == 0 {
 		return nil, errors.New("组名不能为空（支持组 ref、组 id 或 auto/<model> 形态）")

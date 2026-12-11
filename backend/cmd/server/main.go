@@ -441,22 +441,11 @@ func buildApp(d *sql.DB, cfg *config.Config, jwtMgr *jwtx.Manager, logr *slog.Lo
 	})
 	var keySync *magpie.CallerKeySync
 	billSvc := billing.NewService(billStore, billCfgProvider, creditSvc)
-	// V3 旁路计费：每 60s 把未计费账本行落成账单（幂等：magpie_request_id）
+	// V3 旁路计费：每 60s 把未计费账本行落成账单（幂等：magpie_request_id）。
+	// 结算链路 = 新链路（组 ref 多形态候选 + route_id 绑定优先 + unpriced 兜底 + 补收可用）。
+	// 2026-11-20 引入的 V3_SETTLE_ENABLED kill-switch 已随 S3 切换移除：
+	// 旧链路（v0.15.0-rc4 口径）不读 sale_v2/cost_v2，留着只会让「应用了 v2 价却按旧三段扣费」。
 	v3Poller := v3billing.NewPoller(d, billSvc, keySync, logr)
-	// 结算链路 kill-switch（2026-11-20 拍板）：新结算链路默认**关**——未设置
-	// V3_SETTLE_ENABLED 时走旧链路（= v0.15.0-rc4 的结算口径：名字直查、查不到留行
-	// 重试、无 unpriced 兜底），补收入口一并 400。显式置 1/true/on/yes 才启用新链路
-	// （组 ref 多形态候选链、route_id 绑定优先、unpriced 兜底、补收可用）。
-	// 判定在 v3billing.SettleEnabledFromEnv 单源实现（fail-closed：打错字不得静默
-	// 启用新链路）。开关状态启动即点名，不留「部署完为什么没出账单」的猜。
-	if v3billing.SettleEnabledFromEnv() {
-		v3Poller.SetNewSettleEnabled(true)
-		logr.Info("V3 结算链路：新链路已启用", "env", v3billing.EnvSettleEnabled)
-	} else {
-		v3Poller.SetNewSettleEnabled(false)
-		logr.Info("V3 结算链路：新链路未启用（默认关，走旧结算口径；置 "+v3billing.EnvSettleEnabled+"=1 启用）",
-			"env", v3billing.EnvSettleEnabled)
-	}
 	go v3Poller.Run(context.Background())
 	// unpriced 账单补收（B 方案·手动触发）：组定价后按当前售价给历史 unpriced 账单开新账单。
 	v3RebillHandler := v3billing.NewRebillHandler(v3Poller)
@@ -1104,6 +1093,45 @@ func (a priceRefAdapter) ReferencePrice(externalName string) (model.PriceRef, bo
 		Input:     p.Pricing.Prompt * rate,
 		Output:    p.Pricing.Completion * rate,
 		CacheRead: p.Pricing.CacheRead * rate,
+		UpdatedAt: a.syncer.LastUpdated(),
+	}, true
+}
+
+// ResolveCatalog 解析一次目录命中：指定 provider/modelID 取该条目，否则按模型名推荐。
+// 与 ReferencePrice 共用汇率规则（缺失/异常即未命中，绝不把 USD 当 CNY）。
+func (a priceRefAdapter) ResolveCatalog(provider, modelID, externalName string) (model.CatalogPrice, bool) {
+	var p sync.ExternalPrice
+	var ok bool
+	if provider != "" || modelID != "" {
+		p, ok = a.syncer.Entry(provider, modelID)
+	} else {
+		p, ok = a.syncer.Recommended(externalName)
+	}
+	if !ok {
+		return model.CatalogPrice{}, false
+	}
+	rate := 0.0
+	if a.cnyRate != nil {
+		if v, err := a.cnyRate(); err == nil && v > 0 {
+			rate = v
+		}
+	}
+	if rate <= 0 {
+		return model.CatalogPrice{}, false
+	}
+	return model.CatalogPrice{
+		Source: model.CatalogSourceInfo{
+			Provider:     p.Provider,
+			ModelID:      p.ID,
+			InputUSD:     p.Pricing.Prompt,
+			OutputUSD:    p.Pricing.Completion,
+			CacheReadUSD: p.Pricing.CacheRead,
+		},
+		Prices: model.PriceView{
+			Input:     p.Pricing.Prompt * rate,
+			Output:    p.Pricing.Completion * rate,
+			CacheRead: p.Pricing.CacheRead * rate,
+		},
 		UpdatedAt: a.syncer.LastUpdated(),
 	}, true
 }

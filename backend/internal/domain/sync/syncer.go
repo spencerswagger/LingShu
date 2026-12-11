@@ -218,6 +218,15 @@ func (s *Syncer) GetPrice(externalName string) (Pricing, bool) {
 	return p, ok
 }
 
+// Entry 按 (供应商, 模型 ID) 精确取目录条目（价格目录选择具体供应商时用）。
+// 未命中返回 (zero,false)。
+func (s *Syncer) Entry(provider, modelID string) (ExternalPrice, bool) {
+	s.pricesMu.RLock()
+	defer s.pricesMu.RUnlock()
+	p, ok := s.lastPricesFull[ProviderModelKey(provider, modelID)]
+	return p, ok
+}
+
 // ProviderModelKey 构造唯一复合键「provider/modelID」。
 // models.dev 中部分转售商的模型 ID 本身就带 provider 前缀（如 openai/gpt-5.5），
 // 因此必须始终携带本条目的 provider，否则跨供应商会互相覆盖。

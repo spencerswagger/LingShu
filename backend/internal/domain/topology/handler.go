@@ -68,6 +68,80 @@ func (h *Handler) HandlePutCostRates(w http.ResponseWriter, r *http.Request) {
 	resp.OK(w, r, map[string]any{"Ref": ref, "CostRates": json.RawMessage(raw)})
 }
 
+// costV2Input 是 v2 成本价的写入入参（人民币/百万 token；CacheWrite 缺省 0）。
+type costV2Input struct {
+	Input      float64 `json:"Input"`
+	Output     float64 `json:"Output"`
+	CacheRead  float64 `json:"CacheRead"`
+	CacheWrite float64 `json:"CacheWrite"`
+}
+
+// HandlePutCostV2 PUT /api/v1/admin/internal-models/{ref}/cost-v2
+// 写入 v2 成本价形状（cost_v2），旧三段 cost_rates 归档只读。
+func (h *Handler) HandlePutCostV2(w http.ResponseWriter, r *http.Request) {
+	ref := strings.TrimSpace(r.PathValue("ref"))
+	if ref == "" {
+		resp.Err(w, r, http.StatusBadRequest, resp.CodeBadRequest, "缺少内部模型 ref")
+		return
+	}
+	var in costV2Input
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+		resp.Err(w, r, http.StatusBadRequest, resp.CodeBadRequest, "请求体必须是 JSON（四段成本价）")
+		return
+	}
+	raw, err := billing.BuildV2CostTree(billing.V2Prices{
+		Input: in.Input, Output: in.Output, CacheRead: in.CacheRead, CacheWrite: in.CacheWrite,
+	})
+	if err != nil {
+		resp.Err(w, r, http.StatusBadRequest, resp.CodeBadRequest, "成本价非法："+err.Error())
+		return
+	}
+	up, ok := h.store.(interface {
+		SetCostV2(ctx context.Context, ref string, costJSON []byte) (int64, error)
+	})
+	if !ok {
+		resp.Err(w, r, http.StatusInternalServerError, resp.CodeInternalError, "存储不支持 v2 成本价写入")
+		return
+	}
+	n, err := up.SetCostV2(r.Context(), ref, raw)
+	if err != nil {
+		resp.Err(w, r, http.StatusInternalServerError, resp.CodeInternalError, err.Error())
+		return
+	}
+	if n == 0 {
+		resp.Err(w, r, http.StatusNotFound, resp.CodeNotFound, "内部模型不存在（先同步一轮拓扑）")
+		return
+	}
+	resp.OK(w, r, map[string]any{"Ref": ref, "PricingMode": "v2"})
+}
+
+// HandleDeleteCostV2 DELETE /api/v1/admin/internal-models/{ref}/cost-v2
+// 清除 v2 成本价形状，显式回到旧三段 cost_rates 口径。
+func (h *Handler) HandleDeleteCostV2(w http.ResponseWriter, r *http.Request) {
+	ref := strings.TrimSpace(r.PathValue("ref"))
+	if ref == "" {
+		resp.Err(w, r, http.StatusBadRequest, resp.CodeBadRequest, "缺少内部模型 ref")
+		return
+	}
+	up, ok := h.store.(interface {
+		ClearCostV2(ctx context.Context, ref string) (int64, error)
+	})
+	if !ok {
+		resp.Err(w, r, http.StatusInternalServerError, resp.CodeInternalError, "存储不支持 v2 成本价清除")
+		return
+	}
+	n, err := up.ClearCostV2(r.Context(), ref)
+	if err != nil {
+		resp.Err(w, r, http.StatusInternalServerError, resp.CodeInternalError, err.Error())
+		return
+	}
+	if n == 0 {
+		resp.Err(w, r, http.StatusNotFound, resp.CodeNotFound, "内部模型不存在（先同步一轮拓扑）")
+		return
+	}
+	resp.OK(w, r, map[string]any{"Ref": ref, "PricingMode": "legacy"})
+}
+
 // HandleGateway 原样下发网关的 /api/groups（账号、路由组、成员、模型都在这份里）。
 func (h *Handler) HandleGateway(w http.ResponseWriter, r *http.Request) {
 	if h.raw == nil {
@@ -89,6 +163,14 @@ func NewHandler(store Store, syncer *Syncer) *Handler {
 	return &Handler{store: store, syncer: syncer}
 }
 
+// costPricesView 是 v2 成本价视图（人民币/百万 token；CacheWrite 0 = 未启用）。
+type costPricesView struct {
+	Input      float64 `json:"Input"`
+	Output     float64 `json:"Output"`
+	CacheRead  float64 `json:"CacheRead"`
+	CacheWrite float64 `json:"CacheWrite"`
+}
+
 // nodeView 是 T1 的一个内部模型节点。
 type nodeView struct {
 	Ref         string          `json:"Ref"`
@@ -104,6 +186,10 @@ type nodeView struct {
 	// CostRates 是灵枢可写的成本价（V3）；其余字段仍来自网关镜像。
 	CostRates json.RawMessage `json:"CostRates,omitempty"`
 	ListPrice json.RawMessage `json:"ListPrice,omitempty"`
+	// PricingMode 是当前成本口径：v2（cost_v2 已切换）或 legacy（旧三段 cost_rates）。
+	PricingMode string `json:"PricingMode"`
+	// CostPrices 是 v2 生效的四段成本价（PricingMode=v2 时下发，供编辑器回显）。
+	CostPrices *costPricesView `json:"CostPrices,omitempty"`
 }
 
 // linkView 是 T1 的一条画布落位（只影响观感，不影响售卖与计费）。
@@ -294,7 +380,7 @@ func (h *Handler) HandleGet(w http.ResponseWriter, r *http.Request) {
 		out.SyncedAt = fmtTime(synced)
 	}
 	for _, n := range nodes {
-		out.Items = append(out.Items, nodeView{
+		nv := nodeView{
 			Ref:         n.Ref,
 			ProviderRef: n.ProviderRef,
 			Kind:        n.Kind,
@@ -305,8 +391,17 @@ func (h *Handler) HandleGet(w http.ResponseWriter, r *http.Request) {
 			LastSeenAt:  fmtTime(n.LastSeenAt),
 			Stale:       n.Stale,
 			Caps:        rawOrEmpty(n.Caps),
+			CostRates:   rawOrEmpty(n.CostRates),
 			ListPrice:   rawOrEmpty(n.ListPrice),
-		})
+			PricingMode: "legacy",
+		}
+		if n.HasCostV2 {
+			nv.PricingMode = "v2"
+			if p, err := billing.V2PricesFromTree(n.CostV2); err == nil {
+				nv.CostPrices = &costPricesView{Input: p.Input, Output: p.Output, CacheRead: p.CacheRead, CacheWrite: p.CacheWrite}
+			}
+		}
+		out.Items = append(out.Items, nv)
 	}
 	for _, l := range links {
 		out.Links = append(out.Links, linkView{

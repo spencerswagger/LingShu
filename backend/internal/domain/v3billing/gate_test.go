@@ -1,14 +1,12 @@
 package v3billing
 
-// gate_test.go：结算链路 kill-switch（env V3_SETTLE_ENABLED，默认关）的开/关两条路径。
+// gate_test.go：结算链路单一路径回归（原 kill-switch 已随 S3 切换移除）。
 //
-// 口径（2026-11-20 拍板）：
-//   - 关（默认）= 旧链路：settleOneLegacy（= main v0.15.0-rc4 语义：名字直查、查不到
-//     留行重试、无 unpriced 兜底），补收入口整体拒绝（400 rebill_disabled）；
-//   - 开 = 新链路：组 ref 多形态候选 + route_id 绑定优先 + unpriced 兜底 + 补收可用。
+// 历史：2026-11-20 引入 V3_SETTLE_ENABLED kill-switch（默认关，旧链路 settleOneLegacy 兜底）；
+// S3 切换后 v2 计价（sale_v2/cost_v2）只有新链路读，双链路并存会让「页面显示 v2 价、
+// 实际按旧三段扣费」，kill-switch 于本批移除，新链路成为唯一结算路径。
 //
-// 测试纪律：同一行账单数据在开/关两种模式下的行为差（A/B）是 kill-switch 的存在意义，
-// 这里用同一形状的行分别断言；随机名（rseg）避免用例特判名字。
+// 测试纪律：随机名（rseg）避免用例特判名字。
 
 import (
 	"context"
@@ -18,41 +16,22 @@ import (
 	"time"
 )
 
-// TestSettleEnabledFromEnv_Table env 判定表（fail-closed：只有显式真值才开）。
-// 「ture」这类打错字必须落回旧链路——新链路写账单动钱包，不许静默启用。
-func TestSettleEnabledFromEnv_Table(t *testing.T) {
-	cases := []struct {
-		val  string
-		want bool
-	}{
-		{"", false}, {"0", false}, {"false", false}, {"off", false}, {"no", false},
-		{"OFF", false}, {" No ", false}, {"ture", false}, {"2", false},
-		{"1", true}, {"true", true}, {"on", true}, {"yes", true},
-		{"YES", true}, {" True ", true},
-	}
-	for _, tc := range cases {
-		t.Setenv(EnvSettleEnabled, tc.val)
-		if got := SettleEnabledFromEnv(); got != tc.want {
-			t.Fatalf("env=%q 判定 = %v，期望 %v", tc.val, got, tc.want)
-		}
-	}
-	t.Setenv(EnvSettleEnabled, "")
-}
-
-// TestNewPoller_DefaultsToNewSettle 包内默认走新链路（既有用例不经装配层也要测新链路）；
-// 生产模式只能由 cmd/server 按 env 显式设置（wiring_test 钉装配）。
-func TestNewPoller_DefaultsToNewSettle(t *testing.T) {
+// TestNewPoller_ConstructorShape 构造签名自 kill-switch 移除后不再带模式注入
+// （原 SetNewSettleEnabled 已删）；这里钉住 setter 不复活。
+func TestNewPoller_ConstructorShape(t *testing.T) {
 	p := NewPoller(nil, nil, nil, nil)
-	if !p.newSettle {
-		t.Fatalf("包内构造默认应走新链路（生产由装配层按 env 覆盖）")
+	if p == nil || p.interval != 60*time.Second {
+		t.Fatalf("构造默认 60s 轮询；got %+v", p)
+	}
+	var anyType interface{} = p
+	if _, ok := anyType.(interface{ SetNewSettleEnabled(bool) }); ok {
+		t.Fatalf("SetNewSettleEnabled 已随 kill-switch 移除，不得复活")
 	}
 }
 
-// TestOnce_KillSwitchAB_SameRowSettlesOnlyWhenEnabled 同一行账本数据的 A/B：
-// 绑定在抽屉形态（bound_internal_ref=group/auto-<id>），req_model 是网关 auto 形态。
-// 关 = 旧链路名字直查（查不到 → 留行重试，零账单）；开 = 绑定候选命中（正常结算）。
-// 这是「出账异常时清掉 env 重启即回到已验证口径」的可执行证据。
-func TestOnce_KillSwitchAB_SameRowSettlesOnlyWhenEnabled(t *testing.T) {
+// TestOnce_AutoDrawerRow_SettlesViaBinding 绑定在抽屉形态（bound_internal_ref=group/auto-<id>），
+// req_model 是网关 auto 形态：按绑定候选命中正常结算（原 A/B 用例的「开」侧）。
+func TestOnce_AutoDrawerRow_SettlesViaBinding(t *testing.T) {
 	reqModel := "auto/" + rseg(t)
 	served := "served-" + rseg(t)
 	caller := "caller-" + rseg(t)
@@ -60,77 +39,38 @@ func TestOnce_KillSwitchAB_SameRowSettlesOnlyWhenEnabled(t *testing.T) {
 	rowVals := []any{"lg-leg", time.Now(), "prov", served, reqModel, caller,
 		int64(7), int64(100), int64(50), int64(0), int64(0), float64(0)}
 
-	t.Run("关：旧链路名字直查不到绑定，留行重试零账单", func(t *testing.T) {
-		f := newFixture(t)
-		f.p.SetNewSettleEnabled(false)
-		f.expectOnceRows(rowVals)
-		f.expectToken(caller)
-		// 旧链路唯一候选：req_model 直查 external_name；绑定列/组快照都不碰。
-		f.expectPriceMiss(false, reqModel)
-		if _, err := f.p.Once(context.Background()); err != nil {
-			t.Fatalf("Once 失败：%v", err)
-		}
-		if n := f.rec.callCount(); n != 0 {
-			t.Fatalf("旧链路查不到售价不得落账单，Record 调用 = %d", n)
-		}
-		if !strings.Contains(f.logs.String(), "旧链路") {
-			t.Fatalf("旧链路重试日志应点名模式，logs=%s", f.logs.String())
-		}
-	})
-
-	t.Run("开：同一行按绑定命中正常结算", func(t *testing.T) {
-		f := newFixture(t)
-		f.expectOnceRows(rowVals)
-		f.expectGroups()
-		f.expectToken(caller)
-		f.expectCostMiss("prov", served)
-		f.expectPriceHit(true, "group/auto-"+strings.TrimPrefix(reqModel, "auto/"), "drawer-ext", rates)
-		f.expectSettled("lg-leg", 0)
-		if n, err := f.p.Once(context.Background()); err != nil || n != 1 {
-			t.Fatalf("Once = (%d, %v)，期望 (1, nil)", n, err)
-		}
-		reqs := f.rec.reqs
-		if len(reqs) != 1 || reqs[0].Fail || reqs[0].ExternalModel != "drawer-ext" {
-			t.Fatalf("新链路应按绑定命中结算：reqs=%+v", reqs)
-		}
-	})
+	f := newFixture(t)
+	f.expectOnceRows(rowVals)
+	f.expectGroups()
+	f.expectToken(caller)
+	f.expectCostMiss("prov", served)
+	f.expectPriceHit(true, "group/auto-"+strings.TrimPrefix(reqModel, "auto/"), "drawer-ext", rates)
+	f.expectSettled("lg-leg", 0)
+	if n, err := f.p.Once(context.Background()); err != nil || n != 1 {
+		t.Fatalf("Once = (%d, %v)，期望 (1, nil)", n, err)
+	}
+	reqs := f.rec.reqs
+	if len(reqs) != 1 || reqs[0].Fail || reqs[0].ExternalModel != "drawer-ext" {
+		t.Fatalf("应按绑定命中结算：reqs=%+v", reqs)
+	}
 }
 
-// TestOnce_KillSwitchOff_NoUnpricedFallback 旧链路没有 unpriced 兜底：名字查不到就
-// 留行重试（区别于新链路的「落 unpriced 账单、可补收」）。毒行不产生任何账单形态。
-func TestOnce_KillSwitchOff_NoUnpricedFallback(t *testing.T) {
+// TestOnce_UnknownName_UnpricedFallback 名字查不到落 unpriced 账单（不重试、可补收），
+// 毒行不产生第二种账单形态。
+func TestOnce_UnknownName_UnpricedFallback(t *testing.T) {
 	f := newFixture(t)
-	f.p.SetNewSettleEnabled(false)
 	unknown := "no-such-" + rseg(t)
 	f.expectOnceRows([]any{"lg-x", time.Now(), "prov", "served-x", unknown, "caller-x",
 		int64(0), int64(10), int64(5), int64(0), int64(0), float64(0)})
 	f.expectToken("caller-x")
-	f.expectPriceMiss(false, unknown)
+	f.expectCostMiss("prov", "served-x")
+	f.expectAllPriceMiss(unknown, "served-x", nil, 0)
 	if _, err := f.p.Once(context.Background()); err != nil {
 		t.Fatalf("Once 失败：%v", err)
 	}
-	if n := f.rec.callCount(); n != 0 {
-		t.Fatalf("旧链路查不到售价不应有任何账单（含 unpriced），Record 调用 = %d", n)
-	}
-}
-
-// TestRebill_KillSwitchOff_Rejects 关闭时补收整体拒绝：Rebill 返回哨兵错误且零 DB 访问
-// （补收定价逻辑 = 新链路 resolvePrice，开关关闭时放行等于把存疑逻辑重放进账本）。
-func TestRebill_KillSwitchOff_Rejects(t *testing.T) {
-	f := newFixture(t)
-	f.p.SetNewSettleEnabled(false)
-	_, err := f.p.Rebill(context.Background(), "group/"+rseg(t))
-	if !errors.Is(err, ErrRebillDisabled) {
-		t.Fatalf("关闭时应返回 ErrRebillDisabled，实际：%v", err)
-	}
-	if err := f.mock.ExpectationsWereMet(); err != nil {
-		t.Fatalf("关闭时补收不得碰库：%v", err)
-	}
-	// HTTP 面：400 + rebill_disabled（不是 500；这是部署形态问题，不是服务故障）。
-	h := NewRebillHandler(f.p)
-	rec, body := doRebillRequest(t, h, `{"Ref":"group/x"}`)
-	if rec.Code != 400 || !strings.Contains(body, ReasonRebillDisabled) {
-		t.Fatalf("status=%d body=%s", rec.Code, body)
+	reqs := f.rec.reqs
+	if len(reqs) != 1 || !reqs[0].Fail || reqs[0].Status != "unpriced" {
+		t.Fatalf("查不到售价应落 unpriced 账单，reqs=%+v", reqs)
 	}
 }
 

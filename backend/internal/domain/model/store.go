@@ -439,6 +439,65 @@ func (s *Store) ApplySaleRates(ctx context.Context, id int64, rates billing.Rate
 	return nil
 }
 
+// GetSaleV2 读取对外模型的 v2 售价形状（sale_v2）；NULL/空返回 nil,nil。
+func (s *Store) GetSaleV2(ctx context.Context, id int64) ([]byte, error) {
+	var raw []byte
+	err := s.db.QueryRowContext(ctx,
+		`SELECT sale_v2 FROM external_models WHERE id = $1 AND deleted_at IS NULL`, id).Scan(&raw)
+	if err != nil {
+		return nil, err
+	}
+	return raw, nil
+}
+
+// ApplySaleV2 仅更新 v2 售价形状（不触碰旧三段 sale_rates，旧列归档只读）。
+// 缓存失效由调用方负责（与 ApplySaleRates 同一约定）。
+func (s *Store) ApplySaleV2(ctx context.Context, id int64, raw []byte) error {
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE external_models SET sale_v2=$1, updated_at=now() WHERE id=$2`, raw, id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
+}
+
+// ClearSaleV2 清除 v2 售价形状（显式回到旧三段口径）。
+// 缓存失效由调用方负责。
+func (s *Store) ClearSaleV2(ctx context.Context, id int64) error {
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE external_models SET sale_v2=NULL, updated_at=now() WHERE id=$1`, id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
+}
+
+// SaleV2IDs 返回已切换到 v2 售价口径（sale_v2 非 NULL）的对外模型 id 集合。
+// 供管理端列表给每行标注定价口径（v2 / legacy），避免运营在 v2 模型上误改三段价。
+func (s *Store) SaleV2IDs(ctx context.Context) (map[int64]bool, error) {
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT id FROM external_models WHERE sale_v2 IS NOT NULL AND sale_v2 <> 'null'::jsonb AND deleted_at IS NULL`)
+	if err != nil {
+		return nil, fmt.Errorf("list sale_v2 ids: %w", err)
+	}
+	defer rows.Close()
+	out := make(map[int64]bool, 16)
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out[id] = true
+	}
+	return out, rows.Err()
+}
+
 // BatchDelete 批量软删除外部模型，返回删除行数。
 func (s *Store) BatchDelete(ctx context.Context, ids []int64) (int64, error) {
 	if len(ids) == 0 {

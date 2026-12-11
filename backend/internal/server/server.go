@@ -220,6 +220,9 @@ func (s *Server) routes() {
 	admin.HandleFunc("POST /api/v1/admin/models/batch-delete", d.Model.HandleBatchDelete)
 	admin.HandleFunc("GET /api/v1/admin/models/{id}/price-reference", d.Model.HandlePriceReference)
 	admin.HandleFunc("POST /api/v1/admin/models/{id}/apply-price", d.Model.HandleApplyPrice)
+	// S3 切换：目录参考价 diff 预览（默认 dry-run）→ 确认写 sale_v2；revert 回旧三段。
+	admin.HandleFunc("POST /api/v1/admin/models/{id}/apply-catalog", d.Model.HandleApplyCatalog)
+	admin.HandleFunc("POST /api/v1/admin/models/{id}/revert-legacy", d.Model.HandleRevertSaleV2)
 	admin.HandleFunc("POST /api/v1/admin/models/sync-prices", d.Model.HandleSyncPrices)
 	admin.HandleFunc("GET /api/v1/admin/models/price-catalog", d.Model.HandlePriceCatalog)
 
@@ -247,6 +250,8 @@ func (s *Server) routes() {
 		admin.HandleFunc("GET /api/v1/admin/topology", d.Topology.HandleGet)
 		admin.HandleFunc("GET /api/v1/admin/topology/gateway", d.Topology.HandleGateway)
 		admin.HandleFunc("PUT /api/v1/admin/internal-models/{ref}/cost-rates", d.Topology.HandlePutCostRates)
+		admin.HandleFunc("PUT /api/v1/admin/internal-models/{ref}/cost-v2", d.Topology.HandlePutCostV2)
+		admin.HandleFunc("DELETE /api/v1/admin/internal-models/{ref}/cost-v2", d.Topology.HandleDeleteCostV2)
 		admin.HandleFunc("POST /api/v1/admin/topology/sync", d.Topology.HandleSync)
 		// T2：画布落位（只写坐标，不写绑定 —— 绑定真源是 external_models.bound_internal_ref）。
 		admin.HandleFunc("PUT /api/v1/admin/topology/links", d.Topology.HandlePutLinks)

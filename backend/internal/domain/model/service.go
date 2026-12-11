@@ -46,10 +46,50 @@ type PriceRef struct {
 // PriceSource 供价格参考接口查询 models.dev 缓存价格（由装配层以 sync.Syncer 适配）。
 type PriceSource interface {
 	ReferencePrice(externalName string) (PriceRef, bool)
+	// ResolveCatalog 解析一次目录命中：provider/modelID 非空时取该条目，
+	// 否则按对外模型名推荐条目。返回人民币折算价 + 美元原始价 + 来源。
+	ResolveCatalog(provider, modelID, externalName string) (CatalogPrice, bool)
 	// SearchPrices 按关键词（模型 ID/供应商）搜索价格目录，返回美元/百万 token 原始价。
 	SearchPrices(q string) []CatalogEntry
 	// LastUpdated 返回最近一次成功同步价格的时间；从未同步返回零值。
 	LastUpdated() time.Time
+}
+
+// PriceView 是四段价视图（人民币/百万 token；CacheWrite 0 = 该段未启用）。
+type PriceView struct {
+	Input      float64 `json:"Input"`
+	Output     float64 `json:"Output"`
+	CacheRead  float64 `json:"CacheRead"`
+	CacheWrite float64 `json:"CacheWrite"`
+}
+
+// CatalogSourceInfo 是命中的 models.dev 条目来源（美元原始价，供前端展示）。
+type CatalogSourceInfo struct {
+	Provider     string  `json:"Provider"`
+	ModelID      string  `json:"ModelID"`
+	InputUSD     float64 `json:"InputUSD"`
+	OutputUSD    float64 `json:"OutputUSD"`
+	CacheReadUSD float64 `json:"CacheReadUSD"`
+}
+
+// CatalogPrice 是一次目录命中的完整信息。
+type CatalogPrice struct {
+	Source    CatalogSourceInfo
+	Prices    PriceView // 人民币/百万 token（CacheWrite 缺省 0）
+	UpdatedAt time.Time
+}
+
+// CatalogApplyResult 是 ApplyCatalog 的预览/应用结果。
+//   - DryRun=true 时只返回 Before/After 与 Changed，不落库（默认行为）；
+//   - Mode 表示当前生效口径：v2（sale_v2 已存在且可解析）或 legacy（旧三段）。
+type CatalogApplyResult struct {
+	DryRun    bool              `json:"DryRun"`
+	Mode      string            `json:"Mode"`
+	Source    CatalogSourceInfo `json:"Source"`
+	Before    PriceView         `json:"Before"`
+	After     PriceView         `json:"After"`
+	Changed   bool              `json:"Changed"`
+	UpdatedAt string            `json:"UpdatedAt"`
 }
 
 // CatalogEntry 价格目录条目（供应商维度），供搜索浏览 models.dev 参考价使用。
@@ -532,6 +572,126 @@ func (s *Service) ApplyPrice(ctx context.Context, id int64) (*ExternalModel, err
 	// 跨包失效：统一通知 automodel 失效解析缓存（与其它写路径一致，避免口径不一致）。
 	s.notifyNameWrite()
 	return s.store.GetByID(ctx, id)
+}
+
+// currentSalePrice 读取模型的当前生效售价：sale_v2 存在且可解析 → v2 四段价；
+// 否则回落旧三段 sale_rates（cache_write 按 0）。返回 (价格视图, 口径)。
+func (s *Service) currentSalePrice(ctx context.Context, id int64, legacy billing.Rates) (PriceView, string) {
+	raw, err := s.store.GetSaleV2(ctx, id)
+	if err == nil && len(raw) > 0 && string(raw) != "null" {
+		if p, e := billing.V2PricesFromTree(raw); e == nil {
+			return PriceView{Input: p.Input, Output: p.Output, CacheRead: p.CacheRead, CacheWrite: p.CacheWrite}, "v2"
+		}
+	}
+	return PriceView{
+		Input:     legacy["input"],
+		Output:    legacy["output"],
+		CacheRead: legacy["cache_read"],
+	}, "legacy"
+}
+
+// ApplyCatalog 把 models.dev 目录参考价应用到对外模型售价。
+//
+// DryRun（默认 true）只返回 Before/After 与差异，不落库；确认后写 external_models.sale_v2
+// （v2 形状），旧三段 sale_rates 保持原样归档只读。provider/modelID 为空时按模型名推荐条目。
+func (s *Service) ApplyCatalog(ctx context.Context, id int64, provider, modelID string, dryRun bool) (*CatalogApplyResult, error) {
+	m, err := s.store.GetByID(ctx, id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errNotFound("模型不存在")
+		}
+		return nil, fmt.Errorf("get external model: %w", err)
+	}
+	if s.pricer == nil {
+		return nil, errInternal()
+	}
+	cp, ok := s.pricer.ResolveCatalog(provider, modelID, m.ExternalName)
+	if !ok {
+		return nil, errNotFound("models.dev 尚无该模型价格（或汇率未配置）")
+	}
+	before, mode := s.currentSalePrice(ctx, id, m.SaleRates)
+	// 目录条目可能缺某些价段（sync 侧不过滤 0）：只覆盖 >0 的段，其余沿用当前生效价，
+	// 避免把已配置的售价静默清零（少收）。cache_write 目录不提供，恒沿用 Before。
+	cat := cp.Prices
+	if cat.Input == 0 && cat.Output == 0 {
+		return nil, errBadRequest("目录参考价 input/output 均为 0，已拒绝写入（请先在 models.dev 核对）")
+	}
+	after := before
+	if cat.Input > 0 {
+		after.Input = cat.Input
+	}
+	if cat.Output > 0 {
+		after.Output = cat.Output
+	}
+	if cat.CacheRead > 0 {
+		after.CacheRead = cat.CacheRead
+	}
+	changed := before != after
+	res := &CatalogApplyResult{
+		DryRun:  dryRun,
+		Mode:    mode,
+		Source:  cp.Source,
+		Before:  before,
+		After:   after,
+		Changed: changed,
+	}
+	if !cp.UpdatedAt.IsZero() {
+		res.UpdatedAt = cp.UpdatedAt.Format(time.RFC3339)
+	}
+	if dryRun {
+		return res, nil
+	}
+	raw, err := billing.BuildV2CostTree(billing.V2Prices{
+		Input: after.Input, Output: after.Output, CacheRead: after.CacheRead, CacheWrite: after.CacheWrite,
+	})
+	if err != nil {
+		return nil, errBadRequest("目录参考价非法：" + err.Error())
+	}
+	// 目录折算不带 multipliers：重应用时保留旧 v2 树里人工配置的规则，不静默清除。
+	if oldRaw, e := s.store.GetSaleV2(ctx, id); e == nil {
+		raw = billing.PreserveMultipliers(raw, oldRaw)
+	}
+	if err := s.store.ApplySaleV2(ctx, id, raw); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errNotFound("模型不存在")
+		}
+		return nil, fmt.Errorf("apply sale_v2: %w", err)
+	}
+	// 缓存失效：售价口径变化影响 GetByExternalName 缓存的模型快照，按对外名（含别名）立即失效。
+	s.store.invalidateExternalName(m.ExternalName)
+	for _, a := range m.Aliases {
+		s.store.invalidateExternalName(a)
+	}
+	s.notifyNameWrite()
+	return res, nil
+}
+
+// RevertSaleV2 清除 v2 售价形状，显式回到旧三段口径（sale_rates）。
+func (s *Service) RevertSaleV2(ctx context.Context, id int64) (*ExternalModel, error) {
+	m, err := s.store.GetByID(ctx, id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errNotFound("模型不存在")
+		}
+		return nil, fmt.Errorf("get external model: %w", err)
+	}
+	if err := s.store.ClearSaleV2(ctx, id); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errNotFound("模型不存在")
+		}
+		return nil, fmt.Errorf("clear sale_v2: %w", err)
+	}
+	s.store.invalidateExternalName(m.ExternalName)
+	for _, a := range m.Aliases {
+		s.store.invalidateExternalName(a)
+	}
+	s.notifyNameWrite()
+	return s.store.GetByID(ctx, id)
+}
+
+// SaleV2IDs 返回已切换到 v2 售价口径的模型 id 集合（管理端列表标注口径用）。
+func (s *Service) SaleV2IDs(ctx context.Context) (map[int64]bool, error) {
+	return s.store.SaleV2IDs(ctx)
 }
 
 // PriceCatalog 按关键词搜索 models.dev 价格目录；返回条目列表与同步元信息。

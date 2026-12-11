@@ -55,7 +55,7 @@ func (s *SQLStore) Nodes(ctx context.Context) ([]Node, error) {
 	}
 	rows, err := s.db.QueryContext(ctx,
 		`SELECT ref, provider_ref, kind, display_name, context_len, caps, list_price,
-		        pos_x, pos_y, last_seen_at, stale, cost_rates
+		        pos_x, pos_y, last_seen_at, stale, cost_rates, cost_v2, (cost_v2 IS NOT NULL)
 		   FROM internal_models
 		  ORDER BY provider_ref, ref`)
 	if err != nil {
@@ -70,15 +70,17 @@ func (s *SQLStore) Nodes(ctx context.Context) ([]Node, error) {
 			caps   []byte
 			price  []byte
 			cost   []byte
+			costV2 []byte
 			lastAt sql.NullTime
 		)
 		if err := rows.Scan(&n.Ref, &n.ProviderRef, &n.Kind, &n.DisplayName, &n.ContextLen,
-			&caps, &price, &n.PosX, &n.PosY, &lastAt, &n.Stale, &cost); err != nil {
+			&caps, &price, &n.PosX, &n.PosY, &lastAt, &n.Stale, &cost, &costV2, &n.HasCostV2); err != nil {
 			return nil, fmt.Errorf("扫描内部模型失败：%w", err)
 		}
 		n.Caps = rawOrEmpty(caps)
 		n.ListPrice = rawOrEmpty(price)
 		n.CostRates = rawOrEmpty(cost)
+		n.CostV2 = costV2
 		if lastAt.Valid {
 			n.LastSeenAt = lastAt.Time
 		}
@@ -456,6 +458,30 @@ func (s *SQLStore) SetCostRates(ctx context.Context, ref string, costJSON []byte
 		return 0, errors.New("拓扑存储未装配数据库连接")
 	}
 	res, err := s.db.ExecContext(ctx, `UPDATE internal_models SET cost_rates = $1, updated_at = now() WHERE ref = $2`, costJSON, ref)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
+// SetCostV2 仅更新内部模型的 v2 成本价形状（cost_v2）；旧三段 cost_rates 保持归档只读。
+func (s *SQLStore) SetCostV2(ctx context.Context, ref string, costJSON []byte) (int64, error) {
+	if s == nil || s.db == nil {
+		return 0, errors.New("拓扑存储未装配数据库连接")
+	}
+	res, err := s.db.ExecContext(ctx, `UPDATE internal_models SET cost_v2 = $1, updated_at = now() WHERE ref = $2`, costJSON, ref)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
+// ClearCostV2 清除 v2 成本价形状（显式回到旧三段 cost_rates 口径）。
+func (s *SQLStore) ClearCostV2(ctx context.Context, ref string) (int64, error) {
+	if s == nil || s.db == nil {
+		return 0, errors.New("拓扑存储未装配数据库连接")
+	}
+	res, err := s.db.ExecContext(ctx, `UPDATE internal_models SET cost_v2 = NULL, updated_at = now() WHERE ref = $2`, ref)
 	if err != nil {
 		return 0, err
 	}
