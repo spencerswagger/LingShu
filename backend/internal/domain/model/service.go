@@ -610,7 +610,22 @@ func (s *Service) ApplyCatalog(ctx context.Context, id int64, provider, modelID 
 		return nil, errNotFound("models.dev 尚无该模型价格（或汇率未配置）")
 	}
 	before, mode := s.currentSalePrice(ctx, id, m.SaleRates)
-	after := cp.Prices
+	// 目录条目可能缺某些价段（sync 侧不过滤 0）：只覆盖 >0 的段，其余沿用当前生效价，
+	// 避免把已配置的售价静默清零（少收）。cache_write 目录不提供，恒沿用 Before。
+	cat := cp.Prices
+	if cat.Input == 0 && cat.Output == 0 {
+		return nil, errBadRequest("目录参考价 input/output 均为 0，已拒绝写入（请先在 models.dev 核对）")
+	}
+	after := before
+	if cat.Input > 0 {
+		after.Input = cat.Input
+	}
+	if cat.Output > 0 {
+		after.Output = cat.Output
+	}
+	if cat.CacheRead > 0 {
+		after.CacheRead = cat.CacheRead
+	}
 	changed := before != after
 	res := &CatalogApplyResult{
 		DryRun:  dryRun,
@@ -631,6 +646,10 @@ func (s *Service) ApplyCatalog(ctx context.Context, id int64, provider, modelID 
 	})
 	if err != nil {
 		return nil, errBadRequest("目录参考价非法：" + err.Error())
+	}
+	// 目录折算不带 multipliers：重应用时保留旧 v2 树里人工配置的规则，不静默清除。
+	if oldRaw, e := s.store.GetSaleV2(ctx, id); e == nil {
+		raw = billing.PreserveMultipliers(raw, oldRaw)
 	}
 	if err := s.store.ApplySaleV2(ctx, id, raw); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

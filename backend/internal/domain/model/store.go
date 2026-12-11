@@ -482,7 +482,7 @@ func (s *Store) ClearSaleV2(ctx context.Context, id int64) error {
 // 供管理端列表给每行标注定价口径（v2 / legacy），避免运营在 v2 模型上误改三段价。
 func (s *Store) SaleV2IDs(ctx context.Context) (map[int64]bool, error) {
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT id FROM external_models WHERE sale_v2 IS NOT NULL AND deleted_at IS NULL`)
+		`SELECT id FROM external_models WHERE sale_v2 IS NOT NULL AND sale_v2 <> 'null'::jsonb AND deleted_at IS NULL`)
 	if err != nil {
 		return nil, fmt.Errorf("list sale_v2 ids: %w", err)
 	}

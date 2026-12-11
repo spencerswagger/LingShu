@@ -123,6 +123,9 @@ func TestApplyCatalog_ApplyWritesV2(t *testing.T) {
 		WillReturnRows(extRow(&ExternalModel{ID: 1, ExternalName: "x", Enabled: true, SaleRates: saleRates(), CreatedAt: now, UpdatedAt: now}, `{"input":1,"output":2,"cache_read":0.1}`))
 	mock.ExpectQuery(regexp.QuoteMeta(getSaleV2SQL)).WithArgs(int64(1)).
 		WillReturnRows(sqlmock.NewRows([]string{"sale_v2"}).AddRow(nil))
+	// 重应用前再读一次旧树（PreserveMultipliers）。
+	mock.ExpectQuery(regexp.QuoteMeta(getSaleV2SQL)).WithArgs(int64(1)).
+		WillReturnRows(sqlmock.NewRows([]string{"sale_v2"}).AddRow(nil))
 	mock.ExpectExec(regexp.QuoteMeta(`UPDATE external_models SET sale_v2=$1, updated_at=now() WHERE id=$2`)).
 		WithArgs(v2TreeArg{want: billing.V2Prices{Input: 1.836, Output: 7.48, CacheRead: 0.476}}, int64(1)).
 		WillReturnResult(sqlmock.NewResult(0, 1))
@@ -203,4 +206,51 @@ func assertAPIError(t *testing.T, err error, code int) {
 	if !errors.As(err, &apiErr) || apiErr.Code != code {
 		t.Fatalf("期望 APIError code=%d，got %v", code, err)
 	}
+}
+
+// 目录缺价段（cache_read=0）不得把已配置的售价清零：只覆盖 >0 段，其余沿用 Before。
+func TestApplyCatalog_ZeroSegmentKeepsBefore(t *testing.T) {
+	s, mock := mockService(t)
+	now := time.Now()
+	mock.ExpectQuery(regexp.QuoteMeta(getByIDQuery)).WithArgs(int64(1)).
+		WillReturnRows(extRow(&ExternalModel{ID: 1, ExternalName: "x", Enabled: true, SaleRates: saleRates(), CreatedAt: now, UpdatedAt: now}, `{"input":1,"output":2,"cache_read":0.1}`))
+	mock.ExpectQuery(regexp.QuoteMeta(getSaleV2SQL)).WithArgs(int64(1)).
+		WillReturnRows(sqlmock.NewRows([]string{"sale_v2"}).AddRow(nil))
+	// 重应用时再读一次旧树（无旧树 → nil）。
+	mock.ExpectQuery(regexp.QuoteMeta(getSaleV2SQL)).WithArgs(int64(1)).
+		WillReturnRows(sqlmock.NewRows([]string{"sale_v2"}).AddRow(nil))
+	mock.ExpectExec(regexp.QuoteMeta(`UPDATE external_models SET sale_v2=$1, updated_at=now() WHERE id=$2`)).
+		WithArgs(v2TreeArg{want: billing.V2Prices{Input: 1.836, Output: 7.48, CacheRead: 0.1}}, int64(1)).
+		WillReturnResult(sqlmock.NewResult(0, 1))
+
+	fp := &fakePricer{ok: true}
+	fp.price = testCatalogPrice()
+	fp.price.Prices.CacheRead = 0 // 目录缺缓存读价
+	s.SetPriceSource(fp)
+	res, err := s.ApplyCatalog(context.Background(), 1, "deepseek", "deepseek-chat", false)
+	if err != nil {
+		t.Fatalf("apply catalog: %v", err)
+	}
+	if res.After.CacheRead != 0.1 {
+		t.Fatalf("cache_read 应保留 Before 的 0.1，got %v", res.After.CacheRead)
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatalf("mock: %v", err)
+	}
+}
+
+// input/output 同时为 0 的目录条目拒绝写入（防空价覆盖成免费）。
+func TestApplyCatalog_RejectsAllZero(t *testing.T) {
+	s, mock := mockService(t)
+	now := time.Now()
+	mock.ExpectQuery(regexp.QuoteMeta(getByIDQuery)).WithArgs(int64(1)).
+		WillReturnRows(extRow(&ExternalModel{ID: 1, ExternalName: "x", Enabled: true, SaleRates: saleRates(), CreatedAt: now, UpdatedAt: now}, `{"input":1,"output":2,"cache_read":0.1}`))
+	mock.ExpectQuery(regexp.QuoteMeta(getSaleV2SQL)).WithArgs(int64(1)).
+		WillReturnRows(sqlmock.NewRows([]string{"sale_v2"}).AddRow(nil))
+	fp := &fakePricer{ok: true}
+	fp.price = testCatalogPrice()
+	fp.price.Prices.Input, fp.price.Prices.Output = 0, 0
+	s.SetPriceSource(fp)
+	_, err := s.ApplyCatalog(context.Background(), 1, "", "", false)
+	assertAPIError(t, err, resp.CodeBadRequest)
 }

@@ -208,6 +208,33 @@ func V2PricesFromTree(raw []byte) (V2Prices, error) {
 	return V2Prices{Input: c.Input, Output: c.Output, CacheRead: c.CacheRead, CacheWrite: c.CacheWrite}, nil
 }
 
+// PreserveMultipliers 把旧 v2 树里的 multipliers 节点并入新树。
+// 目录折算不带规则（BuildV2CostTree 不生成 multipliers）；重应用参考价时若旧树已配规则，
+// 直接覆盖会静默清掉人工配置，故在此显式保留。旧树为空/无规则/非法时原样返回新树。
+func PreserveMultipliers(newTree, oldTree []byte) []byte {
+	if len(oldTree) == 0 || string(oldTree) == "null" {
+		return newTree
+	}
+	var old map[string]json.RawMessage
+	if json.Unmarshal(oldTree, &old) != nil {
+		return newTree
+	}
+	m, ok := old["multipliers"]
+	if !ok {
+		return newTree
+	}
+	var nt map[string]json.RawMessage
+	if json.Unmarshal(newTree, &nt) != nil {
+		return newTree
+	}
+	nt["multipliers"] = m
+	out, err := json.Marshal(nt)
+	if err != nil {
+		return newTree
+	}
+	return out
+}
+
 // ValidateV2Prices 校验四段价非负有限。
 func ValidateV2Prices(p V2Prices) error {
 	for name, v := range map[string]float64{

@@ -2,7 +2,7 @@ package v3billing
 
 // dryrun_test.go：新结算链路部署前的**只读**试算（kill-switch 决策依据，2026-11-20 派工）。
 //
-// 目的：真机切换 V3_SETTLE_ENABLED 之前，对存量未结算账本行跑一遍**与主链完全同源**的
+// 目的：新链路正式启用前，对存量未结算账本行跑一遍**与主链完全同源**的
 // 归属 + 定价解析（loadGroupNodes / priceCandidates / resolvePrice，一字不差），分三桶
 // 报告行数/占比/金额，回答「新链路开了以后这些账会怎么结、有多少结不出去」。
 //

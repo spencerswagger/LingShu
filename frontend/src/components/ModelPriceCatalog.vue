@@ -133,7 +133,7 @@ function onApplyCatalog() {
   apply('CacheRead', entry.CacheReadUSD)
   emit('apply', partial, entry)
   catOpen.value = false
-  ElMessage.success(`已应用 models.dev 参考价（${entry.Provider}/${entry.ModelID}）`)
+  ElMessage.success(`已选择 models.dev 参考价（${entry.Provider}/${entry.ModelID}）`)
 }
 
 defineExpose({ open: openCatalog })
