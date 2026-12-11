@@ -181,6 +181,55 @@ func TestApplyCatalog_NoCatalogPrice(t *testing.T) {
 	assertAPIError(t, err, resp.CodeNotFound)
 }
 
+// v2 模型上改三段价 → 409（避免「页面改了、实际没变」的假改价）。
+func TestUpdateModel_V2RejectsLegacyRates(t *testing.T) {
+	s, mock := mockService(t)
+	now := time.Now()
+	mock.ExpectQuery(regexp.QuoteMeta(getByIDQuery)).WithArgs(int64(1)).
+		WillReturnRows(extRow(&ExternalModel{ID: 1, ExternalName: "x", Enabled: true, SaleRates: saleRates(), CreatedAt: now, UpdatedAt: now}, `{"input":1,"output":2,"cache_read":0.1}`))
+	mock.ExpectQuery(regexp.QuoteMeta(getSaleV2SQL)).WithArgs(int64(1)).
+		WillReturnRows(sqlmock.NewRows([]string{"sale_v2"}).
+			AddRow(`{"text":{"input":{"price":3,"cache":{"read":0.5}},"output":{"price":4}}}`))
+
+	_, err := s.UpdateModel(context.Background(), 1, ExternalModelInput{
+		ExternalName: "x",
+		SaleRates:    billing.Rates{"input": 9, "output": 2, "cache_read": 0.1}, // 改了 input
+	})
+	assertAPIError(t, err, resp.CodeConflict)
+}
+
+// v2 模型上走旧「一键应用售价」→ 409（该路径写 sale_rates，对 v2 不生效）。
+func TestApplyPrice_V2Rejected(t *testing.T) {
+	s, mock := mockService(t)
+	mock.ExpectQuery(regexp.QuoteMeta(getSaleV2SQL)).WithArgs(int64(1)).
+		WillReturnRows(sqlmock.NewRows([]string{"sale_v2"}).
+			AddRow(`{"text":{"input":{"price":3,"cache":{"read":0.5}},"output":{"price":4}}}`))
+	s.SetPriceSource(&fakePricer{price: testCatalogPrice(), ok: true})
+	_, err := s.ApplyPrice(context.Background(), 1)
+	assertAPIError(t, err, resp.CodeConflict)
+}
+
+// SyncPrices：v2 行跳过，不写三段价。
+func TestSyncPrices_SkipsV2Models(t *testing.T) {
+	s, mock := mockService(t)
+	now := time.Now()
+	mock.ExpectQuery(regexp.QuoteMeta(`SELECT id FROM external_models WHERE sale_v2 IS NOT NULL AND sale_v2 <> 'null'::jsonb AND deleted_at IS NULL`)).
+		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(1)))
+	mock.ExpectQuery(regexp.QuoteMeta(`SELECT ` + cols + ` FROM external_models WHERE deleted_at IS NULL ORDER BY id ASC`)).
+		WillReturnRows(extRow(&ExternalModel{ID: 1, ExternalName: "x", Enabled: true, SaleRates: saleRates(), CreatedAt: now, UpdatedAt: now}, `{"input":1,"output":2,"cache_read":0.1}`))
+	s.SetPriceSource(&fakePricer{price: testCatalogPrice(), ok: true})
+	res, err := s.SyncPrices(context.Background())
+	if err != nil {
+		t.Fatalf("sync: %v", err)
+	}
+	if len(res.Updated) != 0 || len(res.Skipped) != 0 {
+		t.Fatalf("v2 行应整体跳过，got %+v", res)
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatalf("v2 行不得写 sale_rates: %v", err)
+	}
+}
+
 // 回退：清除 sale_v2，重新读取模型。
 func TestRevertSaleV2(t *testing.T) {
 	s, mock := mockService(t)

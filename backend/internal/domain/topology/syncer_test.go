@@ -42,6 +42,26 @@ type fakeStore struct {
 	saveLinkN   int
 	saveLinkErr error
 	saveErr     error
+	// v2 成本价写入/清除（P2-4 handler 测试用）。
+	costV2        map[string][]byte
+	clearedCostV2 []string
+}
+
+func (f *fakeStore) SetCostV2(_ context.Context, ref string, raw []byte) (int64, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.costV2 == nil {
+		f.costV2 = map[string][]byte{}
+	}
+	f.costV2[ref] = raw
+	return 1, nil
+}
+
+func (f *fakeStore) ClearCostV2(_ context.Context, ref string) (int64, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.clearedCostV2 = append(f.clearedCostV2, ref)
+	return 1, nil
 }
 
 func (f *fakeStore) Nodes(ctx context.Context) ([]Node, error)  { return f.nodes, nil }

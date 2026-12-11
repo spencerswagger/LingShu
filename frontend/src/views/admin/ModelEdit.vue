@@ -8,6 +8,7 @@ import {
   applyCatalog,
   revertSaleLegacy,
   type CatalogEntry,
+  type CatalogPriceView,
   type ExternalModel,
 } from '@/api/admin'
 import ModelPricing from '@/components/ModelPricing.vue'
@@ -25,6 +26,8 @@ const reverting = ref(false)
 const errInfo = ref<{ message: string; requestId: string }>({ message: '', requestId: '' })
 // 当前生效售价口径：v2（sale_v2）/ legacy（旧三段）
 const pricingMode = ref('legacy')
+// v2 生效的四段价（编辑页回显现价，避免运营看不到当前按什么价收费）
+const v2Prices = ref<CatalogPriceView | null>(null)
 
 const form = reactive({
   ExternalName: '',
@@ -67,7 +70,7 @@ async function onApplyCatalog(_partial: Record<string, number>, entry?: CatalogE
       line('缓存读', p.Before.CacheRead, p.After.CacheRead),
       line('缓存写', p.Before.CacheWrite, p.After.CacheWrite),
       '',
-      '确认后写入 v2 售价（旧三段价归档只读）。',
+      '确认后写入 v2 售价（旧三段价归档只读，已配置的 multipliers 规则会保留）。',
     ].join('\n')
     await ElMessageBox.confirm(text, '确认应用 models.dev 参考价', {
       confirmButtonText: '确认应用',
@@ -126,6 +129,7 @@ async function loadModel() {
     pricing.TimeConfig = row.TimeConfig
     pricing.ContextTiers = row.ContextTiers
     pricingMode.value = row.PricingMode === 'v2' ? 'v2' : 'legacy'
+    v2Prices.value = row.V2Prices ?? null
   } catch (e: any) {
     errInfo.value = { message: e?.message, requestId: e?.requestId }
   } finally {
@@ -192,6 +196,13 @@ async function onSubmit() {
             title="当前为 v2 目录价（sale_v2）"
             description="手动三段价保存不会生效。用「从 models.dev 获取参考价」重新应用，或点「恢复三段口径」回到旧三段。"
           />
+          <div v-if="v2Prices" class="v2-prices">
+            <span>当前生效（人民币/百万 token）：</span>
+            <span>input {{ v2Prices.Input }}</span>
+            <span>output {{ v2Prices.Output }}</span>
+            <span>cache_read {{ v2Prices.CacheRead }}</span>
+            <span>cache_write {{ v2Prices.CacheWrite }}</span>
+          </div>
           <div class="v2-actions">
             <el-button size="small" @click="catalogRef?.open()">从 models.dev 获取参考价</el-button>
             <el-button size="small" type="warning" plain :loading="reverting" @click="onRevertLegacy">
@@ -263,6 +274,15 @@ async function onSubmit() {
   display: flex;
   gap: 8px;
   margin-top: 10px;
+}
+.v2-prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 /* 从内部模型同步定价 */
 .sync-body {

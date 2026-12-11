@@ -168,6 +168,8 @@ export interface ExternalModel {
   BoundInternalRef?: string | null
   // 当前生效售价口径：v2（sale_v2 已切换）/ legacy（旧三段）。仅管理端列表返回。
   PricingMode?: string
+  // v2 生效的四段价（PricingMode=v2 时下发，编辑页回显现价用）。
+  V2Prices?: CatalogPriceView
   CreatedAt: string
   UpdatedAt: string
 }
