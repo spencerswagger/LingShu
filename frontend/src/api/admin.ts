@@ -166,6 +166,8 @@ export interface ExternalModel {
   // V2 绑定：绑定真源（external_models.bound_internal_ref，0019 加列）。
   // undefined = 后端还没返回该列（V2 未上线）；null = 已上线但未绑定（绑定能力未上线，当前不拦截）。
   BoundInternalRef?: string | null
+  // 当前生效售价口径：v2（sale_v2 已切换）/ legacy（旧三段）。仅管理端列表返回。
+  PricingMode?: string
   CreatedAt: string
   UpdatedAt: string
 }
@@ -201,6 +203,46 @@ export interface SyncPricesResult {
 }
 export function syncModelsPrices() {
   return http.post<SyncPricesResult, ApiRes<SyncPricesResult>>('/admin/models/sync-prices')
+}
+
+// ===== S3 价格目录应用（diff 预览 → 确认写 v2）=====
+export interface CatalogSource {
+  Provider: string
+  ModelID: string
+  InputUSD: number
+  OutputUSD: number
+  CacheReadUSD: number
+}
+export interface CatalogPriceView {
+  Input: number
+  Output: number
+  CacheRead: number
+  CacheWrite: number
+}
+export interface CatalogApplyResult {
+  DryRun: boolean
+  Mode: string // v2 | legacy
+  Source: CatalogSource
+  Before: CatalogPriceView
+  After: CatalogPriceView
+  Changed: boolean
+  UpdatedAt: string
+}
+
+// 对比 models.dev 参考价与当前价：DryRun 省略时后端默认 true（只预览不落库）。
+export function applyCatalog(
+  id: number | string,
+  body: { DryRun?: boolean; Provider?: string; ModelID?: string } = {},
+) {
+  return http.post<CatalogApplyResult, ApiRes<CatalogApplyResult>>(
+    `/admin/models/${id}/apply-catalog`,
+    body,
+  )
+}
+
+// 清除 v2 售价，显式回到旧三段口径。
+export function revertSaleLegacy(id: number | string) {
+  return http.post<ExternalModel, ApiRes<ExternalModel>>(`/admin/models/${id}/revert-legacy`)
 }
 // models.dev 价格目录条目（供应商维度）；价格均为参考原始价 / 百万 token
 export interface CatalogEntry {
@@ -888,6 +930,15 @@ export function getCostSessionTrace(
 // V3：对内模型成本价（唯一可写的镜像字段）
 export function updateInternalCostRates(ref: string, rates: { input: number; output: number; cache_read: number }) {
   return http.put<unknown, unknown>(`/admin/internal-models/${encodeURIComponent(ref)}/cost-rates`, rates)
+}
+
+// S3：v2 成本价（四段，人民币/百万 token）——切换后旧三段 cost_rates 归档只读。
+export function updateInternalCostV2(ref: string, prices: CatalogPriceView) {
+  return http.put<unknown, unknown>(`/admin/internal-models/${encodeURIComponent(ref)}/cost-v2`, prices)
+}
+// 清除 v2 成本价，显式回到旧三段口径。
+export function revertInternalCostV2(ref: string) {
+  return http.delete<unknown, unknown>(`/admin/internal-models/${encodeURIComponent(ref)}/cost-v2`)
 }
 
 

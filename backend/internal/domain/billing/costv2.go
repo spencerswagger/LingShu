@@ -178,6 +178,36 @@ func PricingFromV2Cost(c *V2Cost, evalAt time.Time) *V2Pricing {
 	}
 }
 
+// BuildV2CostTree 把四段价（人民币/百万 token）构造成 V2Cost 存储树 JSON。
+// 这是目录参考价落库的唯一构造入口：形状与 ParseV2Cost 互逆，只写计价必需节点
+// （text.input.price / text.input.cache.read / text.input.cache.write / text.output.price），
+// 不生成 multipliers（目录折算不带规则，人工如需规则再另配）。
+func BuildV2CostTree(p V2Prices) ([]byte, error) {
+	if err := ValidateV2Prices(p); err != nil {
+		return nil, err
+	}
+	tree := map[string]any{
+		"text": map[string]any{
+			"input": map[string]any{
+				"price": p.Input,
+				"cache": map[string]any{"read": p.CacheRead, "write": p.CacheWrite},
+			},
+			"output": map[string]any{"price": p.Output},
+		},
+	}
+	return json.Marshal(tree)
+}
+
+// V2PricesFromTree 解析 V2Cost 存储树为四段价（落库现价展示 / diff 预览用）。
+// 解析失败返回错误，调用方应回落旧三段视图。
+func V2PricesFromTree(raw []byte) (V2Prices, error) {
+	c, err := ParseV2Cost(raw)
+	if err != nil {
+		return V2Prices{}, err
+	}
+	return V2Prices{Input: c.Input, Output: c.Output, CacheRead: c.CacheRead, CacheWrite: c.CacheWrite}, nil
+}
+
 // ValidateV2Prices 校验四段价非负有限。
 func ValidateV2Prices(p V2Prices) error {
 	for name, v := range map[string]float64{

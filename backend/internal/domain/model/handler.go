@@ -58,6 +58,9 @@ type adminViewModel struct {
 	// 见 0019_v2_topology.sql 头部「事实校正」）；要改成「未绑定即不售卖」需产品拍板。
 	// 无一处 omitempty —— 未绑定要显式给 null，而不是「字段不存在」。
 	BoundInternalRef *string `json:"BoundInternalRef"`
+	// PricingMode 是当前生效的售价口径：v2（sale_v2 已切换）或 legacy（旧三段）。
+	// 前端据此在 v2 模型上禁用三段价手改、引导走「应用参考价/恢复三段」。
+	PricingMode string `json:"PricingMode"`
 }
 
 func toView(m *ExternalModel) viewModel {
@@ -76,8 +79,9 @@ func toView(m *ExternalModel) viewModel {
 }
 
 // toAdminView 在对外视图上补代理侧映射（只用于管理端响应）。
+// PricingMode 默认 legacy；列表入口会按 sale_v2 命中改写成 v2。
 func toAdminView(m *ExternalModel) adminViewModel {
-	return adminViewModel{viewModel: toView(m), MagpieModel: m.MagpieModel, BoundInternalRef: m.BoundInternalRef}
+	return adminViewModel{viewModel: toView(m), MagpieModel: m.MagpieModel, BoundInternalRef: m.BoundInternalRef, PricingMode: "legacy"}
 }
 
 type createModelRequest struct {
@@ -135,9 +139,15 @@ func (h *Handler) HandleListAdmin(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// 批量标注定价口径（sale_v2 命中 = v2）。查询失败不阻断列表，全部按 legacy 展示。
+	v2ids, _ := h.svc.SaleV2IDs(r.Context())
 	list := make([]adminViewModel, 0, len(models))
 	for i := range models {
-		list = append(list, toAdminView(&models[i]))
+		av := toAdminView(&models[i])
+		if v2ids[av.ID] {
+			av.PricingMode = "v2"
+		}
+		list = append(list, av)
 	}
 	resp.OK(w, r, list)
 }
@@ -244,6 +254,54 @@ func (h *Handler) HandleApplyPrice(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	m, err := h.svc.ApplyPrice(r.Context(), id)
+	if err != nil {
+		writeServiceErr(w, r, err)
+		return
+	}
+	resp.OK(w, r, toAdminView(m))
+}
+
+type applyCatalogRequest struct {
+	// DryRun 省略时默认 true（预览）；显式 false 才落库。
+	DryRun   *bool  `json:"DryRun"`
+	Provider string `json:"Provider"`
+	ModelID  string `json:"ModelID"`
+}
+
+// HandleApplyCatalog POST /api/v1/admin/models/{id}/apply-catalog
+// 对比 models.dev 参考价与当前价 → 返回 diff 预览（默认 dry-run）→ 确认后写 sale_v2。
+func (h *Handler) HandleApplyCatalog(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	var req applyCatalogRequest
+	// 允许空请求体（全部走默认：按模型名推荐条目 + dry-run）。
+	if r.ContentLength != 0 {
+		if !decodeBody(w, r, &req) {
+			return
+		}
+	}
+	dryRun := true
+	if req.DryRun != nil {
+		dryRun = *req.DryRun
+	}
+	res, err := h.svc.ApplyCatalog(r.Context(), id, req.Provider, req.ModelID, dryRun)
+	if err != nil {
+		writeServiceErr(w, r, err)
+		return
+	}
+	resp.OK(w, r, res)
+}
+
+// HandleRevertSaleV2 POST /api/v1/admin/models/{id}/revert-legacy
+// 清除 v2 售价形状，显式回到旧三段口径。
+func (h *Handler) HandleRevertSaleV2(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	m, err := h.svc.RevertSaleV2(r.Context(), id)
 	if err != nil {
 		writeServiceErr(w, r, err)
 		return

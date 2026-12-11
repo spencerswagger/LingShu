@@ -1097,6 +1097,45 @@ func (a priceRefAdapter) ReferencePrice(externalName string) (model.PriceRef, bo
 	}, true
 }
 
+// ResolveCatalog 解析一次目录命中：指定 provider/modelID 取该条目，否则按模型名推荐。
+// 与 ReferencePrice 共用汇率规则（缺失/异常即未命中，绝不把 USD 当 CNY）。
+func (a priceRefAdapter) ResolveCatalog(provider, modelID, externalName string) (model.CatalogPrice, bool) {
+	var p sync.ExternalPrice
+	var ok bool
+	if provider != "" || modelID != "" {
+		p, ok = a.syncer.Entry(provider, modelID)
+	} else {
+		p, ok = a.syncer.Recommended(externalName)
+	}
+	if !ok {
+		return model.CatalogPrice{}, false
+	}
+	rate := 0.0
+	if a.cnyRate != nil {
+		if v, err := a.cnyRate(); err == nil && v > 0 {
+			rate = v
+		}
+	}
+	if rate <= 0 {
+		return model.CatalogPrice{}, false
+	}
+	return model.CatalogPrice{
+		Source: model.CatalogSourceInfo{
+			Provider:     p.Provider,
+			ModelID:      p.ID,
+			InputUSD:     p.Pricing.Prompt,
+			OutputUSD:    p.Pricing.Completion,
+			CacheReadUSD: p.Pricing.CacheRead,
+		},
+		Prices: model.PriceView{
+			Input:     p.Pricing.Prompt * rate,
+			Output:    p.Pricing.Completion * rate,
+			CacheRead: p.Pricing.CacheRead * rate,
+		},
+		UpdatedAt: a.syncer.LastUpdated(),
+	}, true
+}
+
 func (a priceRefAdapter) SearchPrices(q string) []model.CatalogEntry {
 	entries := a.syncer.SearchPrices(q)
 	out := make([]model.CatalogEntry, 0, len(entries))

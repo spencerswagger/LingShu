@@ -5,6 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getTopology, getGatewayView, syncTopology, type InternalModelView, type GatewayView, type GwGroup } from '@/api/v2'
 import {
   listExternalModels, updateExternalModel, createExternalModel, updateInternalCostRates,
+  updateInternalCostV2, revertInternalCostV2,
   listBillings, rebillUnpriced, type ExternalModel, type AdminBillingItem, type RebillResult,
 } from '@/api/admin'
 import type { ApiError } from '@/api/http'
@@ -65,6 +66,11 @@ const drawer = ref(false)
 const saving = ref(false)
 const pricing = reactive<Record<string, unknown>>({ SaleRates: { Input: 0, Output: 0, CacheRead: 0 }, TimeConfig: null, ContextTiers: null })
 const costRates = reactive<Record<string, number>>({ input: 0, output: 0, cache_read: 0 })
+// v2 成本价（四段，人民币/百万 token）；costMode 决定编辑器与保存走的接口。
+const costMode = ref<'legacy' | 'v2'>('legacy')
+const costV2 = reactive<{ Input: number; Output: number; CacheRead: number; CacheWrite: number }>({
+  Input: 0, Output: 0, CacheRead: 0, CacheWrite: 0,
+})
 const costName = ref('')
 
 async function openNode(s: Sel) {
@@ -80,20 +86,38 @@ async function openNode(s: Sel) {
       TimeConfig: m?.TimeConfig ?? null,
       ContextTiers: m?.ContextTiers ?? null,
     })
-  } else if (s.kind === 'model') {
-    const ref = String(s.ref || '')
-    costName.value = String(s.data?.Name || ref)
-    // 成本价读自后端视图的 CostRates（如未下发则显示 0）
-    const cr = (s.data?.CostRates || {}) as Record<string, number>
-    costRates.input = Number(cr.input ?? 0); costRates.output = Number(cr.output ?? 0); costRates.cache_read = Number(cr.cache_read ?? 0)
+  }
+  // 成本口径（group / model 都展示成本编辑器）：v2 读四段价，legacy 读三段价。
+  // 画布 group 节点 data 不带成本字段，统一从接口 Items（internal_models 镜像）按 ref 回查。
+  const im = data.value?.Items?.find((x) => x.Ref === s.ref)
+  const pm = String(im?.PricingMode || s.data?.PricingMode || 'legacy')
+  costMode.value = pm === 'v2' ? 'v2' : 'legacy'
+  costName.value = String(s.data?.Name || im?.DisplayName || s.ref || '')
+  if (costMode.value === 'v2') {
+    const cp = (im?.CostPrices || s.data?.CostPrices || {}) as Record<string, number>
+    costV2.Input = Number(cp.Input ?? 0)
+    costV2.Output = Number(cp.Output ?? 0)
+    costV2.CacheRead = Number(cp.CacheRead ?? 0)
+    costV2.CacheWrite = Number(cp.CacheWrite ?? 0)
+  } else {
+    const cr = (im?.CostRates || s.data?.CostRates || {}) as Record<string, number>
+    costRates.input = Number(cr.input ?? 0)
+    costRates.output = Number(cr.output ?? 0)
+    costRates.cache_read = Number(cr.cache_read ?? 0)
   }
 }
 
 async function savePrice() {
   if (!sel.value || sel.value.kind !== 'group') return
+  const bound = externals.value.find((x) => (x.BoundInternalRef || '') === sel.value!.ref)
+  // 该组已切到 v2 目录价：手动三段保存不会生效，引导去模型编辑页应用参考价/恢复三段。
+  if (bound && bound.PricingMode === 'v2') {
+    ElMessage.warning('该组已切换 v2 目录价，请在模型编辑页用「应用参考价」或「恢复三段口径」')
+    return
+  }
   saving.value = true
   try {
-    const m = externals.value.find((x) => (x.BoundInternalRef || '') === sel.value!.ref)
+    const m = bound
     if (m) {
       await updateExternalModel(m.ID, {
       ExternalName: m.ExternalName,
@@ -258,10 +282,32 @@ async function saveCost() {
   if (!sel.value) return
   saving.value = true
   try {
-    await updateInternalCostRates(sel.value.ref, { input: costRates.input, output: costRates.output, cache_read: costRates.cache_read })
+    if (costMode.value === 'v2') {
+      await updateInternalCostV2(sel.value.ref, { ...costV2 })
+    } else {
+      await updateInternalCostRates(sel.value.ref, { input: costRates.input, output: costRates.output, cache_read: costRates.cache_read })
+    }
     ElMessage.success('成本价已保存')
     drawer.value = false
   } catch (e) { ElMessage.error('保存失败：' + (e instanceof Error ? e.message : String(e))) } finally { saving.value = false }
+}
+
+// 清除 v2 成本价，显式回到旧三段口径。
+async function revertCostLegacy() {
+  if (!sel.value) return
+  try {
+    await ElMessageBox.confirm('将清除 v2 成本价并回到旧三段口径。确认恢复？', '恢复三段口径', {
+      confirmButtonText: '恢复', cancelButtonText: '取消', type: 'warning',
+    })
+  } catch { return }
+  saving.value = true
+  try {
+    await revertInternalCostV2(sel.value.ref)
+    ElMessage.success('已恢复旧三段口径')
+    costMode.value = 'legacy'
+    drawer.value = false
+    await load()
+  } catch (e) { ElMessage.error('恢复失败：' + (e instanceof Error ? e.message : String(e))) } finally { saving.value = false }
 }
 
 const lastSync = computed(() => (data.value?.SyncedAt ? fmtDateTime(data.value.SyncedAt) : '—'))
@@ -340,13 +386,25 @@ const selKindLabel = computed(() => {
         </div>
         <div v-else-if="sel.kind === 'model' || sel.kind === 'group'">
           <div class="ro-row"><span>对内模型</span><b>{{ costName }}</b></div>
-          <div class="sec">成本价（成本口径，用于算毛利）</div>
-          <div class="rates">
+          <div class="sec">
+            成本价（成本口径，用于算毛利）
+            <el-tag v-if="costMode === 'v2'" size="small" type="success" effect="light" style="margin-left:8px">v2 目录价</el-tag>
+          </div>
+          <div v-if="costMode === 'v2'" class="rates">
+            <label class="rate"><span>input</span><el-input-number v-model="costV2.Input" :min="0" :step="0.01" /></label>
+            <label class="rate"><span>output</span><el-input-number v-model="costV2.Output" :min="0" :step="0.01" /></label>
+            <label class="rate"><span>cache_read</span><el-input-number v-model="costV2.CacheRead" :min="0" :step="0.01" /></label>
+            <label class="rate"><span>cache_write</span><el-input-number v-model="costV2.CacheWrite" :min="0" :step="0.01" /></label>
+          </div>
+          <div v-else class="rates">
             <label class="rate"><span>input</span><el-input-number v-model="costRates.input" :min="0" :step="0.01" /></label>
             <label class="rate"><span>output</span><el-input-number v-model="costRates.output" :min="0" :step="0.01" /></label>
             <label class="rate"><span>cache_read</span><el-input-number v-model="costRates.cache_read" :min="0" :step="0.01" /></label>
           </div>
           <el-button type="primary" :loading="saving" style="width:100%" @click="saveCost">保存成本价</el-button>
+          <el-button v-if="costMode === 'v2'" type="warning" plain :loading="saving" style="width:100%;margin:8px 0 0" @click="revertCostLegacy">
+            恢复三段口径
+          </el-button>
         </div>
         <div v-else class="ro">
           <div class="ro-row"><span>名称</span><b>{{ sel.data.Name || sel.data.Account || sel.ref }}</b></div>

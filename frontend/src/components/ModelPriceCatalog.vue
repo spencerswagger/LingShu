@@ -13,7 +13,7 @@ const props = defineProps<{
   // '售价' | '成本'，用于底部按钮「应用为{{label}}」文案
   label?: string
 }>()
-const emit = defineEmits<{ (e: 'apply', rates: Record<string, number>): void }>()
+const emit = defineEmits<{ (e: 'apply', rates: Record<string, number>, entry: CatalogEntry): void }>()
 
 const applyLabel = computed(() => props.label || '售价')
 
@@ -131,7 +131,7 @@ function onApplyCatalog() {
   apply('Input', entry.InputUSD)
   apply('Output', entry.OutputUSD)
   apply('CacheRead', entry.CacheReadUSD)
-  emit('apply', partial)
+  emit('apply', partial, entry)
   catOpen.value = false
   ElMessage.success(`已应用 models.dev 参考价（${entry.Provider}/${entry.ModelID}）`)
 }

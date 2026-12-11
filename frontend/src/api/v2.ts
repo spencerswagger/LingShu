@@ -402,6 +402,14 @@ export function getCreditHolds(params: { Status?: HoldStatus; Limit?: number }) 
 //   Items[]     {Ref, ProviderRef, Kind, …}                 ← Kind=group 时 ProviderRef 恒空（组是跨供应商聚合层）
 //   Externals[] {ID, ExternalName, Enabled, BoundInternalRef, InternalModelHit}
 // 绑定真源是 external_models.bound_internal_ref；model_links 只存画布坐标（不是关系真源）。
+// 成本价四段视图（v2 口径，人民币/百万 token）。
+export interface CostPrices {
+  Input: number
+  Output: number
+  CacheRead: number
+  CacheWrite: number
+}
+
 export interface InternalModel {
   Ref: string
   ProviderRef: string
@@ -412,6 +420,10 @@ export interface InternalModel {
   PosY: number
   LastSeenAt: string
   Stale: boolean
+  // 成本价：CostRates = 旧三段（归档），CostPrices = v2 四段生效价。
+  CostRates?: Record<string, number>
+  PricingMode?: 'v2' | 'legacy'
+  CostPrices?: CostPrices
 }
 
 export interface ModelLink {
@@ -486,17 +498,31 @@ function normalizeTopologySync(raw: Record<string, unknown>): TopologySync {
 }
 
 export function normalizeInternalModels(raw: Record<string, unknown>): InternalModelView {
-  const items = arr(pick(raw, 'Items', 'items')).map((m): InternalModel => ({
-    Ref: str(pick(m, 'Ref', 'ref')),
-    ProviderRef: str(pick(m, 'ProviderRef', 'provider_ref')),
-    Kind: str(pick(m, 'Kind', 'kind')) === 'group' ? 'group' : 'direct',
-    DisplayName: str(pick(m, 'DisplayName', 'display_name')),
-    ContextLen: num(pick(m, 'ContextLen', 'context_len')),
-    PosX: num(pick(m, 'PosX', 'pos_x')),
-    PosY: num(pick(m, 'PosY', 'pos_y')),
-    LastSeenAt: str(pick(m, 'LastSeenAt', 'last_seen_at')),
-    Stale: Boolean(pick(m, 'Stale', 'stale')),
-  }))
+  const items = arr(pick(raw, 'Items', 'items')).map((m): InternalModel => {
+    const costRaw = pick(m, 'CostRates', 'cost_rates')
+    const cpRaw = pick<Record<string, unknown>>(m, 'CostPrices', 'cost_prices')
+    return {
+      Ref: str(pick(m, 'Ref', 'ref')),
+      ProviderRef: str(pick(m, 'ProviderRef', 'provider_ref')),
+      Kind: str(pick(m, 'Kind', 'kind')) === 'group' ? 'group' : 'direct',
+      DisplayName: str(pick(m, 'DisplayName', 'display_name')),
+      ContextLen: num(pick(m, 'ContextLen', 'context_len')),
+      PosX: num(pick(m, 'PosX', 'pos_x')),
+      PosY: num(pick(m, 'PosY', 'pos_y')),
+      LastSeenAt: str(pick(m, 'LastSeenAt', 'last_seen_at')),
+      Stale: Boolean(pick(m, 'Stale', 'stale')),
+      CostRates: costRaw && typeof costRaw === 'object' ? (costRaw as Record<string, number>) : undefined,
+      PricingMode: str(pick(m, 'PricingMode', 'pricing_mode')) === 'v2' ? 'v2' : 'legacy',
+      CostPrices: cpRaw
+        ? {
+            Input: num(pick(cpRaw, 'Input', 'input')),
+            Output: num(pick(cpRaw, 'Output', 'output')),
+            CacheRead: num(pick(cpRaw, 'CacheRead', 'cache_read')),
+            CacheWrite: num(pick(cpRaw, 'CacheWrite', 'cache_write')),
+          }
+        : undefined,
+    }
+  })
   const links = arr(pick(raw, 'Links', 'links')).map((l): ModelLink => ({
     InternalRef: str(pick(l, 'InternalRef', 'internal_ref')),
     ExternalModelID: str(pick(l, 'ExternalModelID', 'external_model_id')),
