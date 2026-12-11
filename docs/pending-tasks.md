@@ -61,7 +61,7 @@
 
 ## [P1] ④ 计费四项落地（modelsdev-v2 方案）（2026-11-20）
 
-> **进度更新（2026-12-11）**：S1 落库（0031）、S2 双读、S3 精简版均已完成；`V3_SETTLE_ENABLED` kill-switch 已移除（新链路成唯一结算路径，v0.15.0-rc7 起生效）。剩余见条目末尾「遗留」。
+> **进度更新（2026-12-11）**：S1 落库（0031）、S2 双读、S3 精简版均已完成；`V3_SETTLE_ENABLED` kill-switch 已移除（新链路成唯一结算路径，v0.16.0 起生效）。剩余见条目末尾「遗留」。
 
 - 背景：定案⑤，计费按报告四项执行：① cache_write 启用、四价（input/output/cache_read/cache_write）与 magpie 逐档对齐、token 分桶互斥（OpenAI 类自动写、Anthropic 类请求内 cache_control 触发）；② service_tier 差价不在售卖层做（magpie 不感知该字段）；③ web_search 不做独立计价段（预留 MCP/工具调用）；④ multipliers 按模型区分、不开放用户组层。
 - 负责人：Core（后端主责）+ View（计费配置页）+ Gate（守恒/对账测试）。
