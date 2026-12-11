@@ -100,22 +100,23 @@ func TestWiring_PollerTriggeredAfterLedgerRound(t *testing.T) {
 	}
 }
 
-// TestWiring_V3SettleKillSwitch 结算链路 kill-switch（2026-11-20 拍板）必须接线：
-// NewPoller 的包内默认是新链路（既有用例依赖），生产模式**只能**由装配层按 env 显式
-// 设置——漏掉这组接线 = 新链路在未拍板的部署上静默启用（或写反 = 拍板要开时开不了）。
-// 判定单源在 v3billing.SettleEnabledFromEnv（fail-closed：打错字落回旧链路）。
-func TestWiring_V3SettleKillSwitch(t *testing.T) {
+// TestWiring_V3SettleKillSwitchRemoved 结算链路 kill-switch 已随 S3 切换移除（2026-12-11）：
+// v2 计价（sale_v2/cost_v2）只有新链路读，双链路并存 = 「页面显示 v2 价、实际按旧三段扣费」。
+// 这里钉住「装配层不再有 env 分支 / SetNewSettleEnabled / settleOneLegacy」——
+// 有人把 kill-switch 复活（或残留旧链路）时会红。
+func TestWiring_V3SettleKillSwitchRemoved(t *testing.T) {
 	src := mainGoSource(t)
-	if !strings.Contains(src, "v3billing.SettleEnabledFromEnv()") {
-		t.Fatalf("kill-switch 判定必须走 v3billing.SettleEnabledFromEnv（单源 fail-closed），" +
-			"不许在装配层手写第二份 env 解析")
+	for _, forbidden := range []string{
+		"SettleEnabledFromEnv", // env 判定单源（已删）
+		"SetNewSettleEnabled",  // 模式注入（已删）
+	} {
+		if strings.Contains(src, forbidden) {
+			t.Fatalf("装配层不应再包含 %q（kill-switch 已移除，新链路是唯一结算路径）", forbidden)
+		}
 	}
-	if !strings.Contains(src, "SetNewSettleEnabled(true)") || !strings.Contains(src, "SetNewSettleEnabled(false)") {
-		t.Fatalf("装配层必须两条分支都显式 SetNewSettleEnabled（开/关），缺一条 = 模式漂移")
-	}
-	// 开关状态必须进启动日志（「部署完为什么没出账单」的排查锚点）。
-	if !strings.Contains(src, "新链路已启用") || !strings.Contains(src, "新链路未启用") {
-		t.Fatalf("开关状态必须启动即点名（两条日志分支都要有）")
+	// env 名本身：main.go 不应再读取（测试文件里的否定断言不算）。
+	if strings.Contains(src, `"V3_SETTLE_ENABLED"`) {
+		t.Fatalf("装配层不应再读取 V3_SETTLE_ENABLED（kill-switch 已移除）")
 	}
 }
 
@@ -157,12 +158,12 @@ func TestWiring_StartupBackfillGatedByEnv(t *testing.T) {
 // docker compose 只把 environment: 里声明的变量注入容器；.env 仅用于 ${...} 替换。
 // 事故（2026-11-23）：CALLERKEY_BACKFILL_ON_BOOT 在 main.go 被 envFlagOn 读取、注释也写了
 // 「设该变量重启」，但 compose 没声明 —— 设了也进不了容器，表现为「改了没生效」。
-// 这里钉住「代码读的闸门 = compose 声明的」这条部署契约；两个闸门默认必须为空
-// （不设置 = 关闭），防止升级镜像即静默改变线上结算/改名行为。
+// 这里钉住「代码读的闸门 = compose 声明的」这条部署契约；闸门默认必须为空
+// （不设置 = 关闭），防止升级镜像即静默改变线上改名行为。
+// （V3_SETTLE_ENABLED 已随 S3 切换移除，不在本清单：结算链路只剩一条。）
 func TestWiring_ComposePassesFeatureGates(t *testing.T) {
 	env := composeBackendEnv(t)
 	for _, key := range []string{
-		"V3_SETTLE_ENABLED",          // 结算链路：开=新链路，默认关=旧链路
 		"CALLERKEY_BACKFILL_ON_BOOT", // 启动存量 callerKey 改名/补建，默认关
 	} {
 		ref, ok := env[key]

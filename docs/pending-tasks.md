@@ -61,21 +61,27 @@
 
 ## [P1] ④ 计费四项落地（modelsdev-v2 方案）（2026-11-20）
 
+> **进度更新（2026-12-11）**：S1 落库（0031）、S2 双读、S3 精简版均已完成；`V3_SETTLE_ENABLED` kill-switch 已移除（新链路成唯一结算路径，v0.15.0-rc7 起生效）。剩余见条目末尾「遗留」。
+
 - 背景：定案⑤，计费按报告四项执行：① cache_write 启用、四价（input/output/cache_read/cache_write）与 magpie 逐档对齐、token 分桶互斥（OpenAI 类自动写、Anthropic 类请求内 cache_control 触发）；② service_tier 差价不在售卖层做（magpie 不感知该字段）；③ web_search 不做独立计价段（预留 MCP/工具调用）；④ multipliers 按模型区分、不开放用户组层。
 - 负责人：Core（后端主责）+ View（计费配置页）+ Gate（守恒/对账测试）。
-- 实施步骤（报告 §5 三步走）：
-  1. S1 落库：迁移 ≥0028（纯 ADD：ext_meta/cost_v2/sale_v2/price_eval 4 列 + catalog_models/catalog_match 2 表）；usage 拆段先行（`billing_records.tokens` 增 cache_write 键，历史行缺键按 0、不重算）；Resolver 求值器 + 60min 同步器换 v2 URL（只落暂存区）。
-  2. S2 双读：预扣 EstimateBreakdown 与 v3 结算 settleOne 切 Resolver（预扣不含 cache_write 段，结算笔笔计）；对账告警连续 3 窗零误报才进 S3。
-  3. S3 切换：新计价正式生效，旧列只读归档；ApplyCatalog（diff 预览→人工确认→写入）替代一键 ApplyPrice。
+- 实施进度（报告 §5 三步走）：
+  1. ✅ S1 落库：迁移 0031（cost_v2/sale_v2/price_eval/ext_meta 4 列，纯 ADD）；usage 四桶拆分（cache_write 独立分桶，历史行缺键按 0）；mult 规则引擎 + 读价收敛（attachSale/attachCost，解析失败回落旧三段并告警）。
+  2. ✅ S2 双读：结算 settleOne 与补收 Rebill 切 Resolver（v2 列存在且可解析 → 四段价×multipliers；否则回落旧三段）；对账合计口径四键级联修复（reconcile/console/Summarize 同源）。
+  3. ✅ S3 切换（精简版，2026-12-11）：`POST /admin/models/{id}/apply-catalog`（默认 dry-run 出 diff 预览 → 确认写 sale_v2）+ `revert-legacy` 回退；成本侧 `PUT/DELETE /admin/internal-models/{ref}/cost-v2`；前端模型编辑页/拓扑页按 PricingMode 切换编辑器与回退入口。**不建** catalog_models/catalog_match 暂存表（目录来源 = 现有三段目录折算，cache_write 缺省 0、无 multipliers）；旧三段列归档只读。
 - 验收标准（可量化）：
-  1. token 分桶互斥：同一 token 只落 input/cache_read/cache_write 之一（新增单测断言）。
-  2. 成本对账：cache_write 段与 magpie 账本逐档一致（60s 窗差异 = 0）。
-  3. 余额守恒：切换窗口前后用户积分差 ≤ 0.01。
-  4. 回归：service_tier 不同的请求售价不变；web_search 调用不计费、元数据照存；multipliers 无用户组配置入口。
-  5. 迁移在 dev/test/staging 三库演练通过、编号无撞号（对照 R8 占用清单）。
-- 约束：全链路无 float（BIGINT 微元 + INTEGER ppm）；magpie 代码不改；计费字段永不自动覆盖；0011 历史行不动。
-- 状态：已确认
-- 前置依赖：S1 可先行；S3 切换排在②③稳定之后，且避开①的回填窗。
+  1. ✅ token 分桶互斥：v2 行四桶拆分（splitV2Usage，异常数据回退三段），单测断言。
+  2. ⏳ 成本对账：cache_write 段与 magpie 账本逐档一致（60s 窗差异 = 0）—— 真机窗口执行。
+  3. ⏳ 余额守恒：切换窗口前后用户积分差 ≤ 0.01 —— 真机窗口执行。
+  4. ✅ 回归：service_tier 差价只在成本层（Sale 侧恒空）；web_search 不进公式（ext_meta 留位）；multipliers 无用户组配置入口。
+  5. ⏳ 迁移三库演练（0031 已过真库 PG17 + 幂等；dev/staging 演练待执行）。
+- 约束：计费字段永不自动覆盖；magpie 代码不改；0011 历史行不动。
+- 状态：进行中（代码侧完成；真机验收项待变更窗执行）
+- **遗留（登记）**：
+  1. `V3_SETTLE_ENABLED` kill-switch 已于 2026-12-11 移除（S3 精简版同批）：旧链路 settleOneLegacy 删除、rebill_disabled 分支删除、compose 变量删除。理由：v2 计价只有新链路读，双链路并存 = 「页面显示 v2 价、实际按旧三段扣费」。代价：失去「清 env 一键回退到 v0.15.0-rc4 结算口径」的应急路径，回退只能靠镜像版本回滚。
+  2. 完整版 S3（catalog_models/catalog_match 暂存表 + models.dev v2 URL 同步器 + ApplyCatalog 从暂存区算 diff）未做；如需要再立 0032 起号。
+  3. facadebill 预扣链仍三段（magpie.Usage 无 CacheWrite），拆段需扩 usage 采集口径，M2 范围。
+- 前置依赖：无（S1–S3 已并入主干）。
 
 ## [P0] ⑤ 白名单终表 + 接口契约定稿落地执行（2026-11-20，spencer 已批准「系统配置改造」设计）
 
@@ -96,10 +102,12 @@
 
 ## 建议排期顺序（按优先级与人力，不承诺到小时）
 
-1. **① key 改名**（第 1 单开工，即 ⑤ 的第 1 批）：纯代码不依赖运维窗口；Core 主力，View 跟展示列。
-2. **②+③ nginx 白名单 + 剥头**（第 2 步，即 ⑤ 的第 2 批）：合并为同一次宿主机变更窗；spencer/运维执行，Gate 冒烟。
-3. **前端展示列**（⑤ 的第 3 批，随①收尾）。
-4. **④ 计费四项**（第 3 步）：S1 落库可与①并行启动；S3 切换最后做，前置 ②③ 稳定 + 三库演练通过。
+> **进度更新（2026-12-11）**：①②③⑤ 的代码与配置均已落地（见上；②③的宿主机 nginx 变更窗与真机冒烟、⑤的逐批证据归档仍属上线动作）；④ 计费四项 S1–S3 精简版完成。下表保留为原始排期记录。
+
+1. **① key 改名**（第 1 单开工，即 ⑤ 的第 1 批）：纯代码不依赖运维窗口；Core 主力，View 跟展示列。✅
+2. **②+③ nginx 白名单 + 剥头**（第 2 步，即 ⑤ 的第 2 批）：合并为同一次宿主机变更窗；spencer/运维执行，Gate 冒烟。✅（配置已入仓；宿主机执行与真机冒烟待变更窗）
+3. **前端展示列**（⑤ 的第 3 批，随①收尾）。✅
+4. **④ 计费四项**（第 3 步）：S1–S3 精简版完成（kill-switch 已移除）；真机对账/守恒验收待变更窗。✅/⏳
 
 ---
 
