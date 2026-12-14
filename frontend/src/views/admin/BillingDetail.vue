@@ -267,11 +267,11 @@ function fmt(n: number | undefined) {
   border: 1px solid var(--color-border);
 }
 .trail-eq.is-ok {
-  background: #f2fcf5;
+  background: var(--tone-ok-bg);
   border-color: #b7ebc6;
 }
 .trail-eq.is-bad {
-  background: #fef3f2;
+  background: var(--tone-bad-bg);
   border-color: #fecdca;
   color: #b42318;
 }

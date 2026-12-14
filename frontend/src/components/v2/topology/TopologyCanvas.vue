@@ -217,14 +217,14 @@ function pick(kind: string, ref: string, data: Record<string, unknown>) {
 <style scoped>
 .canvas-wrap { height: 100%; min-height: 480px; }
 .canvas { height: 100%; background: radial-gradient(120% 90% at 76% -12%, #101a30, #080c17 56%, #06080f); }
-.n { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; border: 1px solid #1d2534; background: linear-gradient(175deg, #101622, #0a0e17); color: #a2adc6; cursor: pointer; }
-.n .ic { flex: none; width: 20px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center; border: 1px solid #253049; background: #111828; color: #7f93b8; }
+.n { display: flex; align-items: center; gap: 8px; padding: 8px 11px; border-radius: 9px; border: 1px solid #2a3651; background: linear-gradient(175deg, #141b2b, #0d121e); color: #b6c2d6; cursor: pointer; }
+.n .ic { flex: none; width: 20px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center; border: 1px solid #33415e; background: #161f31; color: #9db0cd; }
 .n .bd { min-width: 0; flex: 1; }
 .n .hd { display: flex; align-items: center; gap: 6px; }
-.n .hd b { font-size: 11.8px; font-weight: 600; color: #dbe2ef; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.n .sub { margin-top: 1px; display: flex; gap: 7px; font-size: 10.4px; color: #65708a; white-space: nowrap; }
-.n .ro { flex: none; font-size: 9px; letter-spacing: .5px; color: #5a6377; border: 1px solid #232c3e; border-radius: 7px; padding: 0 4px; }
-.n .bg { flex: none; height: 15px; padding: 0 5px; border-radius: 8px; font-size: 9.5px; display: inline-flex; align-items: center; border: 1px solid #26402f; color: #8fbf9f; }
+.n .hd b { font-size: 12.5px; font-weight: 600; color: #e8edf7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n .sub { margin-top: 2px; display: flex; gap: 7px; font-size: 11px; color: #93a1ba; white-space: nowrap; }
+.n .ro { flex: none; font-size: 10px; letter-spacing: .5px; color: #8e99ad; border: 1px solid #2f3a4e; border-radius: 7px; padding: 0 4px; }
+.n .bg { flex: none; height: 16px; padding: 0 6px; border-radius: 8px; font-size: 10.5px; display: inline-flex; align-items: center; border: 1px solid #2c4a38; color: #8fd1a8; }
 .n .bg.group { border-color: #3a3358; color: #b3a4f0; background: #a78bfa17; }
 .acct { width: 210px; }
 .acct .ic { color: #8d9cc0; }
@@ -236,14 +236,14 @@ function pick(kind: string, ref: string, data: Record<string, unknown>) {
 .prov-hd { display: flex; align-items: center; gap: 8px; padding: 8px 10px 6px; cursor: pointer; }
 .prov-hd .ic { flex: none; width: 21px; height: 21px; border-radius: 5px; display: flex; align-items: center; justify-content: center; border: 1px solid #2b3a55; background: #121b2c; color: #88a8d4; }
 .prov-hd .ti { min-width: 0; flex: 1; }
-.prov-hd b { display: block; font-size: 12px; font-weight: 600; color: #dbe2ef; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.prov-hd .ti span { font-size: 10px; color: #65708a; }
-.prov-hd .ro { flex: none; font-size: 9px; letter-spacing: .5px; color: #5a6377; border: 1px solid #232c3e; border-radius: 7px; padding: 0 4px; }
+.prov-hd b { display: block; font-size: 12.5px; font-weight: 600; color: #e8edf7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prov-hd .ti span { font-size: 11px; color: #93a1ba; }
+.prov-hd .ro { flex: none; font-size: 10px; letter-spacing: .5px; color: #8e99ad; border: 1px solid #2f3a4e; border-radius: 7px; padding: 0 4px; }
 .prov .rows { display: flex; flex-direction: column; gap: 4px; padding: 0 8px 8px; }
-.prov .row { position: relative; display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 7px; border: 1px solid #1c2433; background: #0c111c; font-size: 11px; color: #c3ccdd; }
-.prov .row .rn { display: flex; flex: none; color: #8d7fd0; }
+.prov .row { position: relative; display: flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 7px; border: 1px solid #26314a; background: #0f1523; font-size: 11.5px; color: #cbd5e4; }
+.prov .row .rn { display: flex; flex: none; color: #a294e8; }
 .prov .row b { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-.prov .row em { font-style: normal; font-family: ui-monospace, Menlo, monospace; font-size: 9.5px; color: #5f6a80; }
+.prov .row em { font-style: normal; font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; color: #93a1ba; }
 :deep(.vue-flow__handle) { width: 6px; height: 6px; background: #2a3346; border: 1px solid #3a4a6b; pointer-events: none; }
 :deep(.vue-flow__edge-path) { stroke-linecap: round; }
 </style>

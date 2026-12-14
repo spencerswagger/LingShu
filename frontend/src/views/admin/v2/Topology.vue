@@ -425,7 +425,7 @@ const selKindLabel = computed(() => {
 .brand i:after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: var(--acc-2); box-shadow: 0 0 6px #a78bfaa6; }
 .tip { font-size: 11.5px; padding: 3px 9px; border-radius: 11px; border: 1px solid var(--line); white-space: nowrap; }
 .live { display: flex; align-items: baseline; gap: 6px; }
-.live em { font-style: normal; font-size: 10px; letter-spacing: .6px; color: #4d5566; }
+.live em { font-style: normal; font-size: 11.5px; letter-spacing: .6px; color: var(--ink-3); }
 .live b { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: #d3dcf0; }
 .sp { flex: 1; }
 .bar button { height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid #28334a; background: #16203a; color: var(--ink); font: inherit; font-size: 11.5px; cursor: pointer; }

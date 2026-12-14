@@ -743,7 +743,7 @@ async function saveFallback() {
 .ro-value {
   font-size: 13px;
   color: var(--color-text);
-  background: #f7f8fb;
+  background: var(--panel-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
   padding: 2px 8px;
@@ -853,8 +853,8 @@ async function saveFallback() {
   padding: 10px 12px;
   border: 1px dashed var(--color-border);
   border-radius: 8px;
-  background: #f9fafb;
-  font-size: 12px;
+  background: var(--note-bg);
+  font-size: 12.5px;
   line-height: 1.6;
   color: var(--color-text-secondary);
 }
@@ -864,10 +864,10 @@ async function saveFallback() {
   margin-right: 8px;
 }
 .fallback-tip {
-  background: #f6f8ff;
-  border: 1px dashed #a5c0f7;
-  color: #4a7bd9;
-  font-size: 12px;
+  background: var(--note-info-bg);
+  border: 1px dashed var(--note-info-border);
+  color: var(--note-info-fg);
+  font-size: 12.5px;
   padding: 8px 12px;
   border-radius: 6px;
   margin-bottom: 12px;

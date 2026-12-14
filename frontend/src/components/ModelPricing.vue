@@ -501,10 +501,10 @@ recordEmit(pack())
   flex-shrink: 0;
 }
 .fallback-note {
-  background: #f6f8ff;
-  border: 1px dashed #a5c0f7;
-  color: #4a7bd9;
-  font-size: 12px;
+  background: var(--note-info-bg);
+  border: 1px dashed var(--note-info-border);
+  color: var(--note-info-fg);
+  font-size: 12.5px;
   padding: 8px 12px;
   border-radius: 6px;
   margin: 8px 0 0;

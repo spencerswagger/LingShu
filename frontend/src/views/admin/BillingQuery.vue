@@ -1107,7 +1107,7 @@ function creditLines(row: AdminBillingItem): string[] {
   cursor: pointer;
 }
 .sub-row:hover td {
-  background: #fff;
+  background: var(--panel-3);
 }
 .sub-dim {
   display: block;

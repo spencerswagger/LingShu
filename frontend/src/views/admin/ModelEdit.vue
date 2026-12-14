@@ -303,7 +303,7 @@ async function onSubmit() {
   border: 1px solid #f0f0f0;
   border-radius: 8px;
   padding: 10px 12px;
-  background: #fafbfc;
+  background: var(--panel-2);
 }
 .sp-title {
   font-size: 13px;
