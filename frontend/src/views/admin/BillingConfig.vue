@@ -812,7 +812,7 @@ async function saveFallback() {
   color: var(--color-text-secondary);
 }
 .hint.warn {
-  color: #b54708;
+  color: var(--tone-warn-fg);
 }
 .tier-num {
   width: 100%;
@@ -841,7 +841,7 @@ async function saveFallback() {
   border-top: 1px solid var(--color-border);
 }
 .dirty-hint {
-  color: #b54708;
+  color: var(--tone-warn-fg);
   font-size: 12px;
 }
 .adv-collapse {

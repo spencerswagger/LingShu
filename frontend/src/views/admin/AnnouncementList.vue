@@ -115,7 +115,7 @@ async function onBatchDelete() {
         @row-click="(row: AdminAnnouncement, _c: unknown, e: Event) => !(e.target as HTMLElement)?.closest('.op-cell') && router.push(`/admin/announcements/${row.ID}`)"
       >
         <el-table-column type="selection" width="44" />
-        <el-table-column label="标题 / 内容" min-width="240">
+        <el-table-column label="标题 / 内容" min-width="240" show-overflow-tooltip>
           <template #header>
             <ColumnFilter label="标题 / 内容" :active="!!filters.q" @clear="() => (filters.q = '')">
               <el-input

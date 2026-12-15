@@ -64,13 +64,18 @@
   --color-surface: var(--panel);
   --color-border: var(--line);
   --color-border-strong: var(--line-2);
+  --color-border-dark: var(--line-2);
   --color-text: var(--ink);
+  --color-text-regular: var(--ink-2);
   --color-text-secondary: var(--ink-2);
   --color-text-tertiary: var(--ink-3);
   --color-success: var(--ok);
   --color-warning: var(--warn);
   --color-danger: var(--bad);
   --color-info: var(--ink-2);
+  --color-primary: var(--acc);
+  --color-primary-light: var(--nav-active-bg);
+  --color-primary-light-9: var(--nav-active-bg);
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
   --brand-primary: var(--acc);
   --brand-primary-deep: #1e40af;
@@ -219,7 +224,7 @@ html.dark {
 }
 
 /* 暗色下实心强调底：浅蓝 #648bff 配白字只有 3.1:1，实心件统一压深到 5.2:1 */
-html.dark .el-button--primary {
+html.dark .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
   --el-button-bg-color: #3f63dd;
   --el-button-border-color: #3f63dd;
   --el-button-hover-bg-color: #4668e0;
@@ -266,8 +271,10 @@ h1, h2, h3, h4 {
 /* ---------- 表格：13px 正文 / 12.5px 表头，表头吸顶 ---------- */
 .el-table {
   --el-table-bg-color: transparent;
-  --el-table-tr-bg-color: transparent;
+  /* 行底必须不透明：固定列（操作列）靠行底色遮挡下层滚动内容，透明会导致叠字 */
+  --el-table-tr-bg-color: var(--panel);
   --el-table-header-bg-color: var(--panel-2);
+  --el-table-header-text-color: var(--ink-2);
   --el-table-border-color: var(--line);
   --el-table-row-hover-bg-color: var(--panel-3);
   font-size: 13px;
@@ -282,6 +289,17 @@ h1, h2, h3, h4 {
   position: sticky;
   top: 0;
   z-index: 1;
+}
+/* 自定义表头组件（筛选器）内部的文字同样走表头色 */
+.el-table th.el-table__cell > .cell {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+/* 列宽超出容器时，横向滚动条常显，避免"看不出来还能往右滑" */
+.el-table .el-scrollbar__bar.is-horizontal {
+  opacity: 0.5;
+  height: 6px;
 }
 .el-table td.el-table__cell {
   color: var(--ink);
