@@ -220,11 +220,14 @@ MAGPIE_WEB_KEY=<你自己定的管理台口令>      # 可只填这一项，另�
 | 只升灵枢 | 改 `LINGSHU_IMAGE_TAG`（或 compose 里 `image:` 的默认 tag）→ `docker compose pull && docker compose up -d`；**数据库迁移由后端启动时自动执行**，不需要手工跑。迁移不可逆，升级前先备份（见 [部署与升级 §2](./README.md)） |
 | 一起升 | `docker compose pull && docker compose up -d`（两个 tag 都改好再执行） |
 
+升代理侧前建议先在测试环境跑一遍契约冒烟（`bash backend/scripts/acceptance/magpie-upgrade/run.sh`），
+覆盖启动、密钥自举、页面口令、`/api/groups`、`/v1/models`、账本 feed 六个接触面。
+
 升级不需要新增或修改任何环境变量；`magpie_secret` 与 `magpie_config` 两个卷保留即可，
 两把密钥升级后继续有效。若新版本改了口令/密钥格式导致 401，按 §5.1 / §5.2 重建。
 
-> magpie 官方 tag：具体版本号（如 `0.1.4458`，**不带 `v` 前缀** —— 写成 `v0.1.4458` 会拉不到镜像）、
-> `latest`（最新）/ `stable`（一周一版、先放三天）/ `daily`。compose 默认已钉 `0.1.4458`；
+> magpie 官方 tag：具体版本号（如 `0.1.6525`，**不带 `v` 前缀** —— 写成 `v0.1.6525` 会拉不到镜像）、
+> `latest`（最新）/ `stable`（一周一版、先放三天）/ `daily`。compose 默认已钉 `0.1.6525`；
 > 想跟新就用 `stable`，别用 `latest`（一天多变）。国内网络拉不到 ghcr 时用
 > `MAGPIE_IMAGE=<你的镜像源>/yetone/magpie:<tag>` 覆盖。
 

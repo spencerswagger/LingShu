@@ -246,6 +246,8 @@ type magpieFeedRow struct {
 	ID     string `json:"id"`
 	Seq    int64  `json:"seq"`
 	Origin string `json:"origin"`
+	// Source 是代理侧对同一来源的另一种写法（新版报文里 origin 与 source 同时出现，值相同）。
+	Source string `json:"source"`
 	// OriginalIDs 只作来源审计，**不是**幂等键（代理侧文档明确：id 才是，且从不编造来源 id）。
 	OriginalIDs struct {
 		RequestID        string `json:"request_id"`
@@ -278,6 +280,14 @@ type magpieFeedRow struct {
 	RouteID int64   `json:"route_id"`
 	Cost    float64 `json:"cost"`
 	Priced  bool    `json:"priced"`
+}
+
+// feedRowOrigin 取一行的来源：origin 优先，缺失时退回 source（两者值相同，新版同时下发）。
+func feedRowOrigin(row magpieFeedRow) string {
+	if o := strings.ToLower(strings.TrimSpace(row.Origin)); o != "" {
+		return o
+	}
+	return strings.ToLower(strings.TrimSpace(row.Source))
 }
 
 // parseMagpieFeed 把代理侧真实报文映射成 FeedPage。
@@ -323,10 +333,16 @@ func parseMagpieFeed(body []byte, convert CostConverter) (FeedPage, error) {
 // 跳过规则（都写进 FeedPage.Skipped，不静默）：
 //   - 没有 `id`：没有幂等键，写进去迟早重复计账；
 //   - 没有/无法解析 `t`：occurred_at 是 NOT NULL 语义，不许 now() 兜底；
-//   - `handed_on=true`：代理侧文档明确「既不算请求也不算失败」，写进灵枢会把笔数算重。
+//   - `handed_on=true`：代理侧文档明确「既不算请求也不算失败」，写进灵枢会把笔数算重；
+//   - `origin` 为 `session` / `reported`：这两类不是网关经手的调用（前者是代理侧从 agent
+//     会话文件读到的，后者是客户端自报的）。灵枢账本是「网关调用」的对账口径，收进来会
+//     把灵枢没服务过的调用算进成本与笔数。`origin` 为空的旧报文按网关行处理，保持向后兼容。
 func mapMagpieFeedRow(row magpieFeedRow, convert CostConverter) (LedgerEntry, bool, error) {
 	id := strings.TrimSpace(row.ID)
 	if id == "" || row.HandedOn {
+		return LedgerEntry{}, false, nil
+	}
+	if origin := feedRowOrigin(row); origin == "session" || origin == "reported" {
 		return LedgerEntry{}, false, nil
 	}
 	occurred, err := parseMagpieTime(row.T)
