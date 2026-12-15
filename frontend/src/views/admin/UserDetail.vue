@@ -576,6 +576,7 @@ async function onResetTotp() {
 .wallet-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 24px;
   margin: 16px 0;
 }

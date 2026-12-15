@@ -135,5 +135,5 @@ async function onDisable() {
 
 <style scoped>
 img { border-radius: 8px; margin-bottom: 8px; }
-code { background: #f5f5f5; padding: 2px 6px; border-radius: 4px; }
+code { background: var(--chip-bg); padding: 2px 6px; border-radius: 4px; }
 </style>

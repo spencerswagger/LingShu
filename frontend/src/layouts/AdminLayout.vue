@@ -1,12 +1,21 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { Moon, Sunny } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
+import { applyTheme, getTheme, type Theme } from '@/utils/theme'
 import UserPanel from '@/components/UserPanel.vue'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
+
+// 主题切换（暗色默认；选择持久化）
+const theme = ref<Theme>(getTheme())
+function toggleTheme() {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+  applyTheme(theme.value)
+}
 
 // 管理端菜单：分「运营 / 系统」两组，与已确认原型一致。
 // 会话页与 V1 成本页在 V2 下线，渠道族/标签/Auto 模型/服务状态同理（页面已删）。
@@ -83,6 +92,15 @@ const crumbBack = computed(() => {
           <span v-else class="cur">{{ route.meta.title || '' }}</span>
         </div>
         <div class="sp" />
+        <button
+          class="theme-toggle"
+          type="button"
+          :title="theme === 'dark' ? '切换到亮色' : '切换到暗色'"
+          :aria-label="theme === 'dark' ? '切换到亮色' : '切换到暗色'"
+          @click="toggleTheme"
+        >
+          <el-icon><Sunny v-if="theme === 'dark'" /><Moon v-else /></el-icon>
+        </button>
         <UserPanel />
       </header>
       <main class="body">
@@ -100,7 +118,7 @@ const crumbBack = computed(() => {
 
 /* ---------- 侧栏 ---------- */
 .side {
-  width: 176px;
+  width: 196px;
   flex: none;
   border-right: 1px solid var(--line);
   background: var(--bg-2);
@@ -120,37 +138,41 @@ const crumbBack = computed(() => {
   height: auto;
   display: block;
 }
+/* 品牌图是白色字形，亮色主题下反相成深色，避免"看不见" */
+:global(html:not(.dark)) .brand img {
+  filter: brightness(0) opacity(0.85);
+}
 .nav {
   padding: 4px 10px;
   overflow: auto;
   flex: 1;
 }
 .grp {
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: var(--ink-4);
-  padding: 12px 8px 5px;
+  font-size: 11.5px;
+  letter-spacing: 0.6px;
+  color: var(--ink-3);
+  padding: 14px 8px 6px;
 }
 .it {
   display: flex;
   align-items: center;
-  height: 33px;
+  height: 36px;
   padding: 0 9px 0 12px;
   border-radius: 8px;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: 13.5px;
   margin-bottom: 2px;
   border: 1px solid transparent;
   position: relative;
 }
 .it:hover {
-  background: #0f1626;
+  background: var(--nav-hover);
   color: var(--ink);
 }
 .it.on {
-  background: #101728;
-  border-color: #243357;
-  color: #dbe6ff;
+  background: var(--nav-active-bg);
+  border-color: var(--nav-active-border);
+  color: var(--nav-active-text);
 }
 .it.on::before {
   content: '';
@@ -162,10 +184,10 @@ const crumbBack = computed(() => {
   background: var(--acc-2);
 }
 .side-foot {
-  padding: 11px 14px;
+  padding: 12px 14px;
   border-top: 1px solid var(--line);
-  font-size: 10.5px;
-  color: var(--ink-4);
+  font-size: 11.5px;
+  color: var(--ink-3);
 }
 
 /* ---------- 主区 ---------- */
@@ -182,13 +204,13 @@ const crumbBack = computed(() => {
   gap: 12px;
   padding: 13px 22px;
   border-bottom: 1px solid var(--line);
-  background: rgba(8, 12, 23, 0.86);
+  background: var(--top-bg);
   position: sticky;
   top: 0;
   z-index: 5;
 }
 .crumb {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-3);
   display: flex;
   align-items: center;
@@ -209,11 +231,75 @@ const crumbBack = computed(() => {
 .sp {
   flex: 1;
 }
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.theme-toggle:hover {
+  background: var(--nav-hover);
+  color: var(--ink);
+  border-color: var(--line-2);
+}
 .body {
   /* 宽屏吃满可用宽度：不再固定 1180，只留随视口变化的边距。 */
   padding: 20px clamp(16px, 2.2vw, 40px) 40px;
   width: 100%;
   max-width: none;
   box-sizing: border-box;
+}
+
+/* 窄屏：侧栏折为顶部横向导航，避免主区被挤成一条 */
+@media (max-width: 960px) {
+  .layout {
+    flex-direction: column;
+  }
+  .side {
+    width: 100%;
+    height: auto;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    padding: 10px 12px;
+  }
+  .brand img {
+    width: 84px;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .grp,
+  .side-foot {
+    display: none;
+  }
+  .it {
+    height: 32px;
+    padding: 0 12px;
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+  .it.on::before {
+    display: none;
+  }
+  .body {
+    padding: 16px 14px 32px;
+  }
 }
 </style>

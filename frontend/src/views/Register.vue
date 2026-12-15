@@ -187,7 +187,7 @@ onMounted(refreshCaptcha)
 .register-page {
   display: flex;
   min-height: 100vh;
-  background: #f4f5fa;
+  background: var(--panel-2);
 }
 
 /* ===== 品牌区 ===== */

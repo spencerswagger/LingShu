@@ -12,7 +12,7 @@ export default defineConfig({
   server: {
     host: true,
     port: 5174,
-    proxy: { '/api': { target: 'http://127.0.0.1:8090', changeOrigin: true }, '/v1': { target: 'http://127.0.0.1:8090', changeOrigin: true } },
+    proxy: { '/api': { target: 'http://127.0.0.1:8080', changeOrigin: true }, '/v1': { target: 'http://127.0.0.1:8080', changeOrigin: true } },
   },
   build: {
     // 内联字体与小资源，避免产生外部请求
