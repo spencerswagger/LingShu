@@ -45,7 +45,7 @@ services:
   # 页面口令预置（一次性任务，magpie 启动前跑）：保证 magpie 起来时 /secret/admin_web_key
   # 已存在且 >=16 位，避免每次重启 magpie 自己随机换一个页面口令。只做文件与权限，不碰 CLI。
   magpie-secret-init:
-    image: ${MAGPIE_IMAGE:-ghcr.io/yetone/magpie:0.1.4458}
+    image: ${MAGPIE_IMAGE:-ghcr.io/yetone/magpie:0.1.6525}
     user: "0:0"
     restart: "no"
     entrypoint: ["/bin/bash", "/opt/lingshu/magpie-secret-init.sh"]
@@ -68,7 +68,7 @@ services:
   # 验一次 /v1/models：通了就复用；401/404 就重建一把并回写共享卷」。
   # backend 等这一步成功后才启动，因此它读到的密钥一定是当前 magpie 认的。
   magpie-init:
-    image: ${MAGPIE_IMAGE:-ghcr.io/yetone/magpie:0.1.4458}
+    image: ${MAGPIE_IMAGE:-ghcr.io/yetone/magpie:0.1.6525}
     user: "0:0"
     restart: "no"
     depends_on:
@@ -91,7 +91,7 @@ services:
 
   # 代理侧：选渠道、failover、四协议互译都在这里；灵枢只做 facade。
   magpie:
-    image: ${MAGPIE_IMAGE:-ghcr.io/yetone/magpie:0.1.4458} # 同上：tag 无 v 前缀
+    image: ${MAGPIE_IMAGE:-ghcr.io/yetone/magpie:0.1.6525} # 同上：tag 无 v 前缀
     # web 子命令 = 网关 + 浏览器管理面；管理面同时应答 /v1 路由。
     # 页面口令由 magpie-secret-init 落在 magpie_secret 卷里，这里在进程启动前读进环境变量
     # （magpie 只认环境变量，没有「从文件读口令」的开关），这样重启不会换口令，

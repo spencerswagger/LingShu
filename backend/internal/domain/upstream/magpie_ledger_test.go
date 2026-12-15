@@ -327,6 +327,31 @@ func TestParseMagpieFeed_PromptSideTokensIncludeCache(t *testing.T) {
 	}
 }
 
+// TestParseMagpieFeed_SkipsNonGatewayOrigins 锁定对账口径：session（代理侧从 agent 会话文件读到的）
+// 与 reported（客户端自报的）都不是网关经手的调用，不进灵枢账本；gateway 与 origin 为空的旧报文照常收。
+func TestParseMagpieFeed_SkipsNonGatewayOrigins(t *testing.T) {
+	payload := `{"rows":[
+		{"id":"u_gateway","t":"2026-11-17T10:00:00Z","origin":"gateway","provider":"openai","model":"gpt-4o","priced":false},
+		{"id":"u_session","t":"2026-11-17T10:00:01Z","origin":"session","provider":"openai","model":"gpt-4o","priced":false},
+		{"id":"u_reported","t":"2026-11-17T10:00:02Z","origin":"reported","provider":"openai","model":"gpt-4o","priced":false},
+		{"id":"u_source","t":"2026-11-17T10:00:03Z","source":"reported","provider":"openai","model":"gpt-4o","priced":false},
+		{"id":"u_legacy","t":"2026-11-17T10:00:04Z","provider":"openai","model":"gpt-4o","priced":false}
+	],"has_more":false}`
+	page, err := parseMagpieFeed([]byte(payload), nil)
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	if len(page.Entries) != 2 {
+		t.Fatalf("应保留 gateway 与 origin 为空的 2 行，实际 %d（skipped=%d）", len(page.Entries), page.Skipped)
+	}
+	if page.Skipped != 3 {
+		t.Fatalf("session/reported(origin)/reported(source) 应跳过 3 行，实际 %d", page.Skipped)
+	}
+	if page.Entries[0].LedgerID != "u_gateway" || page.Entries[1].LedgerID != "u_legacy" {
+		t.Fatalf("保留行不对：%q, %q", page.Entries[0].LedgerID, page.Entries[1].LedgerID)
+	}
+}
+
 // TestMagpieCursorError_JSONShape 确保错误体三种形状都能取到 code（代理侧版本差异）。
 func TestMagpieCursorError_JSONShape(t *testing.T) {
 	for _, body := range []string{
