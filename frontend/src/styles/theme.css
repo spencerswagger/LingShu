@@ -221,6 +221,11 @@ html.dark {
 
   --el-mask-color: rgba(10, 14, 23, 0.72);
   --el-box-shadow-light: 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+
+  /* 分段单选：白字必须配深蓝底（浅蓝 #648bff 只有 3.1:1） */
+  --el-radio-button-checked-bg-color: #3f63dd;
+  --el-radio-button-checked-border-color: #3f63dd;
+  --el-radio-button-checked-text-color: #fff;
 }
 
 /* 暗色下实心强调底：浅蓝 #648bff 配白字只有 3.1:1，实心件统一压深到 5.2:1 */
@@ -232,8 +237,13 @@ html.dark .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
   --el-button-active-bg-color: #3a5bd0;
   --el-button-active-border-color: #3a5bd0;
 }
+/* 分段单选：Element 在 .el-radio-button 上就地声明了 checked 底色，必须在同层覆盖 */
+html.dark .el-radio-button {
+  --el-radio-button-checked-bg-color: #3f63dd;
+  --el-radio-button-checked-border-color: #3f63dd;
+  --el-radio-button-checked-text-color: #fff;
+}
 html.dark .el-pagination .el-pager li.is-active,
-html.dark .el-radio-button__original-radio:checked + .el-radio-button__inner,
 html.dark .el-check-tag.is-checked {
   background: #3f63dd;
   border-color: #3f63dd;
