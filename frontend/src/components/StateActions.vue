@@ -21,16 +21,16 @@ const emit = defineEmits<{
 
 <template>
   <span class="icon-ops">
-    <el-tooltip v-if="showProbe" :content="probeTitle" placement="top">
+    <el-tooltip v-if="showProbe" :content="probeTitle" placement="top" :trigger-keys="[]">
       <el-button text circle size="small" :icon="Refresh" :loading="loading" :disabled="loading" @click="emit('probe')" />
     </el-tooltip>
-    <el-tooltip content="置为正常" placement="top">
+    <el-tooltip content="置为正常" placement="top" :trigger-keys="[]">
       <el-button text circle size="small" class="ico-ok" :icon="CircleCheck" :disabled="loading || props.state === 'NORMAL'" @click="emit('set', 'normal')" />
     </el-tooltip>
-    <el-tooltip content="排空" placement="top">
+    <el-tooltip content="排空" placement="top" :trigger-keys="[]">
       <el-button text circle size="small" class="ico-warn" :icon="VideoPause" :disabled="loading || props.state === 'DRAIN'" @click="emit('set', 'drain')" />
     </el-tooltip>
-    <el-tooltip content="禁用" placement="top">
+    <el-tooltip content="禁用" placement="top" :trigger-keys="[]">
       <el-button text circle size="small" class="ico-bad" :icon="CircleClose" :disabled="loading || props.state === 'DISABLED'" @click="emit('set', 'disable')" />
     </el-tooltip>
   </span>

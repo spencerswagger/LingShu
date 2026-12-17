@@ -37,7 +37,7 @@ function applyPreset(p: { label: string; expr: string }) {
 <template>
   <div class="cron-simple">
     <el-input :model-value="text" :placeholder="placeholder" class="cron-expr" />
-    <el-tooltip content="常用频率" placement="top">
+    <el-tooltip content="常用频率" placement="top" :trigger-keys="[]">
       <el-dropdown trigger="click">
         <el-button plain><el-icon><Clock /></el-icon></el-button>
         <template #dropdown>

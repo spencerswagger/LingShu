@@ -74,6 +74,13 @@ func TestGetSystemConfig_BillingOnly(t *testing.T) {
 	if _, ok := data["Billing"]; !ok {
 		t.Fatalf("响应缺少 Billing 块: %v", data)
 	}
+	var magpieAvailable bool
+	if err := json.Unmarshal(data["MagpieAvailable"], &magpieAvailable); err != nil {
+		t.Fatalf("MagpieAvailable 应为布尔值: %v (%s)", err, data["MagpieAvailable"])
+	}
+	if magpieAvailable {
+		t.Fatalf("默认未配置 magpie.base_url 时 MagpieAvailable 应为 false")
+	}
 	for _, gone := range []string{"Routing", "SessionExpiration", "UpstreamResponseHeaderWhitelist"} {
 		if _, ok := data[gone]; ok {
 			t.Fatalf("已摘除的配置块 %s 不应再返回", gone)
@@ -81,6 +88,35 @@ func TestGetSystemConfig_BillingOnly(t *testing.T) {
 	}
 	if err := mock.ExpectationsWereMet(); err != nil {
 		t.Fatalf("不应读取已摘除配置键: %v", err)
+	}
+}
+
+// TestGetSystemConfig_MagpieAvailable 断言代理侧接入标记按装配值返回（true 时前端才露出入口）。
+func TestGetSystemConfig_MagpieAvailable(t *testing.T) {
+	db, mock, err := sqlmock.New()
+	if err != nil {
+		t.Fatalf("sqlmock: %v", err)
+	}
+	defer db.Close()
+	admin := NewAdmin(db, billing.NewSqlStore(db), nil)
+	admin.SetMagpieAvailable(true)
+
+	expectConfigRow(mock, "billing.r", []byte(`10000`))
+	expectConfigRow(mock, "billing.cny_rate", []byte(`6.8`))
+	expectConfigRow(mock, "billing.context_tiers", []byte(`[]`))
+	expectConfigRow(mock, "billing.time_config", []byte(`{"Timezone":"Asia/Shanghai","Default":1}`))
+	expectConfigRow(mock, "routing.cost_sample", []byte(`{"input":10000,"cache_read":9000,"output":1000}`))
+
+	data := systemConfigGet(t, admin)
+	var magpieAvailable bool
+	if err := json.Unmarshal(data["MagpieAvailable"], &magpieAvailable); err != nil {
+		t.Fatalf("MagpieAvailable 应为布尔值: %v (%s)", err, data["MagpieAvailable"])
+	}
+	if !magpieAvailable {
+		t.Fatalf("已配置 magpie.base_url 时 MagpieAvailable 应为 true")
+	}
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatalf("mock expectations: %v", err)
 	}
 }
 

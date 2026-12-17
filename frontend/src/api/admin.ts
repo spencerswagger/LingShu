@@ -535,6 +535,8 @@ export interface SystemConfigData {
   SessionExpiration: SessionExpirationData
   UpstreamResponseHeaderWhitelist: string[]
   Upstream?: UpstreamConfigData
+  // 代理侧是否已接入（按 magpie.base_url 是否配置判断）；首屏据此决定是否露出管理台入口。
+  MagpieAvailable?: boolean
 }
 export function getSystemConfig() {
   return http.get<SystemConfigData, ApiRes<SystemConfigData>>('/admin/configs/system')

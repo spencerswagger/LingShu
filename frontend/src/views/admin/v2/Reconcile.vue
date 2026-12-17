@@ -8,13 +8,14 @@
 //   - error = 本窗没拉完（拉取/落库失败）；skipped = 没有对账结论（账本关闭/不可用/仍 blocked）；
 //   - 只比 token 与笔数，**不比金额**（账本币种与积分不等价，比金额必然误报）。
 import { computed, onMounted, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import { getReconcileWindows, getPnl, type ReconcileView, type ReconcileWindow } from '@/api/v2'
 import { mockReconcile } from '@/mock/reconcile'
 import { useV2Load } from '@/composables/useV2Load'
 import V2Page from '@/components/v2/V2Page.vue'
 import StatCards from '@/components/v2/StatCards.vue'
 import StatusPill from '@/components/v2/StatusPill.vue'
-import type { StatItem, V2Dep } from '@/components/v2/types'
+import type { StatItem } from '@/components/v2/types'
 import { fmtCompact, fmtDateTime } from '@/utils/format'
 
 const RANGES = [
@@ -25,20 +26,33 @@ const RANGES = [
 
 const minutes = ref(60)
 const limit = ref(500)
-// 状态筛选（Spec P06 关键交互）；默认「全部」
-const statusFilter = ref<'' | 'ok' | 'alarm' | 'error' | 'blocked' | 'skipped'>('')
+// 状态筛选；默认「全部状态」（用 all 哨兵，避免空串在部分下拉场景显示为空）
+const statusFilter = ref<'all' | 'ok' | 'alarm' | 'error' | 'blocked' | 'skipped'>('all')
 
-// skipped 的原因必须给出中文文案（Spec P06 验收 3：只显示状态词等于没说）
+// skipped 的原因必须给出中文运营文案，不直接暴露机器键
 const SKIP_TEXT: Record<string, string> = {
-  ledger_disabled: '账本拉取已关闭',
-  ledger_unavailable: '账本不可用（拉取失败/未就绪）',
-  fetch_blocked: '本窗仍 blocked，未拉完',
-  service_down: '同步服务未运行',
+  ledger_disabled: '账本拉取已关闭，本窗口未参与对账',
+  ledger_unavailable: '账本暂不可用，本窗口未参与对账',
+  fetch_blocked: '本窗口仍在补拉中，暂无对账结论',
+  service_down: '同步服务未运行，暂未对账',
 }
-const skipText = (code: string) => SKIP_TEXT[code] || code || '未给出原因'
+const skipText = (code?: string) => (code && SKIP_TEXT[code]) || '暂无对账结论（未识别的跳过原因）'
+
+function hasDetail(row: ReconcileWindow): boolean {
+  return !!row.Detail && Object.keys(row.Detail).length > 0
+}
+
+async function copyDetail(row: ReconcileWindow) {
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(row.Detail || {}, null, 2))
+    ElMessage.success('排障数据已复制')
+  } catch {
+    ElMessage.warning('复制失败，请展开排障原始数据手动复制')
+  }
+}
 
 const STATUS_OPTIONS = [
-  { label: '全部状态', value: '' },
+  { label: '全部状态', value: 'all' },
   { label: 'ok 已对账', value: 'ok' },
   { label: 'alarm 偏差超阈', value: 'alarm' },
   { label: 'error 没拉完', value: 'error' },
@@ -59,9 +73,7 @@ async function loadPnl() {
     if (r && r.data) pnlTotals.value = { revenue: Number(r.data.Revenue || 0), cost: Number(r.data.Cost || 0) }
   } catch { pnlTotals.value = null }
 }
-onMounted(() => void loadPnl())
-
-const { state, data, error, load, showDemo, exitDemo } = useV2Load<ReconcileView>(
+const { state, data, error, load } = useV2Load<ReconcileView>(
   () => getReconcileWindows(rangeParams()),
   mockReconcile,
 )
@@ -70,23 +82,21 @@ function reload() {
   void load(() => getReconcileWindows(rangeParams()))
 }
 
-const deps = computed<V2Dep[]>(() => [
-  {
-    path: 'GET /admin/ops/reconcile-windows',
-    state: state.value === 'live' || state.value === 'demo' ? 'ready' : 'pending',
-  },
-])
+onMounted(() => {
+  void loadPnl()
+  reload()
+})
 
 const items = computed<ReconcileWindow[]>(() => data.value?.Items || [])
 
-// 按当前页聚合（O1 汇总接口是可延后项：未就绪时页面必须标注「按当前页统计」，不许冒充全量）
+// 按当前页聚合（页面必须标注「按当前页统计」，不许冒充全量）
 const streakMax = computed(() => items.value.reduce((m, r) => Math.max(m, r.AlarmStreak), 0))
 const overThreshold = computed(() => items.value.filter((r) => Math.abs(r.DeviationRate ?? 0) > 0.02).length)
 const pendingPull = computed(() => items.value.filter((r) => r.Status === 'blocked' || r.ScrollOffset > 0).length)
 
 // 展示行：状态筛选 + 连续告警优先（alarm_streak≥3 要能一眼看到并排在前面，Spec P06 验收 4）
 const rows = computed<ReconcileWindow[]>(() => {
-  const list = statusFilter.value
+  const list = statusFilter.value !== 'all'
     ? items.value.filter((r) => r.Status === statusFilter.value)
     : [...items.value]
   return list.sort((a, b) => b.AlarmStreak - a.AlarmStreak || (a.WindowStart < b.WindowStart ? 1 : -1))
@@ -139,17 +149,12 @@ function devClass(v: number | null): string {
   <V2Page
     title="对账窗口"
     intro="60 秒一窗，只比 token 与笔数。"
-    source="数据层契约 §7 + backend/internal/domain/console/ops.go（GET /admin/ops/reconcile-windows）"
-    :deps="deps"
     :state="state"
     :error="error"
-    pending-hint="对账窗口接口在阶段二分支定型；计数四列的写入方也在阶段二补齐，接口上线前本页只出空态。"
     @reload="reload"
-    @demo="showDemo"
-    @exit-demo="exitDemo"
   >
     <template #actions>
-      <el-select v-model="statusFilter" size="small" style="width: 150px">
+      <el-select v-model="statusFilter" size="small" style="width: 150px" placeholder="全部状态">
         <el-option v-for="o in STATUS_OPTIONS" :key="o.value" :label="o.label" :value="o.value" />
       </el-select>
       <el-select v-model="minutes" size="small" style="width: 130px" @change="reload">
@@ -160,6 +165,9 @@ function devClass(v: number | null): string {
         <el-option label="1000 窗" :value="1000" />
         <el-option label="2000 窗" :value="2000" />
       </el-select>
+      <el-button size="small" @click="$router.push('/admin/pnl')">看盈亏</el-button>
+      <el-button size="small" @click="$router.push('/admin/ledger')">看账本流水</el-button>
+      <el-button size="small" @click="$router.push('/admin/billings?status=unpriced')">看未定价账单</el-button>
     </template>
 
     <template v-if="data">
@@ -171,7 +179,7 @@ function devClass(v: number | null): string {
       <StatCards :items="stats" :columns="3" />
 
       <div class="agg-note">
-        顶部数字为<strong>按当前页统计</strong>（O1 汇总接口 /ops/reconcile-summary 未就绪）：区间内共 {{ items.length }} 个窗口，
+        顶部数字为<strong>按当前页统计</strong>：区间内共 {{ items.length }} 个窗口，
         最长连续告警 {{ streakMax }} 窗，偏差 &gt;2% 共 {{ overThreshold }} 窗，待补拉 {{ pendingPull }} 窗。最长可查 24h。
       </div>
 
@@ -191,11 +199,19 @@ function devClass(v: number | null): string {
               <template #default="{ row }">
                 <div class="detail">
                   <div class="detail-row">
-                    <span class="detail-label">skip_reason</span>
-                    <span>{{ row.SkipReason ? `${row.SkipReason}（${skipText(row.SkipReason)}）` : '—' }}</span>
+                    <span class="detail-label">跳过原因</span>
+                    <span>{{ row.SkipReason ? skipText(row.SkipReason) : '—' }}</span>
                   </div>
-                  <pre class="detail-json">{{ JSON.stringify(row.Detail || {}, null, 2) }}</pre>
-                  <p class="detail-hint">detail 只用于排查「为什么这个窗口没结论」，不参与对账判定；只有笔数与 token 参与。</p>
+                  <div v-if="hasDetail(row)" class="detail-row detail-actions">
+                    <span class="detail-label">排障数据</span>
+                    <el-button size="small" text type="primary" @click="copyDetail(row)">复制原始 JSON</el-button>
+                  </div>
+                  <el-collapse v-if="hasDetail(row)" class="detail-collapse">
+                    <el-collapse-item title="展开排障原始数据（仅供排查）" name="raw">
+                      <pre class="detail-json">{{ JSON.stringify(row.Detail, null, 2) }}</pre>
+                    </el-collapse-item>
+                  </el-collapse>
+                  <p class="detail-hint">排障数据只用于排查「为什么这个窗口没结论」，不参与对账判定；只有笔数与 token 参与。</p>
                 </div>
               </template>
             </el-table-column>
@@ -240,7 +256,7 @@ function devClass(v: number | null): string {
             <el-table-column label="原因 / 最后写入" width="210">
               <template #default="{ row }">
                 <div v-if="row.Status === 'skipped'" class="skip-reason">{{ skipText(row.SkipReason) }}</div>
-                <div v-if="row.Status === 'error'" class="skip-reason">拉取失败，看展开里的 last_error</div>
+                <div v-if="row.Status === 'error'" class="skip-reason">拉取失败，展开查看详细原因</div>
                 <div class="sub">{{ fmtDateTime(row.CheckedAt) }}</div>
               </template>
             </el-table-column>
@@ -256,7 +272,7 @@ function devClass(v: number | null): string {
 <style scoped>
 .pnl-strip { display: flex; gap: 24px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .pnl-strip .cell { display: flex; flex-direction: column; gap: 2px; }
-.pnl-strip span { font-size: 11px; color: var(--ink-3); }
+.pnl-strip span { font-size: 12px; color: var(--ink-3); }
 .pnl-strip b { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .card {
   background: var(--color-surface);
@@ -273,7 +289,7 @@ function devClass(v: number | null): string {
 }
 .sub {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 .agg-note {
@@ -286,9 +302,16 @@ function devClass(v: number | null): string {
 }
 .detail-row {
   display: flex;
+  align-items: center;
   gap: 8px;
   font-size: 13px;
   margin-bottom: 6px;
+}
+.detail-actions {
+  margin-bottom: 2px;
+}
+.detail-collapse {
+  margin-bottom: 4px;
 }
 .detail-label {
   color: var(--color-text-tertiary);
@@ -296,7 +319,7 @@ function devClass(v: number | null): string {
 .detail-json {
   margin: 0;
   padding: 8px 10px;
-  background: #0b101c;
+  background: var(--panel-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
   font-size: 12px;
@@ -311,11 +334,11 @@ function devClass(v: number | null): string {
 }
 .skip-reason {
   font-size: 12px;
-  color: #d97706;
+  color: var(--tone-warn-fg);
   margin-bottom: 2px;
 }
 :deep(.el-table .is-critical) {
-  --el-table-tr-bg-color: rgba(196,85,63,.08);
+  --el-table-tr-bg-color: var(--tone-bad-bg);
 }
 .neg {
   color: var(--color-danger);

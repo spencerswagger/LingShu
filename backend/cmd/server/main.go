@@ -477,6 +477,7 @@ func buildApp(d *sql.DB, cfg *config.Config, jwtMgr *jwtx.Manager, logr *slog.Lo
 	consoleAdmin.SetModelSource(modelSvc)
 	// 成本曲线积分换算系数 R 来源（billing.ConfigProvider 满足，含 R() 方法）：曲线 Σ(token×费率) ÷ R 得积分。
 	consoleAdmin.SetCostRProvider(billCfgProvider)
+	consoleAdmin.SetMagpieAvailable(cfg.MagpieEnabled())
 	consoleDev.SetCallLogStore(callLogStore)
 
 	// sync

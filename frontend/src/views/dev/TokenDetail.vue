@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { listDevTokens, toggleDevToken, rotateDevToken, type DevToken } from '@/api/dev'
 import StatusTag from '@/components/StatusTag.vue'
 import ErrorBubble from '@/components/ErrorBubble.vue'
@@ -56,6 +56,15 @@ async function onToggle() {
 async function onRotate() {
   if (!token.value) return
   try {
+    await ElMessageBox.confirm(
+      `轮换「${token.value.DisplayName}」后将立即作废旧令牌并生成新密钥，所有使用旧密钥的客户端会立即调用失败，需要更新配置。是否继续？`,
+      '轮换令牌确认',
+      { confirmButtonText: '确认轮换', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  try {
     const res = await rotateDevToken(token.value.ID)
     rotatePlain.value = res.Data.Plain
     rotateDisplay.value = res.Data.Display
@@ -101,7 +110,7 @@ async function onRotate() {
     </div>
 
     <el-dialog v-model="rotateDialog" title="令牌已轮换" width="480px" :close-on-click-modal="false">
-      <div class="plain-warning">新令牌仅展示一次，请立即复制保存。</div>
+      <div class="plain-warning">新令牌已生效，请立即复制保存；之后仍可在令牌列表中查看/复制。</div>
       <el-input :model-value="rotatePlain" readonly class="mono">
         <template #append>
           <el-button text @click="copyPlain">复制</el-button>

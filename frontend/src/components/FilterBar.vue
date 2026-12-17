@@ -88,48 +88,49 @@ onBeforeUnmount(() => {
     </div>
     <div class="fb-actions">
       <slot name="actions" />
-      <el-tooltip content="重置筛选" placement="top" :show-after="200">
-        <span
-          class="op-icon"
-          :class="{ disabled: !hasTags }"
-          role="button"
+      <el-tooltip content="重置筛选" placement="top" :show-after="200" :trigger-keys="[]">
+        <button
+          type="button"
+          class="icon-action op-icon"
+          :disabled="!hasTags"
           aria-label="重置筛选"
-          @click="hasTags && emit('reset')"
+          title="重置筛选"
+          @click="emit('reset')"
         >
           <el-icon><Delete /></el-icon>
-        </span>
+        </button>
       </el-tooltip>
-      <el-tooltip content="刷新" placement="top" :show-after="200">
-        <span class="op-icon" role="button" aria-label="刷新" @click="emit('refresh')">
+      <el-tooltip content="刷新" placement="top" :show-after="200" :trigger-keys="[]">
+        <button type="button" class="icon-action op-icon" aria-label="刷新" title="刷新" @click="emit('refresh')">
           <el-icon :class="{ spinning: loading }"><Refresh /></el-icon>
-        </span>
+        </button>
       </el-tooltip>
-      <el-popover placement="top" trigger="hover" :width="132" :show-arrow="false" :offset="8" popper-class="fb-timer-pop">
+      <el-popover placement="top" trigger="click" :width="132" :show-arrow="false" :offset="8" popper-class="fb-timer-pop">
         <template #reference>
-          <span
-            class="op-icon"
+          <button
+            type="button"
+            class="icon-action op-icon"
             :class="{ on: autoRefresh }"
-            role="button"
             aria-label="定时刷新开关"
             :title="autoRefresh ? `定时刷新已开启（每 ${seconds} 秒）` : '定时刷新已关闭'"
             @click="autoRefresh = !autoRefresh"
           >
             <el-icon><Timer /></el-icon>
-          </span>
+          </button>
         </template>
         <div class="fb-timer">
           <div class="fb-timer-head">{{ autoRefresh ? `定时刷新 · 每 ${seconds} 秒` : '定时刷新已关闭' }}</div>
-          <div
+          <button
             v-for="opt in INTERVAL_OPTIONS"
             :key="opt"
+            type="button"
             class="fb-timer-item"
             :class="{ active: seconds === opt }"
-            role="button"
             :aria-pressed="seconds === opt"
             @click="pickInterval(opt)"
           >
             {{ opt }} 秒
-          </div>
+          </button>
         </div>
       </el-popover>
     </div>
@@ -165,16 +166,7 @@ onBeforeUnmount(() => {
 }
 .op-icon.on {
   color: var(--brand-primary);
-  background: rgba(90, 92, 232, 0.1);
-}
-.op-icon.disabled {
-  color: var(--color-text-tertiary);
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-.op-icon.disabled:hover {
-  background: transparent;
-  color: var(--color-text-tertiary);
+  background: var(--brand-primary-soft);
 }
 .spinning {
   animation: fb-spin 0.8s linear infinite;
@@ -194,9 +186,15 @@ onBeforeUnmount(() => {
   margin-bottom: 6px;
 }
 .fb-timer-pop .fb-timer-item {
+  display: block;
+  width: 100%;
   padding: 5px 8px;
+  border: none;
   border-radius: 6px;
+  background: transparent;
+  font: inherit;
   font-size: 13px;
+  text-align: left;
   color: var(--color-text);
   cursor: pointer;
 }
