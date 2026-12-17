@@ -40,8 +40,8 @@ const size = ref(20)
 const errInfo = ref<{ message: string; requestId: string }>({ message: '', requestId: '' })
 
 // V2 归因列是否渲染：后端返回了 UpstreamProvider / CostSource 才出现（老后端页面保持原样）
-const hasAttribution = computed(() =>
-  list.value.some((r) => r.UpstreamProvider !== undefined || r.CostSource !== undefined),
+const hasAttribution = computed(
+  () => !!filters.cost_source || list.value.some((r) => r.UpstreamProvider !== undefined || r.CostSource !== undefined),
 )
 
 const stats = ref<BillingStats>({
@@ -76,8 +76,10 @@ const filters = reactive({
   request_id: (route.query.request_id ? String(route.query.request_id).trim() : undefined) as
     | string
     | undefined,
-  // 成本来源（盈亏页「去看这批账单」跳转带 cost_source=none）
-  cost_source: (route.query.cost_source ? String(route.query.cost_source) : undefined) as string | undefined,
+  // 成本来源：ledger（账本实付）| amortized（订阅摊销）| none（无成本口径）
+  cost_source: (route.query.cost_source ? String(route.query.cost_source).trim() : undefined) as
+    | string
+    | undefined,
   range: null as [string, string] | null,
 })
 
@@ -279,6 +281,12 @@ function tokenTagLabel(id?: string) {
   return tk ? tk.DisplayName || tk.TokenDisplay : id
 }
 
+const COST_SOURCE_LABELS: Record<string, string> = {
+  ledger: '账本实付',
+  amortized: '订阅摊销',
+  none: '无成本口径',
+}
+
 const activeTags = computed(() => {
   const out: { key: string; label: string }[] = []
   if (filters.range) {
@@ -292,7 +300,9 @@ const activeTags = computed(() => {
   if (filters.model) out.push({ key: 'model', label: `模型: ${filters.model}` })
   if (filters.status) out.push({ key: 'status', label: `状态: ${statusLabel(filters.status)}` })
   if (filters.request_id) out.push({ key: 'request_id', label: `请求 ID: ${filters.request_id}` })
-  if (filters.cost_source) out.push({ key: 'cost_source', label: `成本来源: ${costSourceLabel(filters.cost_source)}` })
+  if (filters.cost_source) {
+    out.push({ key: 'cost_source', label: `成本来源: ${COST_SOURCE_LABELS[filters.cost_source] || filters.cost_source}` })
+  }
   return out
 })
 
@@ -306,19 +316,6 @@ function statusLabel(s: string): string {
       return '未定价'
     default:
       return '失败'
-  }
-}
-
-function costSourceLabel(s: string): string {
-  switch (s) {
-    case 'ledger':
-      return '账本实付'
-    case 'amortized':
-      return '订阅摊销'
-    case 'none':
-      return '无成本口径'
-    default:
-      return s
   }
 }
 
@@ -420,8 +417,8 @@ watch(
       filters.request_id = nextRid || undefined
       requestIdInput.value = nextRid
     }
-    const nextCost = typeof q.cost_source === 'string' && q.cost_source ? q.cost_source : undefined
-    if (nextCost !== filters.cost_source) filters.cost_source = nextCost
+    const nextCostSource = typeof q.cost_source === 'string' && q.cost_source ? q.cost_source.trim() : undefined
+    if (nextCostSource !== filters.cost_source) filters.cost_source = nextCostSource
   },
 )
 
@@ -850,9 +847,9 @@ function creditLines(row: AdminBillingItem): string[] {
               @clear="() => (filters.cost_source = undefined)"
             >
               <el-select v-model="filters.cost_source" placeholder="成本来源" clearable size="small">
-                <el-option label="账本实付 (ledger)" value="ledger" />
-                <el-option label="订阅摊销 (amortized)" value="amortized" />
-                <el-option label="无成本口径 (none)" value="none" />
+                <el-option label="账本实付（ledger）" value="ledger" />
+                <el-option label="订阅摊销（amortized）" value="amortized" />
+                <el-option label="无成本口径（none）" value="none" />
               </el-select>
             </ColumnFilter>
           </template>

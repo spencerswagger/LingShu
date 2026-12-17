@@ -160,6 +160,8 @@ function devClass(v: number | null): string {
         <el-option label="1000 窗" :value="1000" />
         <el-option label="2000 窗" :value="2000" />
       </el-select>
+      <el-button size="small" @click="$router.push('/admin/ledger')">看账本流水</el-button>
+      <el-button size="small" @click="$router.push('/admin/billings')">看账单</el-button>
     </template>
 
     <template v-if="data">

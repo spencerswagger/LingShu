@@ -127,7 +127,7 @@ function fmt(n: number | undefined) {
             </el-descriptions-item>
             <el-descriptions-item label="账本条目">
               <!-- 匹配上 → 可跳账本页按 ledger_id 精确查；没匹配 → 「待结算」，不是 0 也不是「无成本」 -->
-              <router-link v-if="detail.LedgerEntryID" :to="`/admin/ledger?ledger_id=${detail.LedgerEntryID}`" class="mono">
+              <router-link v-if="detail.LedgerEntryID" :to="`/admin/ledger?ledger_id=${encodeURIComponent(detail.LedgerEntryID)}`" class="mono">
                 {{ detail.LedgerEntryID }}
               </router-link>
               <span v-else class="attr-hint">待结算（账本条目还没匹配上）</span>
