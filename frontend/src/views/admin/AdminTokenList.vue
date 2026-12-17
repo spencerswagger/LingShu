@@ -280,10 +280,14 @@ function copyBaseUrl() {
           <template #default="{ row }">
             <div class="op-cell" @click.stop>
               <el-tooltip content="查看密钥" placement="top">
-                <el-icon class="op-icon" @click="onViewSecret(row)"><Key /></el-icon>
+                <button type="button" class="icon-action" aria-label="查看密钥" title="查看密钥" @click="onViewSecret(row)">
+                  <el-icon><Key /></el-icon>
+                </button>
               </el-tooltip>
               <el-tooltip content="删除" placement="top">
-                <el-icon class="op-icon danger" @click="onDelete(row)"><Delete /></el-icon>
+                <button type="button" class="icon-action danger" aria-label="删除令牌" title="删除令牌" @click="onDelete(row)">
+                  <el-icon><Delete /></el-icon>
+                </button>
               </el-tooltip>
             </div>
           </template>

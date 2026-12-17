@@ -40,8 +40,8 @@ const size = ref(20)
 const errInfo = ref<{ message: string; requestId: string }>({ message: '', requestId: '' })
 
 // V2 归因列是否渲染：后端返回了 UpstreamProvider / CostSource 才出现（老后端页面保持原样）
-const hasAttribution = computed(() =>
-  list.value.some((r) => r.UpstreamProvider !== undefined || r.CostSource !== undefined),
+const hasAttribution = computed(
+  () => !!filters.cost_source || list.value.some((r) => r.UpstreamProvider !== undefined || r.CostSource !== undefined),
 )
 
 const stats = ref<BillingStats>({
@@ -76,6 +76,10 @@ const filters = reactive({
   request_id: (route.query.request_id ? String(route.query.request_id).trim() : undefined) as
     | string
     | undefined,
+  // 成本来源：ledger（账本实付）| amortized（订阅摊销）| none（无成本口径）
+  cost_source: (route.query.cost_source ? String(route.query.cost_source).trim() : undefined) as
+    | string
+    | undefined,
   range: null as [string, string] | null,
 })
 
@@ -100,6 +104,7 @@ const paramKeyMap: Record<string, string> = {
   model: 'Model',
   status: 'Status',
   request_id: 'RequestID',
+  cost_source: 'CostSource',
 }
 
 function buildParams(extra: Record<string, unknown> = {}): Record<string, unknown> {
@@ -276,6 +281,12 @@ function tokenTagLabel(id?: string) {
   return tk ? tk.DisplayName || tk.TokenDisplay : id
 }
 
+const COST_SOURCE_LABELS: Record<string, string> = {
+  ledger: '账本实付',
+  amortized: '订阅摊销',
+  none: '无成本口径',
+}
+
 const activeTags = computed(() => {
   const out: { key: string; label: string }[] = []
   if (filters.range) {
@@ -287,10 +298,26 @@ const activeTags = computed(() => {
   if (filters.user_id) out.push({ key: 'user_id', label: `用户: ${userName.value || filters.user_id}` })
   if (filters.token_id) out.push({ key: 'token_id', label: `密钥: ${tokenTagLabel(filters.token_id)}` })
   if (filters.model) out.push({ key: 'model', label: `模型: ${filters.model}` })
-  if (filters.status) out.push({ key: 'status', label: `状态: ${filters.status === 'completed' ? '成功' : '失败'}` })
+  if (filters.status) out.push({ key: 'status', label: `状态: ${statusLabel(filters.status)}` })
   if (filters.request_id) out.push({ key: 'request_id', label: `请求 ID: ${filters.request_id}` })
+  if (filters.cost_source) {
+    out.push({ key: 'cost_source', label: `成本来源: ${COST_SOURCE_LABELS[filters.cost_source] || filters.cost_source}` })
+  }
   return out
 })
+
+function statusLabel(s: string): string {
+  switch (s) {
+    case 'completed':
+      return '成功'
+    case 'upstream_error':
+      return '上游错误'
+    case 'unpriced':
+      return '未定价'
+    default:
+      return '失败'
+  }
+}
 
 // 关闭单个筛选标签（被 watch 监听的字段变化后自动重载）
 function clearTag(key: string) {
@@ -314,13 +341,16 @@ function clearTag(key: string) {
       filters.request_id = undefined
       requestIdInput.value = ''
       break
+    case 'cost_source':
+      filters.cost_source = undefined
+      break
   }
 }
 
 // ===== G4：筛选条件写回 URL（刷新 / 分享 / 后退结果一致）=====
 // 只写「可还原」的六项；旧链接里的 channel_key_id / channel_id 等已下线参数一律不读不写
 // （不带进请求，后端不会因为旧参数报 400/500）。
-const QUERY_KEYS = ['user_id', 'token_id', 'model', 'status', 'request_id', 'from', 'to'] as const
+const QUERY_KEYS = ['user_id', 'token_id', 'model', 'status', 'request_id', 'cost_source', 'from', 'to'] as const
 
 function desiredQuery(): Record<string, string> {
   const q: Record<string, string> = {}
@@ -329,6 +359,7 @@ function desiredQuery(): Record<string, string> {
   if (filters.model) q.model = filters.model
   if (filters.status) q.status = filters.status
   if (filters.request_id) q.request_id = filters.request_id
+  if (filters.cost_source) q.cost_source = filters.cost_source
   if (filters.range) {
     q.from = filters.range[0]
     q.to = filters.range[1]
@@ -360,6 +391,7 @@ watch(
     model: filters.model,
     status: filters.status,
     request_id: filters.request_id,
+    cost_source: filters.cost_source,
     range: filters.range,
   }),
   () => {
@@ -385,6 +417,14 @@ watch(
       filters.request_id = nextRid || undefined
       requestIdInput.value = nextRid
     }
+    const nextCostSource = typeof q.cost_source === 'string' && q.cost_source ? q.cost_source.trim() : undefined
+    if (nextCostSource !== filters.cost_source) filters.cost_source = nextCostSource
+    const nextToken = typeof q.token_id === 'string' && q.token_id ? q.token_id : undefined
+    if (nextToken !== filters.token_id) filters.token_id = nextToken
+    const nextModel = typeof q.model === 'string' && q.model ? q.model : undefined
+    if (nextModel !== filters.model) filters.model = nextModel
+    const nextStatus = typeof q.status === 'string' && q.status ? q.status : undefined
+    if (nextStatus !== filters.status) filters.status = nextStatus
   },
 )
 
@@ -396,6 +436,7 @@ function reset() {
     filters.model ||
     filters.status ||
     filters.request_id ||
+    filters.cost_source ||
     filters.range
   )
   filters.user_id = undefined
@@ -403,6 +444,7 @@ function reset() {
   filters.model = undefined
   filters.status = undefined
   filters.request_id = undefined
+  filters.cost_source = undefined
   requestIdInput.value = ''
   filters.range = null
   if (!wasActive) {
@@ -584,6 +626,11 @@ function creditLines(row: AdminBillingItem): string[] {
       >
         <!-- request_id 搜索入口：贴上网关错误体里的 request_id 就能定位这一次请求 -->
         <template #actions>
+          <div v-if="!isSelf" class="cost-links">
+            <el-button size="small" text type="primary" @click="$router.push('/admin/pnl')">看盈亏</el-button>
+            <el-button size="small" text type="primary" @click="$router.push('/admin/ledger')">看账本流水</el-button>
+            <el-button size="small" text type="primary" @click="$router.push('/admin/reconcile')">看对账窗口</el-button>
+          </div>
           <div class="req-search">
             <el-input
               v-model="requestIdInput"
@@ -804,6 +851,19 @@ function creditLines(row: AdminBillingItem): string[] {
         <!-- 归因 / 成本来源：成本侧字段（CostSource / UpstreamAccount）在开发者端属敏感键，
              开发者端整列不渲染（Spec P08 负向断言：无 Cost / CostSource / UpstreamAccount）。 -->
         <el-table-column v-if="hasAttribution && !isSelf" label="归因 / 成本来源" min-width="180">
+          <template #header>
+            <ColumnFilter
+              label="归因 / 成本来源"
+              :active="!!filters.cost_source"
+              @clear="() => (filters.cost_source = undefined)"
+            >
+              <el-select v-model="filters.cost_source" placeholder="成本来源" clearable size="small">
+                <el-option label="账本实付（ledger）" value="ledger" />
+                <el-option label="订阅摊销（amortized）" value="amortized" />
+                <el-option label="无成本口径（none）" value="none" />
+              </el-select>
+            </ColumnFilter>
+          </template>
           <template #default="{ row }">
             <div class="t-time">
               <span class="t-date">
@@ -858,12 +918,13 @@ function creditLines(row: AdminBillingItem): string[] {
                 <el-option label="成功" value="completed" />
                 <el-option label="失败" value="failed" />
                 <el-option label="上游错误" value="upstream_error" />
+                <el-option label="未定价" value="unpriced" />
               </el-select>
             </ColumnFilter>
           </template>
           <template #default="{ row }">
             <span :class="['st', row.Status === 'completed' ? 'st-ok' : 'st-fail']">
-              {{ row.Status === 'completed' ? '成功' : row.Status === 'upstream_error' ? '上游错误' : '失败' }}
+              {{ statusLabel(row.Status) }}
             </span>
           </template>
         </el-table-column>        <!-- 积分 -->
@@ -890,11 +951,21 @@ function creditLines(row: AdminBillingItem): string[] {
 
       <!-- 窄屏：卡片式列表（宽表在手机上必然横向撑破，这里换成单列卡片） -->
       <div v-else class="bill-cards">
-        <div v-for="row in list" :key="row.BillingID" class="bill-card" @click="openDetail(row)">
+        <div
+          v-for="row in list"
+          :key="row.BillingID"
+          class="bill-card"
+          role="button"
+          tabindex="0"
+          :aria-label="`查看账单 ${row.ExternalModel || row.BillingID}`"
+          @click="openDetail(row)"
+          @keydown.enter.prevent="openDetail(row)"
+          @keydown.space.prevent="openDetail(row)"
+        >
           <div class="bc-head">
             <span class="bc-time">{{ fmtDate(row.CallTime) }} {{ fmtTime(row.CallTime) }}</span>
             <span :class="['st', row.Status === 'completed' ? 'st-ok' : 'st-fail']">
-              {{ row.Status === 'completed' ? '成功' : row.Status === 'upstream_error' ? '上游错误' : '失败' }}
+              {{ statusLabel(row.Status) }}
             </span>
           </div>
           <div class="bc-line">
@@ -911,18 +982,34 @@ function creditLines(row: AdminBillingItem): string[] {
             <span class="credit" :class="{ fail: row.Status !== 'completed' }">
               {{ row.CreditsConsumed ?? '-' }} 积分
             </span>
-            <span class="bc-reqid mono" @click.stop="copyReqId(row.RequestID)">
+            <button
+              type="button"
+              class="bc-reqid mono"
+              :aria-label="row.RequestID ? `复制请求 ID ${row.RequestID}` : '无请求 ID'"
+              :disabled="!row.RequestID"
+              @click.stop="copyReqId(row.RequestID)"
+            >
               {{ row.RequestID ? shortReqId(row.RequestID) : '-' }}
-            </span>
+            </button>
           </div>
-          <div v-if="(row.Attempts || 1) > 1" class="bc-attempts" @click.stop="toggleCard(row)">
+          <div v-if="(row.Attempts || 1) > 1" class="bc-attempts" role="button" tabindex="0" :aria-expanded="!!openCards[row.BillingID]" @click.stop="toggleCard(row)" @keydown.enter.prevent="toggleCard(row)" @keydown.space.prevent="toggleCard(row)">
             <el-tag size="small" type="warning" effect="plain">{{ row.Attempts }} 次尝试</el-tag>
             <span class="bc-toggle">{{ openCards[row.BillingID] ? '收起' : '展开子记录' }}</span>
           </div>
           <div v-if="openCards[row.BillingID]" class="bc-children" @click.stop>
             <div v-if="childLoading(row)" class="sub-loading">正在加载该请求的尝试记录…</div>
             <div v-else-if="!childrenOf(row).length" class="sub-loading">该请求暂无子记录</div>
-            <div v-for="c in childrenOf(row)" :key="c.BillingID" class="bc-child" @click="openDetail(c)">
+            <div
+              v-for="c in childrenOf(row)"
+              :key="c.BillingID"
+              class="bc-child"
+              role="button"
+              tabindex="0"
+              :aria-label="`查看子账单 ${c.BillingID}`"
+              @click="openDetail(c)"
+              @keydown.enter.prevent="openDetail(c)"
+              @keydown.space.prevent="openDetail(c)"
+            >
               <span>{{ fmtTime(c.CallTime) }}</span>
               <span :class="['st', c.Status === 'completed' ? 'st-ok' : 'st-fail']">
                 {{ c.Status === 'completed' ? '成功' : '失败' }}
@@ -987,7 +1074,7 @@ function creditLines(row: AdminBillingItem): string[] {
   gap: 6px;
 }
 .stat-note {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 .pager {
@@ -1034,7 +1121,7 @@ function creditLines(row: AdminBillingItem): string[] {
   color: var(--color-success, #67c23a);
 }
 .st-fail {
-  color: #f56c6c;
+  color: var(--color-danger);
 }
 .credit {
   font-weight: 600;
@@ -1063,9 +1150,13 @@ function creditLines(row: AdminBillingItem): string[] {
   align-items: flex-start;
 }
 .req-id {
+  background: transparent;
+  padding: 0;
+  font: inherit;
   font-size: 12px;
   color: var(--color-text-secondary);
   cursor: pointer;
+  border: none;
   border-bottom: 1px dashed var(--color-border-strong);
 }
 .req-id:hover {
@@ -1112,7 +1203,7 @@ function creditLines(row: AdminBillingItem): string[] {
 .sub-dim {
   display: block;
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: 12px;
 }
 .sub-reason {
   color: var(--color-danger);
@@ -1175,9 +1266,14 @@ function creditLines(row: AdminBillingItem): string[] {
   font-size: 14px;
 }
 .bc-reqid {
+  background: transparent;
+  padding: 0;
+  font: inherit;
   font-size: 12px;
   color: var(--color-text-secondary);
+  border: none;
   border-bottom: 1px dashed var(--color-border-strong);
+  cursor: pointer;
 }
 .bc-attempts {
   display: flex;
@@ -1261,7 +1357,7 @@ function creditLines(row: AdminBillingItem): string[] {
 </style>
 <style>
 .tip-fail {
-  color: #f56c6c;
+  color: var(--color-danger);
   white-space: pre-line;
   line-height: 1.5;
 }

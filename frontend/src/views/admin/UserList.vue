@@ -75,8 +75,37 @@ function barClass(row: AdminUser): string {
   return 'danger'
 }
 
-// 通用保存：角色/状态/计价模式 hover 修改入口（PUT 需携带全部字段）
+// 通用保存：角色 / 状态 / 计价模式显式修改入口（PUT 需携带全部字段）
 async function saveAttr(row: AdminUser, payload: { Role?: string; Status?: string; PricingMode?: string }, msg: string) {
+  const uname = row.Nickname || row.Username
+  if (payload.Role) {
+    const from = roleOptions[row.Role]?.label || row.Role
+    const to = roleOptions[payload.Role]?.label || payload.Role
+    const impact =
+      payload.Role === 'ADMIN'
+        ? '管理员可访问全部管理页面并修改系统配置、用户、令牌与计费数据。'
+        : '降级后将失去管理端访问权限。'
+    try {
+      await ElMessageBox.confirm(`将用户「${uname}」的角色从「${from}」改为「${to}」。${impact}是否继续？`, '变更角色确认', {
+        confirmButtonText: '确认变更',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+    } catch {
+      return
+    }
+  }
+  if (payload.Status === 'DISABLED') {
+    try {
+      await ElMessageBox.confirm(
+        `禁用后用户「${uname}」将无法登录，其名下令牌与密钥将无法继续发起调用。是否继续？`,
+        '禁用用户确认',
+        { confirmButtonText: '确认禁用', cancelButtonText: '取消', type: 'warning' },
+      )
+    } catch {
+      return
+    }
+  }
   try {
     const res = await updateUser(row.ID, {
       Role: row.Role,
@@ -246,7 +275,9 @@ function onRowClick(row: AdminUser, _column: unknown, event: Event) {
                   @hide="nickEditId = null"
                 >
                   <template #reference>
-                    <el-icon class="nick-edit no-nav" @click.stop="openNickEdit(row)"><EditPen /></el-icon>
+                    <button type="button" class="icon-action no-nav" aria-label="编辑昵称" title="编辑昵称" @click.stop="openNickEdit(row)">
+                      <el-icon><EditPen /></el-icon>
+                    </button>
                   </template>
                   <el-input v-model="nickDraft" maxlength="40" placeholder="设置昵称" @keyup.enter="saveNick(row)" />
                   <div class="nick-actions">
@@ -267,14 +298,19 @@ function onRowClick(row: AdminUser, _column: unknown, event: Event) {
             </ColumnFilter>
           </template>
           <template #default="{ row }">
-            <el-popover trigger="hover" placement="left" :width="180">
+            <el-popover trigger="click" placement="left" :width="180">
               <template #reference>
                 <el-tag
                   class="hover-tag no-nav"
+                  role="button"
+                  tabindex="0"
+                  :aria-label="`修改角色，当前${roleOptions[row.Role]?.label || row.Role}`"
                   :type="(roleOptions[row.Role]?.type as any) || 'info'"
                   size="small"
                   effect="light"
                   @click.stop
+                  @keydown.enter.prevent="($event.target as HTMLElement).click()"
+                  @keydown.space.prevent="($event.target as HTMLElement).click()"
                 >
                   {{ roleOptions[row.Role]?.label || row.Role }}
                 </el-tag>
@@ -298,14 +334,19 @@ function onRowClick(row: AdminUser, _column: unknown, event: Event) {
             </ColumnFilter>
           </template>
           <template #default="{ row }">
-            <el-popover trigger="hover" placement="left" :width="180">
+            <el-popover trigger="click" placement="left" :width="180">
               <template #reference>
                 <el-tag
                   class="hover-tag no-nav"
+                  role="button"
+                  tabindex="0"
+                  :aria-label="`修改状态，当前${statusOptions[row.Status]?.label || row.Status}`"
                   :type="(statusOptions[row.Status]?.type as any) || 'info'"
                   size="small"
                   effect="light"
                   @click.stop
+                  @keydown.enter.prevent="($event.target as HTMLElement).click()"
+                  @keydown.space.prevent="($event.target as HTMLElement).click()"
                 >
                   {{ statusOptions[row.Status]?.label || row.Status }}
                 </el-tag>
@@ -342,14 +383,19 @@ function onRowClick(row: AdminUser, _column: unknown, event: Event) {
         </el-table-column>
         <el-table-column label="计价模式" width="100" align="center">
           <template #default="{ row }">
-            <el-popover trigger="hover" placement="left" :width="180">
+            <el-popover trigger="click" placement="left" :width="180">
               <template #reference>
                 <el-tag
                   class="hover-tag no-nav"
+                  role="button"
+                  tabindex="0"
+                  :aria-label="`修改计价模式，当前${pricingOptions[row.PricingMode]?.label || row.PricingMode}`"
                   :type="(pricingOptions[row.PricingMode]?.type as any) || 'info'"
                   size="small"
                   effect="light"
                   @click.stop
+                  @keydown.enter.prevent="($event.target as HTMLElement).click()"
+                  @keydown.space.prevent="($event.target as HTMLElement).click()"
                 >
                   {{ pricingOptions[row.PricingMode]?.label || row.PricingMode }}
                 </el-tag>
@@ -359,7 +405,7 @@ function onRowClick(row: AdminUser, _column: unknown, event: Event) {
                 <div class="pop-actions">
                   <el-button v-if="row.PricingMode !== 'sale'" size="small" type="success" plain @click="saveAttr(row, { PricingMode: 'sale' }, '已切换为按售价')">按售价</el-button>
                   <!-- 口径 D-1：V2 无成本单价真源 → 成本模式停用。按钮保留但禁用，让「为什么切不了」可解释。 -->
-                  <el-tooltip content="成本模式已停用：V2 无成本单价真源（口径 D-1）。已有 cost 用户的新请求会被拒绝。" placement="top">
+                  <el-tooltip content="成本模式已停用：当前版本已无成本单价配置。已有的按成本计价用户的新请求会被拒绝。" placement="top">
                     <span>
                       <el-button v-if="row.PricingMode !== 'cost'" size="small" type="warning" plain disabled>按成本</el-button>
                     </span>
@@ -373,7 +419,9 @@ function onRowClick(row: AdminUser, _column: unknown, event: Event) {
           <template #default="{ row }">
             <div class="op-cell" @click.stop>
               <el-tooltip content="重置密码" placement="top">
-                <el-icon class="op-icon" @click="openReset(row)"><Lock /></el-icon>
+                <button type="button" class="icon-action" aria-label="重置密码" title="重置密码" @click="openReset(row)">
+                  <el-icon><Lock /></el-icon>
+                </button>
               </el-tooltip>
             </div>
           </template>
@@ -498,7 +546,7 @@ function onRowClick(row: AdminUser, _column: unknown, event: Event) {
   text-align: right;
 }
 .bal-label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 .bal-num {

@@ -175,10 +175,14 @@ async function onBatchDelete() {
           <template #default="{ row }">
             <div class="op-cell" @click.stop>
               <el-tooltip content="编辑" placement="top">
-                <el-icon class="op-icon" @click="router.push(`/admin/announcements/${row.ID}`)"><Edit /></el-icon>
+                <button type="button" class="icon-action" aria-label="编辑公告" title="编辑公告" @click="router.push(`/admin/announcements/${row.ID}`)">
+                  <el-icon><Edit /></el-icon>
+                </button>
               </el-tooltip>
               <el-tooltip content="删除" placement="top">
-                <el-icon class="op-icon danger" @click="onDelete(row)"><Delete /></el-icon>
+                <button type="button" class="icon-action danger" aria-label="删除公告" title="删除公告" @click="onDelete(row)">
+                  <el-icon><Delete /></el-icon>
+                </button>
               </el-tooltip>
             </div>
           </template>

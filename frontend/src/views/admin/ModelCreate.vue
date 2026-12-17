@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { createExternalModel } from '@/api/admin'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import ModelPricing from '@/components/ModelPricing.vue'
 import ModelPriceCatalog from '@/components/ModelPriceCatalog.vue'
 import StringListEditor from '@/components/StringListEditor.vue'
@@ -25,6 +26,8 @@ const pricing = reactive<Record<string, any>>({
   TimeConfig: null,
   ContextTiers: null,
 })
+const { markSaved } = useUnsavedGuard(() => JSON.stringify({ form, pricing }))
+markSaved()
 
 // models.dev 参考价市场（公共组件）
 const catalogRef = ref<InstanceType<typeof ModelPriceCatalog> | null>(null)
@@ -49,6 +52,7 @@ async function onSubmit() {
       Aliases: form.Aliases,
     })
     ElMessage.success('对外模型已创建')
+    markSaved()
     router.push('/admin/models')
   } catch (e: any) {
     errInfo.value = { message: e?.message, requestId: e?.requestId }
@@ -132,7 +136,7 @@ async function onSubmit() {
 }
 .form-actions {
   margin-top: 16px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--color-border);
   padding-top: 16px;
 }
 </style>

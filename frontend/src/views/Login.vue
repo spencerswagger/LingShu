@@ -105,12 +105,12 @@ function safeRedirect(v: unknown): string {
     <div class="grid" aria-hidden="true"></div>
     <main class="login-card">
       <div class="brand">
-        <img src="/brand/lockup.svg" alt="灵枢" />
+        <img class="brand-lockup brand-logo" src="/brand/lockup.svg" alt="灵枢" />
+        <span class="brand-version">v0.17.0</span>
       </div>
       <div v-if="step === 'password'">
         <div class="form-head">
-          
-          <p>统一 AI 调用网关控制台</p>
+          <p>统一 AI 网关控制台</p>
         </div>
         <el-form ref="formRef" :model="form" :rules="rules" size="large" @keyup.enter="onLogin">
           <el-form-item prop="username"><el-input v-model="form.username" placeholder="用户名" clearable /></el-form-item>
@@ -141,7 +141,7 @@ function safeRedirect(v: unknown): string {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #06080f;
+  background: var(--bg);
 }
 /* 呼吸渐变光晕 */
 .aura {
@@ -152,17 +152,18 @@ function safeRedirect(v: unknown): string {
   top: 50%;
   transform: translate(-50%, -50%);
   background: conic-gradient(from 0deg at 50% 50%,
-      #4c6fe8 0%, #7b5cf0 18%, #101a30 32%, #06080f 45%, #06080f 55%, #101a30 68%, #4c6fe8 84%, #4c6fe8 100%);
+      var(--acc) 0%, var(--tone-violet-fg) 18%, var(--bg-2) 32%, var(--bg) 45%, var(--bg) 55%, var(--bg-2) 68%, var(--acc) 84%, var(--acc) 100%);
   filter: blur(90px);
-  opacity: .38;
+  opacity: .28;
   animation: breathe 14s ease-in-out infinite, spin 46s linear infinite;
 }
-@keyframes breathe { 0%,100% { opacity: .26; transform: translate(-50%, -50%) scale(1); } 50% { opacity: .5; transform: translate(-50%, -50%) scale(1.08); } }
+@keyframes breathe { 0%,100% { opacity: .2; transform: translate(-50%, -50%) scale(1); } 50% { opacity: .36; transform: translate(-50%, -50%) scale(1.08); } }
 @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg) scale(1.04); } }
 .grid {
   position: absolute; inset: 0;
-  background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 44px 44px;
+  opacity: .45;
   mask-image: radial-gradient(70% 60% at 50% 45%, #000 0%, transparent 100%);
 }
 .login-card {
@@ -172,18 +173,25 @@ function safeRedirect(v: unknown): string {
   margin: 24px;
   padding: 34px 30px 26px;
   border-radius: 16px;
-  border: 1px solid #26324a;
-  background: linear-gradient(175deg, rgba(16,23,40,.92), rgba(9,13,21,.94));
-  box-shadow: 0 40px 90px -46px #4c6fe8aa, inset 0 1px #ffffff0a;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
   backdrop-filter: blur(10px);
 }
-.brand { display: flex; justify-content: center; margin-bottom: 22px; }
-.brand img { width: 132px; height: auto; }
+.brand { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+.brand-logo { width: 132px; }
+.brand-version {
+  font-size: 12px;
+  color: var(--ink-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
 .form-head { text-align: center; margin-bottom: 20px; }
 
 .form-head p { font-size: 12px; color: var(--ink-3); margin: 0; }
 .login-btn { width: 100%; height: 40px; font-size: 14px; }
 .foot { margin-top: 14px; text-align: center; }
-:deep(.el-input__wrapper) { background: #0b101c; box-shadow: 0 0 0 1px #222c40 inset; }
+:deep(.el-input__wrapper) { background: var(--panel-2); box-shadow: 0 0 0 1px var(--line) inset; }
 :deep(.el-input__inner) { color: var(--ink); }
 </style>

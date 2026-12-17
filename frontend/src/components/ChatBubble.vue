@@ -90,7 +90,7 @@ const isToolLike = computed(() => props.bubble.kind === 'tool' || props.bubble.k
 }
 .c-tag {
   display: inline-block;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
   color: var(--color-text-tertiary);
   background: var(--color-fill, #f6f7fa);

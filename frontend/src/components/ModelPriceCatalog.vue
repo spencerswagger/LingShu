@@ -224,7 +224,7 @@ defineExpose({ open: openCatalog })
     </div>
     <el-empty
       v-if="!catLoading && !catList.length"
-      :description="catQ.trim() ? '未找到匹配的模型价格（同步数据来自后端定时拉取的 models.dev 缓存）' : '请输入模型 ID 或供应商关键词后搜索'"
+      :description="catQ.trim() ? '未找到匹配的模型价格（价格数据来自 models.dev 同步缓存）' : '请输入模型 ID 或供应商关键词后搜索'"
     />
     <p class="ref-note">
       models.dev 提供各供应商参考价（模型 ID / 输入输出 / 缓存读）。表中数值为折算后的倍率建议值，点击「应用」将其写入{{ applyLabel }}对应的价格段（输入/输出/缓存读三段，models.dev 未提供的段保留原值）。

@@ -632,7 +632,7 @@ function gotoRequest() {
   min-width: 0;
 }
 .u-label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 .u-val {

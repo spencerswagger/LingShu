@@ -16,7 +16,7 @@ import { mockPnl } from '@/mock/pnl'
 import { useV2Load } from '@/composables/useV2Load'
 import V2Page from '@/components/v2/V2Page.vue'
 import StatCards from '@/components/v2/StatCards.vue'
-import type { StatItem, V2Dep } from '@/components/v2/types'
+import type { StatItem } from '@/components/v2/types'
 import VChart from '@/components/VChart.vue'
 import { fmtCompact } from '@/utils/format'
 
@@ -35,7 +35,7 @@ function rangeParams() {
   return { From: from.toISOString(), To: to.toISOString(), GroupBy: groupBy.value }
 }
 
-const { state, data, error, load, showDemo, exitDemo } = useV2Load<PnlView>(
+const { state, data, error, load } = useV2Load<PnlView>(
   () => getPnl(rangeParams()),
   () => mockPnl(groupBy.value),
 )
@@ -61,15 +61,8 @@ function count(n: number): string {
 // 无成本口径的提示语：只有 Uncosted 一个口径，不做拆分（后端不返回、schema 也分不出来）
 function uncostedHint(d: PnlView): string {
   if (d.Uncosted <= 0) return '全部请求都有成本口径'
-  return `${count(d.Uncosted)} 笔请求成本为空（cost_source=none）→ 只计收入不计成本，毛利虚高`
+  return `${count(d.Uncosted)} 笔请求没有成本口径 → 只计收入不计成本，毛利虚高`
 }
-
-// 依赖徽标：拿到真实数据才标「已定型」，避免接口没上线时给出错误预期
-const deps = computed<V2Dep[]>(() => [
-  { path: 'GET /admin/ops/pnl', state: state.value === 'live' ? 'ready' : 'pending' },
-  // O2 趋势（收入/成本/毛利时间序列）是 P0 但尚未上线：趋势块先出空态，不自造一条前端折线
-  { path: 'GET /admin/ops/pnl/trend', state: 'pending' },
-])
 
 // 变动成本 / 固定成本：从分组行聚合（后端汇总块只给 Cost 合计，M5 要求两段可核对）
 const ledgerCost = computed(() => Math.round((data.value?.Groups || []).reduce((s, g) => s + g.LedgerCost, 0) * 1e5) / 1e5)
@@ -114,17 +107,17 @@ const stats = computed<StatItem[]>(() => {
     {
       label: '毛利率',
       value: pct(d.MarginPct),
-      hint: d.MarginPct == null ? '收入 ≤ 0，后端不返回毛利率' : '毛利 ÷ 收入',
+      hint: d.MarginPct == null ? '收入 ≤ 0 时不计算毛利率' : '毛利 ÷ 收入',
     },
     {
       label: '变动成本（账本实付）',
       value: money(ledgerCost.value),
-      hint: 'cost_source=ledger，随流量变化',
+      hint: '账本实付，随流量变化',
     },
     {
       label: '固定成本（订阅摊销）',
       value: money(amortizedCost.value),
-      hint: 'cost_source=amortized，A5 月费行级分摊',
+      hint: '订阅月费按窗口分摊',
     },
     { label: '请求数', value: count(d.Requests) },
     { label: 'Token（三段合计）', value: fmtCompact(d.Tokens) },
@@ -159,14 +152,9 @@ const chartOption = computed(() => {
   <V2Page
     title="盈亏"
     intro="收入减成本；成本分账本实付与订阅摊销。"
-    source="backend/internal/domain/console/ops.go（GET /admin/ops/pnl）+ 数据层契约 §9（cost_source）"
-    :deps="deps"
     :state="state"
     :error="error"
-    pending-hint="盈亏接口在阶段二 A6 分支定型（形状已冻结），合入 v2 后本页自动取真实数据。"
     @reload="reload"
-    @demo="showDemo"
-    @exit-demo="exitDemo"
   >
     <template #actions>
       <el-select v-model="hours" size="small" style="width: 140px" @change="reload">
@@ -177,12 +165,16 @@ const chartOption = computed(() => {
         <el-option label="按账号" value="account" />
         <el-option label="按模型" value="model" />
       </el-select>
+      <el-button size="small" @click="$router.push('/admin/reconcile')">看对账窗口</el-button>
+      <el-button size="small" @click="$router.push('/admin/ledger')">看账本流水</el-button>
+      <el-button size="small" @click="$router.push('/admin/billings?status=unpriced')">看未定价账单</el-button>
+      <el-button size="small" @click="$router.push('/admin/billings')">看全部账单</el-button>
     </template>
 
     <template v-if="data">
       <StatCards :items="stats" :columns="4" />
 
-      <!-- 恒等式自检：不成立就红字点出来（Spec P07 验收 1/3） -->
+      <!-- 恒等式自检：不成立就红字点出来 -->
       <div v-if="identity" class="identity" :class="identity.ok ? 'is-ok' : 'is-bad'">
         <span>
           收入 − 成本 = 毛利：<strong>{{ identity.marginOk ? '成立' : `不成立（差 ${identity.marginDelta}）` }}</strong>
@@ -190,7 +182,7 @@ const chartOption = computed(() => {
         <span>
           变动 + 固定 = 成本：<strong>{{ identity.splitOk ? '成立' : `不成立（差 ${identity.splitDelta}）` }}</strong>
         </span>
-        <span class="sub">分币级容差 1e-4；不成立说明后端聚合有偏差，先报 Core，不要把这张表发出去。</span>
+        <span class="sub">分币级容差 1e-4；不成立说明聚合数据有偏差，请先核查数据源，暂勿用于对外汇报。</span>
       </div>
 
       <el-alert
@@ -203,11 +195,13 @@ const chartOption = computed(() => {
         <!-- 说明文案放默认插槽：el-alert 同时给 :description 和默认插槽时，description 会被插槽顶掉（说明就看不见了） -->
         <div class="uncosted-body">
           <span>
-            {{ count(data.Uncosted) }} 笔请求的 cost_credits 为空（当前 schema 下必定 cost_source=none，
-            后端只提供这一个合计口径、不拆历史）。这些请求只计收入、不计成本，算出来的毛利不能当真实毛利。
+            {{ count(data.Uncosted) }} 笔请求没有成本口径（成本来源=无成本口径）。这些请求只计收入、不计成本，算出来的毛利不能当真实毛利。
           </span>
           <el-button size="small" @click="$router.push('/admin/billings?cost_source=none')">
-            去看这批账单（按成本来源=无口径）
+            看无成本口径账单
+          </el-button>
+          <el-button size="small" @click="$router.push('/admin/billings?status=unpriced')">
+            看未定价账单
           </el-button>
         </div>
       </el-alert>
@@ -217,7 +211,7 @@ const chartOption = computed(() => {
         :closable="false"
         show-icon
         title="分组已截断"
-        description="分组数超过后端上限（200），当前只返回前 200 组：请缩小时间区间或换分组维度。"
+        description="分组数超过上限（200），当前只返回前 200 组：请缩小时间区间或换分组维度。"
       />
 
       <div class="card">
@@ -227,8 +221,7 @@ const chartOption = computed(() => {
 
       <div class="card">
         <div class="card-title">趋势（按小时 / 按天）</div>
-        <!-- O2 未就绪：不拿分组数据折一条假趋势线（Spec §5 规则 4：不许用 mock/假数据通过验收） -->
-        <el-empty :image-size="54" description="趋势接口（O2 /admin/ops/pnl/trend）待 Core 上线；接口就绪后此块显示收入/成本/毛利三条线，可切小时/天粒度。" />
+        <el-empty :image-size="54" description="趋势图暂未开放；开放后将显示收入 / 成本 / 毛利三条线，并支持小时/天粒度切换。" />
       </div>
 
       <div class="card">
@@ -303,7 +296,7 @@ const chartOption = computed(() => {
 }
 .sub {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 .identity {
@@ -314,16 +307,16 @@ const chartOption = computed(() => {
   border-radius: var(--radius-s);
   font-size: 13px;
   border: 1px solid var(--color-border);
-  background: #0b101c;
+  background: var(--color-surface);
 }
 .identity.is-ok {
-  border-color: #b7ebc6;
-  background: rgba(95,158,110,.1);
+  border-color: var(--tone-ok-fg);
+  background: var(--tone-ok-bg);
 }
 .identity.is-bad {
-  border-color: #fecdca;
-  background: rgba(196,85,63,.1);
-  color: #b42318;
+  border-color: var(--tone-bad-fg);
+  background: var(--tone-bad-bg);
+  color: var(--tone-bad-fg);
 }
 .neg {
   color: var(--color-danger);

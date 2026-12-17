@@ -13,6 +13,8 @@
 package console
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -203,6 +205,10 @@ type reconcileWindow struct {
 	DeviationRate  *float64  `json:"DeviationRate"`
 	ScrollOffset   int64     `json:"ScrollOffset"`
 	CheckedAt      time.Time `json:"CheckedAt"`
+	// SkipReason 是 skipped 窗口的原因码（detail.skip_reason 优先，历史行回退 detail.reason）。
+	SkipReason string `json:"SkipReason"`
+	// Detail 是排障用的原始明细（sync.* / reconcile.*），不参与判定。
+	Detail map[string]any `json:"Detail"`
 }
 
 // HandleReconcileWindows 返回对账窗口（默认最近 60 分钟）。
@@ -250,16 +256,31 @@ func (h *Admin) HandleReconcileWindows(w http.ResponseWriter, r *http.Request) {
 		resp.Err(w, r, http.StatusInternalServerError, resp.CodeInternalError, "对账查询未装配数据库")
 		return
 	}
+	statusFilter := strings.TrimSpace(q.Get("Status"))
+	if statusFilter != "" {
+		switch statusFilter {
+		case "ok", "alarm", "error", "blocked", "skipped":
+		default:
+			resp.Err(w, r, http.StatusBadRequest, resp.CodeBadRequest, "Status 只支持 ok/alarm/error/blocked/skipped")
+			return
+		}
+	}
 
-	rows, err := h.db.QueryContext(r.Context(),
-		`SELECT window_start, window_end, status, alarm_streak,
+	query := `SELECT window_start, window_end, status, alarm_streak,
 		        local_count, upstream_count, local_tokens, upstream_tokens,
 		        (detail->>'deviation_rate')::double precision,
-		        scroll_offset, checked_at
+		        scroll_offset, checked_at, detail
 		   FROM reconcile_windows
-		  WHERE window_start >= $1 AND window_start < $2
-		  ORDER BY window_start DESC
-		  LIMIT $3`, from, to, limit)
+		  WHERE window_start >= $1 AND window_start < $2`
+	args := []any{from, to}
+	if statusFilter != "" {
+		args = append(args, statusFilter)
+		query += fmt.Sprintf(` AND status = $%d`, len(args))
+	}
+	args = append(args, limit)
+	query += fmt.Sprintf(` ORDER BY window_start DESC LIMIT $%d`, len(args))
+
+	rows, err := h.db.QueryContext(r.Context(), query, args...)
 	if err != nil {
 		resp.Err(w, r, http.StatusInternalServerError, resp.CodeInternalError, "查询对账窗口失败")
 		return
@@ -273,14 +294,17 @@ func (h *Admin) HandleReconcileWindows(w http.ResponseWriter, r *http.Request) {
 			lc, uc *int64
 			lt, ut *int64
 			dev    *float64
+			raw    []byte
 		)
 		if err := rows.Scan(&item.WindowStart, &item.WindowEnd, &item.Status, &item.AlarmStreak,
-			&lc, &uc, &lt, &ut, &dev, &item.ScrollOffset, &item.CheckedAt); err != nil {
+			&lc, &uc, &lt, &ut, &dev, &item.ScrollOffset, &item.CheckedAt, &raw); err != nil {
 			resp.Err(w, r, http.StatusInternalServerError, resp.CodeInternalError, "读取对账窗口失败")
 			return
 		}
 		item.LocalCount, item.UpstreamCount, item.LocalTokens, item.UpstreamTokens = lc, uc, lt, ut
 		item.DeviationRate = dev
+		item.Detail = decodeReconcileDetail(raw)
+		item.SkipReason = deriveSkipReason(item.Status, item.Detail)
 		items = append(items, item)
 	}
 	if err := rows.Err(); err != nil {
@@ -288,4 +312,29 @@ func (h *Admin) HandleReconcileWindows(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	resp.OK(w, r, map[string]any{"From": from, "To": to, "Items": items})
+}
+
+// decodeReconcileDetail 把 detail JSONB 解成对象；空/非法时返回空 map（前端按对象渲染）。
+func decodeReconcileDetail(raw []byte) map[string]any {
+	if len(raw) == 0 {
+		return map[string]any{}
+	}
+	var m map[string]any
+	if err := json.Unmarshal(raw, &m); err != nil || m == nil {
+		return map[string]any{}
+	}
+	return m
+}
+
+// deriveSkipReason 提取 skipped 窗口原因码：detail.skip_reason 优先，历史行回退 detail.reason。
+func deriveSkipReason(status string, detail map[string]any) string {
+	if s, ok := detail["skip_reason"].(string); ok && strings.TrimSpace(s) != "" {
+		return s
+	}
+	if status == "skipped" {
+		if s, ok := detail["reason"].(string); ok && strings.TrimSpace(s) != "" {
+			return s
+		}
+	}
+	return ""
 }
