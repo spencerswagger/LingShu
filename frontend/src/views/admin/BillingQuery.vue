@@ -40,8 +40,8 @@ const size = ref(20)
 const errInfo = ref<{ message: string; requestId: string }>({ message: '', requestId: '' })
 
 // V2 归因列是否渲染：后端返回了 UpstreamProvider / CostSource 才出现（老后端页面保持原样）
-const hasAttribution = computed(() =>
-  list.value.some((r) => r.UpstreamProvider !== undefined || r.CostSource !== undefined),
+const hasAttribution = computed(
+  () => !!filters.cost_source || list.value.some((r) => r.UpstreamProvider !== undefined || r.CostSource !== undefined),
 )
 
 const stats = ref<BillingStats>({
@@ -76,6 +76,10 @@ const filters = reactive({
   request_id: (route.query.request_id ? String(route.query.request_id).trim() : undefined) as
     | string
     | undefined,
+  // 成本来源：ledger（账本实付）| amortized（订阅摊销）| none（无成本口径）
+  cost_source: (route.query.cost_source ? String(route.query.cost_source).trim() : undefined) as
+    | string
+    | undefined,
   range: null as [string, string] | null,
 })
 
@@ -100,6 +104,7 @@ const paramKeyMap: Record<string, string> = {
   model: 'Model',
   status: 'Status',
   request_id: 'RequestID',
+  cost_source: 'CostSource',
 }
 
 function buildParams(extra: Record<string, unknown> = {}): Record<string, unknown> {
@@ -276,6 +281,12 @@ function tokenTagLabel(id?: string) {
   return tk ? tk.DisplayName || tk.TokenDisplay : id
 }
 
+const COST_SOURCE_LABELS: Record<string, string> = {
+  ledger: '账本实付',
+  amortized: '订阅摊销',
+  none: '无成本口径',
+}
+
 const activeTags = computed(() => {
   const out: { key: string; label: string }[] = []
   if (filters.range) {
@@ -289,6 +300,9 @@ const activeTags = computed(() => {
   if (filters.model) out.push({ key: 'model', label: `模型: ${filters.model}` })
   if (filters.status) out.push({ key: 'status', label: `状态: ${filters.status === 'completed' ? '成功' : '失败'}` })
   if (filters.request_id) out.push({ key: 'request_id', label: `请求 ID: ${filters.request_id}` })
+  if (filters.cost_source) {
+    out.push({ key: 'cost_source', label: `成本来源: ${COST_SOURCE_LABELS[filters.cost_source] || filters.cost_source}` })
+  }
   return out
 })
 
@@ -314,13 +328,16 @@ function clearTag(key: string) {
       filters.request_id = undefined
       requestIdInput.value = ''
       break
+    case 'cost_source':
+      filters.cost_source = undefined
+      break
   }
 }
 
 // ===== G4：筛选条件写回 URL（刷新 / 分享 / 后退结果一致）=====
 // 只写「可还原」的六项；旧链接里的 channel_key_id / channel_id 等已下线参数一律不读不写
 // （不带进请求，后端不会因为旧参数报 400/500）。
-const QUERY_KEYS = ['user_id', 'token_id', 'model', 'status', 'request_id', 'from', 'to'] as const
+const QUERY_KEYS = ['user_id', 'token_id', 'model', 'status', 'request_id', 'cost_source', 'from', 'to'] as const
 
 function desiredQuery(): Record<string, string> {
   const q: Record<string, string> = {}
@@ -329,6 +346,7 @@ function desiredQuery(): Record<string, string> {
   if (filters.model) q.model = filters.model
   if (filters.status) q.status = filters.status
   if (filters.request_id) q.request_id = filters.request_id
+  if (filters.cost_source) q.cost_source = filters.cost_source
   if (filters.range) {
     q.from = filters.range[0]
     q.to = filters.range[1]
@@ -360,6 +378,7 @@ watch(
     model: filters.model,
     status: filters.status,
     request_id: filters.request_id,
+    cost_source: filters.cost_source,
     range: filters.range,
   }),
   () => {
@@ -385,6 +404,8 @@ watch(
       filters.request_id = nextRid || undefined
       requestIdInput.value = nextRid
     }
+    const nextCostSource = typeof q.cost_source === 'string' && q.cost_source ? q.cost_source.trim() : undefined
+    if (nextCostSource !== filters.cost_source) filters.cost_source = nextCostSource
   },
 )
 
@@ -396,6 +417,7 @@ function reset() {
     filters.model ||
     filters.status ||
     filters.request_id ||
+    filters.cost_source ||
     filters.range
   )
   filters.user_id = undefined
@@ -403,6 +425,7 @@ function reset() {
   filters.model = undefined
   filters.status = undefined
   filters.request_id = undefined
+  filters.cost_source = undefined
   requestIdInput.value = ''
   filters.range = null
   if (!wasActive) {
@@ -804,6 +827,19 @@ function creditLines(row: AdminBillingItem): string[] {
         <!-- 归因 / 成本来源：成本侧字段（CostSource / UpstreamAccount）在开发者端属敏感键，
              开发者端整列不渲染（Spec P08 负向断言：无 Cost / CostSource / UpstreamAccount）。 -->
         <el-table-column v-if="hasAttribution && !isSelf" label="归因 / 成本来源" min-width="180">
+          <template #header>
+            <ColumnFilter
+              label="归因 / 成本来源"
+              :active="!!filters.cost_source"
+              @clear="() => (filters.cost_source = undefined)"
+            >
+              <el-select v-model="filters.cost_source" placeholder="成本来源" clearable size="small">
+                <el-option label="账本实付（ledger）" value="ledger" />
+                <el-option label="订阅摊销（amortized）" value="amortized" />
+                <el-option label="无成本口径（none）" value="none" />
+              </el-select>
+            </ColumnFilter>
+          </template>
           <template #default="{ row }">
             <div class="t-time">
               <span class="t-date">

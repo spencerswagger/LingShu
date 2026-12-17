@@ -177,6 +177,8 @@ const chartOption = computed(() => {
         <el-option label="按账号" value="account" />
         <el-option label="按模型" value="model" />
       </el-select>
+      <el-button size="small" @click="$router.push('/admin/ledger')">看账本流水</el-button>
+      <el-button size="small" @click="$router.push('/admin/billings')">看账单</el-button>
     </template>
 
     <template v-if="data">
