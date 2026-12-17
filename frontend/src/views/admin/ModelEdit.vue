@@ -11,6 +11,7 @@ import {
   type CatalogPriceView,
   type ExternalModel,
 } from '@/api/admin'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import ModelPricing from '@/components/ModelPricing.vue'
 import ModelPriceCatalog from '@/components/ModelPriceCatalog.vue'
 import StringListEditor from '@/components/StringListEditor.vue'
@@ -41,6 +42,7 @@ const pricing = reactive<Record<string, any>>({
   TimeConfig: null,
   ContextTiers: null,
 })
+const { markSaved } = useUnsavedGuard(() => JSON.stringify({ form, pricing }))
 
 // models.dev 参考价市场（公共组件）
 const catalogRef = ref<InstanceType<typeof ModelPriceCatalog> | null>(null)
@@ -130,6 +132,7 @@ async function loadModel() {
     pricing.ContextTiers = row.ContextTiers
     pricingMode.value = row.PricingMode === 'v2' ? 'v2' : 'legacy'
     v2Prices.value = row.V2Prices ?? null
+    markSaved()
   } catch (e: any) {
     errInfo.value = { message: e?.message, requestId: e?.requestId }
   } finally {
@@ -160,6 +163,7 @@ async function onSubmit() {
       Aliases: form.Aliases,
     })
     ElMessage.success('对外模型已更新')
+    markSaved()
     router.push('/admin/models')
   } catch (e: any) {
     errInfo.value = { message: e?.message, requestId: e?.requestId }
@@ -267,7 +271,7 @@ async function onSubmit() {
 }
 .form-actions {
   margin-top: 16px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--color-border);
   padding-top: 16px;
 }
 .v2-actions {
@@ -300,7 +304,7 @@ async function onSubmit() {
   white-space: nowrap;
 }
 .sync-preview {
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 10px 12px;
   background: var(--panel-2);

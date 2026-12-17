@@ -1,0 +1,38 @@
+{
+  "dialog": {
+    "visible": true,
+    "title": "轮换令牌确认",
+    "content": "轮换「e2e-rotate-token」后将立即作废旧令牌并生成新密钥，所有使用旧密钥的客户端会立即调用失败，需要更新配置。是否继续？",
+    "buttons": [
+      "取消",
+      "确认轮换"
+    ],
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/highrisk-08-rotate-confirm-dialog.png"
+  },
+  "result": {
+    "dialogText": "令牌已轮换 新令牌已生效，请立即复制保存；之后仍可在令牌列表中查看/复制。 复制 完成",
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/highrisk-09-rotate-result.png"
+  },
+  "writes": [
+    {
+      "method": "POST",
+      "status": 200,
+      "url": "/api/v1/dev/tokens/12244821510586368/rotate",
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"0ef527365574f6573f2396ff71f4750c\",\"Data\":{\"Plain\":\"sk-gw-b4aa022b5587275e5712ca89b58df000\",\"Display\":\"sk-gw-****************************f000\"}}"
+    }
+  ],
+  "bucket": {
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      }
+    ],
+    "pageErrors": [],
+    "http": []
+  }
+}

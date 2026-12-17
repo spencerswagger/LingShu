@@ -14,7 +14,7 @@ import { useV2Load } from '@/composables/useV2Load'
 import V2Page from '@/components/v2/V2Page.vue'
 import StatCards from '@/components/v2/StatCards.vue'
 import StatusPill from '@/components/v2/StatusPill.vue'
-import type { StatItem, V2Dep } from '@/components/v2/types'
+import type { StatItem } from '@/components/v2/types'
 import { fmtCompact, fmtDateTime } from '@/utils/format'
 
 const RANGES = [
@@ -31,7 +31,7 @@ const statusFilter = ref<'' | 'ok' | 'alarm' | 'error' | 'blocked' | 'skipped'>(
 // skipped 的原因必须给出中文文案（Spec P06 验收 3：只显示状态词等于没说）
 const SKIP_TEXT: Record<string, string> = {
   ledger_disabled: '账本拉取已关闭',
-  ledger_unavailable: '账本不可用（拉取失败/未就绪）',
+  ledger_unavailable: '账本不可用（拉取失败或未启用）',
   fetch_blocked: '本窗仍 blocked，未拉完',
   service_down: '同步服务未运行',
 }
@@ -61,7 +61,7 @@ async function loadPnl() {
 }
 onMounted(() => void loadPnl())
 
-const { state, data, error, load, showDemo, exitDemo } = useV2Load<ReconcileView>(
+const { state, data, error, load } = useV2Load<ReconcileView>(
   () => getReconcileWindows(rangeParams()),
   mockReconcile,
 )
@@ -70,16 +70,9 @@ function reload() {
   void load(() => getReconcileWindows(rangeParams()))
 }
 
-const deps = computed<V2Dep[]>(() => [
-  {
-    path: 'GET /admin/ops/reconcile-windows',
-    state: state.value === 'live' || state.value === 'demo' ? 'ready' : 'pending',
-  },
-])
-
 const items = computed<ReconcileWindow[]>(() => data.value?.Items || [])
 
-// 按当前页聚合（O1 汇总接口是可延后项：未就绪时页面必须标注「按当前页统计」，不许冒充全量）
+// 按当前页聚合（页面必须标注「按当前页统计」，不许冒充全量）
 const streakMax = computed(() => items.value.reduce((m, r) => Math.max(m, r.AlarmStreak), 0))
 const overThreshold = computed(() => items.value.filter((r) => Math.abs(r.DeviationRate ?? 0) > 0.02).length)
 const pendingPull = computed(() => items.value.filter((r) => r.Status === 'blocked' || r.ScrollOffset > 0).length)
@@ -139,14 +132,9 @@ function devClass(v: number | null): string {
   <V2Page
     title="对账窗口"
     intro="60 秒一窗，只比 token 与笔数。"
-    source="数据层契约 §7 + backend/internal/domain/console/ops.go（GET /admin/ops/reconcile-windows）"
-    :deps="deps"
     :state="state"
     :error="error"
-    pending-hint="对账窗口接口在阶段二分支定型；计数四列的写入方也在阶段二补齐，接口上线前本页只出空态。"
     @reload="reload"
-    @demo="showDemo"
-    @exit-demo="exitDemo"
   >
     <template #actions>
       <el-select v-model="statusFilter" size="small" style="width: 150px">
@@ -160,6 +148,9 @@ function devClass(v: number | null): string {
         <el-option label="1000 窗" :value="1000" />
         <el-option label="2000 窗" :value="2000" />
       </el-select>
+      <el-button size="small" @click="$router.push('/admin/pnl')">看盈亏</el-button>
+      <el-button size="small" @click="$router.push('/admin/ledger')">看账本流水</el-button>
+      <el-button size="small" @click="$router.push('/admin/billings?status=unpriced')">看未定价账单</el-button>
     </template>
 
     <template v-if="data">
@@ -171,7 +162,7 @@ function devClass(v: number | null): string {
       <StatCards :items="stats" :columns="3" />
 
       <div class="agg-note">
-        顶部数字为<strong>按当前页统计</strong>（O1 汇总接口 /ops/reconcile-summary 未就绪）：区间内共 {{ items.length }} 个窗口，
+        顶部数字为<strong>按当前页统计</strong>：区间内共 {{ items.length }} 个窗口，
         最长连续告警 {{ streakMax }} 窗，偏差 &gt;2% 共 {{ overThreshold }} 窗，待补拉 {{ pendingPull }} 窗。最长可查 24h。
       </div>
 
@@ -191,7 +182,7 @@ function devClass(v: number | null): string {
               <template #default="{ row }">
                 <div class="detail">
                   <div class="detail-row">
-                    <span class="detail-label">skip_reason</span>
+                    <span class="detail-label">跳过原因</span>
                     <span>{{ row.SkipReason ? `${row.SkipReason}（${skipText(row.SkipReason)}）` : '—' }}</span>
                   </div>
                   <pre class="detail-json">{{ JSON.stringify(row.Detail || {}, null, 2) }}</pre>
@@ -240,7 +231,7 @@ function devClass(v: number | null): string {
             <el-table-column label="原因 / 最后写入" width="210">
               <template #default="{ row }">
                 <div v-if="row.Status === 'skipped'" class="skip-reason">{{ skipText(row.SkipReason) }}</div>
-                <div v-if="row.Status === 'error'" class="skip-reason">拉取失败，看展开里的 last_error</div>
+                <div v-if="row.Status === 'error'" class="skip-reason">拉取失败，展开查看详细原因</div>
                 <div class="sub">{{ fmtDateTime(row.CheckedAt) }}</div>
               </template>
             </el-table-column>
@@ -256,7 +247,7 @@ function devClass(v: number | null): string {
 <style scoped>
 .pnl-strip { display: flex; gap: 24px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .pnl-strip .cell { display: flex; flex-direction: column; gap: 2px; }
-.pnl-strip span { font-size: 11px; color: var(--ink-3); }
+.pnl-strip span { font-size: 12px; color: var(--ink-3); }
 .pnl-strip b { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .card {
   background: var(--color-surface);
@@ -273,7 +264,7 @@ function devClass(v: number | null): string {
 }
 .sub {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 .agg-note {
@@ -296,7 +287,7 @@ function devClass(v: number | null): string {
 .detail-json {
   margin: 0;
   padding: 8px 10px;
-  background: #0b101c;
+  background: var(--panel-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
   font-size: 12px;
@@ -311,11 +302,11 @@ function devClass(v: number | null): string {
 }
 .skip-reason {
   font-size: 12px;
-  color: #d97706;
+  color: var(--tone-warn-fg);
   margin-bottom: 2px;
 }
 :deep(.el-table .is-critical) {
-  --el-table-tr-bg-color: rgba(196,85,63,.08);
+  --el-table-tr-bg-color: var(--tone-bad-bg);
 }
 .neg {
   color: var(--color-danger);

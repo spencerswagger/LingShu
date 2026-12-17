@@ -245,6 +245,10 @@ func (s *Server) routes() {
 	// 阶段二 A6：盈亏（收入 vs 成本）与对账窗口（漏账可见）。
 	admin.HandleFunc("GET /api/v1/admin/ops/pnl", d.Console.HandlePnL)
 	admin.HandleFunc("GET /api/v1/admin/ops/reconcile-windows", d.Console.HandleReconcileWindows)
+	// 账本流水（P05）：明细/汇总（L1）与新鲜度（L2）。
+	admin.HandleFunc("GET /api/v1/admin/ledger/entries", d.Console.HandleLedgerEntries)
+	admin.HandleFunc("GET /api/v1/admin/ledger/summary", d.Console.HandleLedgerSummary)
+	admin.HandleFunc("GET /api/v1/admin/ledger/status", d.Console.HandleLedgerStatus)
 	// 阶段三 T1/T3：上游拓扑（四层聚合 + 手动同步）。与后台定时同步共用一份实现。
 	if d.Topology != nil {
 		admin.HandleFunc("GET /api/v1/admin/topology", d.Topology.HandleGet)

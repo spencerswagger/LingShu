@@ -1,0 +1,166 @@
+{
+  "/admin/topology": {
+    "unnamed": [
+      {
+        "tag": "button",
+        "cls": "vue-flow__controls-button vue-flow__controls-zoomin",
+        "html": "<button type=\"button\" class=\"vue-flow__controls-button vue-flow__controls-zoomin\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32"
+      },
+      {
+        "tag": "button",
+        "cls": "vue-flow__controls-button vue-flow__controls-zoomout",
+        "html": "<button type=\"button\" class=\"vue-flow__controls-button vue-flow__controls-zoomout\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 5"
+      },
+      {
+        "tag": "button",
+        "cls": "vue-flow__controls-button vue-flow__controls-fitview",
+        "html": "<button type=\"button\" class=\"vue-flow__controls-button vue-flow__controls-fitview\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 3"
+      },
+      {
+        "tag": "button",
+        "cls": "vue-flow__controls-button vue-flow__controls-interactive",
+        "html": "<button type=\"button\" class=\"vue-flow__controls-button vue-flow__controls-interactive\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 "
+      }
+    ],
+    "cf": []
+  },
+  "/admin/users": {
+    "unnamed": [],
+    "cf": [
+      {
+        "tabIndex": -1,
+        "role": "button",
+        "aria": "筛选用户名"
+      },
+      {
+        "tabIndex": -1,
+        "role": "button",
+        "aria": "筛选角色"
+      },
+      {
+        "tabIndex": -1,
+        "role": "button",
+        "aria": "筛选状态"
+      }
+    ]
+  },
+  "/admin/users/12244732788211712": {
+    "unnamed": [],
+    "cf": []
+  },
+  "/admin/billings": {
+    "unnamed": [],
+    "cf": [
+      {
+        "tabIndex": -1,
+        "role": "button",
+        "aria": "筛选时间"
+      },
+      {
+        "tabIndex": -1,
+        "role": "button",
+        "aria": "筛选用户 / 密钥"
+      },
+      {
+        "tabIndex": -1,
+        "role": "button",
+        "aria": "筛选模型 / 内部"
+      },
+      {
+        "tabIndex": -1,
+        "role": "button",
+        "aria": "筛选归因 / 成本来源"
+      },
+      {
+        "tabIndex": -1,
+        "role": "button",
+        "aria": "筛选状态"
+      }
+    ]
+  },
+  "/admin/billings/B-TEST-0001": {
+    "unnamed": [],
+    "cf": []
+  },
+  "/admin/ledger": {
+    "unnamed": [],
+    "cf": []
+  },
+  "/admin/models": {
+    "unnamed": [],
+    "cf": [
+      {
+        "tabIndex": -1,
+        "role": "button",
+        "aria": "筛选名称 / 描述"
+      },
+      {
+        "tabIndex": -1,
+        "role": "button",
+        "aria": "筛选启用"
+      }
+    ]
+  },
+  "/admin/system": {
+    "unnamed": [],
+    "cf": []
+  },
+  "/admin/subscriptions": {
+    "unnamed": [],
+    "cf": []
+  },
+  "userTrigger": {
+    "count": 1,
+    "aria": "打开账号面板"
+  },
+  "userPanelOpenedByKeyboard": 1,
+  "cfFocus": {
+    "active": false,
+    "tabIndex": -1
+  },
+  "badResponsesAfterListen": [],
+  "bucketA": {
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "warning",
+        "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      }
+    ],
+    "pageErrors": [],
+    "http": []
+  },
+  "dev /dev/dashboard": {
+    "unnamed": []
+  },
+  "dev /dev/tokens": {
+    "unnamed": []
+  },
+  "dev /dev/tokens/12244821510586368": {
+    "unnamed": []
+  },
+  "dev /dev/models": {
+    "unnamed": []
+  },
+  "dev /dev/billings": {
+    "unnamed": []
+  },
+  "dev /dev/billings/B-TEST-0001": {
+    "unnamed": []
+  }
+}

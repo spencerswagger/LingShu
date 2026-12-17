@@ -31,7 +31,7 @@ const numbers = computed(() => {
     <el-alert type="warning" :closable="false" show-icon>
       <template #title>消息过长，最早的部分已被省略（不是全量）</template>
       <div class="mtn-body">
-        <div class="mtn-line">{{ numbers || '后端已按体积上限裁剪消息列表' }}</div>
+        <div class="mtn-line">{{ numbers || '已按体积上限裁剪消息列表' }}</div>
         <div class="mtn-line mtn-dim">
           裁剪方向：<b>从最旧的消息开始裁</b>，system 与最新消息优先保留；因此缺失的是更早的上下文，
           而不是用户当初没发。

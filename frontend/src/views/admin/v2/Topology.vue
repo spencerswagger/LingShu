@@ -2,6 +2,7 @@
 // 拓扑（V3 只读）。唯一可写：对外模型「售价」、对内模型「成本价」。
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Loading } from '@element-plus/icons-vue'
 import { getTopology, getGatewayView, syncTopology, type InternalModelView, type GatewayView, type GwGroup } from '@/api/v2'
 import {
   listExternalModels, updateExternalModel, createExternalModel, updateInternalCostRates,
@@ -15,16 +16,56 @@ import { fmtDateTime } from '@/utils/format'
 import TopologyCanvas from '@/components/v2/topology/TopologyCanvas.vue'
 import ModelPricing from '@/components/ModelPricing.vue'
 import ModelPriceCatalog from '@/components/ModelPriceCatalog.vue'
+import ErrorBubble from '@/components/ErrorBubble.vue'
 
-const { state, data, load } = useV2Load<InternalModelView>(getTopology, mockTopology)
+// 拓扑数据与网关视图各自维护加载 / 错误 / 空态：任一失败都能单独重试，不互相覆盖
+const { state: topoState, data, error: topoError, load: loadTopology } = useV2Load<InternalModelView>(getTopology, mockTopology)
 const gw = ref<GatewayView | null>(null)
+const gwState = ref<'loading' | 'live' | 'empty' | 'pending' | 'error'>('loading')
+const gwError = ref<{ message: string; requestId: string }>({ message: '', requestId: '' })
 async function loadGateway() {
+  gwState.value = 'loading'
+  gwError.value = { message: '', requestId: '' }
   try {
     const r = await getGatewayView()
-    if (r.state === 'live' && r.data) gw.value = r.data
-  } catch { gw.value = null }
+    if (r.state === 'live' && r.data) {
+      gw.value = r.data
+      const empty =
+        !(r.data.groups?.length) &&
+        !(r.data.models?.length) &&
+        !Object.values(r.data.accounts || {}).some((list) => list?.length)
+      gwState.value = empty ? 'empty' : 'live'
+      return
+    }
+    gw.value = null
+    if (r.state === 'pending') {
+      gwState.value = 'pending'
+      return
+    }
+    gwError.value = { message: r.error?.message || '网关视图加载失败', requestId: r.error?.requestId || '' }
+    gwState.value = 'error'
+  } catch (e: any) {
+    gw.value = null
+    gwError.value = { message: e?.message || '网关视图加载失败', requestId: e?.requestId || '' }
+    gwState.value = 'error'
+  }
 }
-onMounted(async () => { await Promise.all([load(), loadGateway()]); await ensureExternals() })
+const topoEmpty = computed(
+  () =>
+    topoState.value === 'live' &&
+    !data.value?.Items?.length &&
+    !data.value?.Accounts?.length &&
+    !data.value?.Providers?.length,
+)
+async function retryTopology() {
+  await loadTopology()
+  await ensureExternals()
+}
+async function reloadAll() {
+  await Promise.all([loadTopology(), loadGateway()])
+  await ensureExternals()
+}
+onMounted(async () => { await Promise.all([loadTopology(), loadGateway()]); await ensureExternals() })
 
 const syncing = ref(false)
 const catalogRef = ref<InstanceType<typeof ModelPriceCatalog> | null>(null)
@@ -32,13 +73,18 @@ const syncMsg = ref('')
 async function runSync() {
   if (syncing.value) return
   syncing.value = true; syncMsg.value = ''
-  const res = await syncTopology()
-  if (res.state === 'live' && res.data) {
-    const d = res.data
-    syncMsg.value = d.State === 'failed' ? `同步失败：${d.Message || '网关未给原因'}（沿用上一轮快照）` : `拉取 ${d.Fetched} · 新增 ${d.Created} · 失效 ${d.Stale}`
-    await Promise.all([load(), loadGateway()]); await ensureExternals()
-  } else syncMsg.value = res.state === 'pending' ? '同步接口未上线' : '同步失败'
-  syncing.value = false
+  try {
+    const res = await syncTopology()
+    if (res.state === 'live' && res.data) {
+      const d = res.data
+      syncMsg.value = d.State === 'failed' ? `同步失败：${d.Message || '上游未返回原因'}（沿用上一轮快照）` : `拉取 ${d.Fetched} · 新增 ${d.Created} · 失效 ${d.Stale}`
+      await reloadAll()
+    } else syncMsg.value = res.state === 'pending' ? '同步服务暂不可用，请稍后重试' : '同步失败，请稍后重试'
+  } catch {
+    syncMsg.value = '同步失败，请稍后重试'
+  } finally {
+    syncing.value = false
+  }
 }
 
 const externals = ref<ExternalModel[]>([])
@@ -115,6 +161,19 @@ async function savePrice() {
     ElMessage.warning('该组已切换 v2 目录价，请在模型编辑页用「应用参考价」或「恢复三段口径」')
     return
   }
+  // 组还没定价：保存会创建绑定到该组的外部模型（名称=组名），属于影响对外可用模型的高风险操作，先确认
+  if (!bound) {
+    const name = String(sel.value.data.Name || sel.value.ref)
+    try {
+      await ElMessageBox.confirm(
+        `保存后将为「${name}」自动创建一个同名的对外模型，绑定到该路由组并应用当前售价；创建完成后客户端即可用该名称调用。是否继续？`,
+        '自动创建对外模型',
+        { confirmButtonText: '确认创建并保存', cancelButtonText: '取消', type: 'warning' },
+      )
+    } catch {
+      return
+    }
+  }
   saving.value = true
   try {
     const m = bound
@@ -131,7 +190,6 @@ async function savePrice() {
         MagpieModel: sel.value.ref,
       } as never)
     } else {
-      // 组还没定价：保存即创建一个绑定到该组的外部模型（名称=组名）
       await createExternalModel({
         ExternalName: String(sel.value.data.Name || sel.value.ref),
         Description: '',
@@ -251,7 +309,7 @@ async function runRebill() {
   try {
     await ElMessageBox.confirm(
       // Owl P3：N 是前端预估，弹窗必须写明「预计」，实际条数与金额以后端返回为准（防授权歧义）
-      `将为「${String(sel.value.data.Name || refStr)}」按当前售价预计补收 ${n} 条，实际条数与金额以后端返回为准；补收将从对应用户余额扣款，原有 unpriced 账单保持不变。是否继续？`,
+      `将为「${String(sel.value.data.Name || refStr)}」按当前售价预计补收 ${n} 条，实际条数与金额以处理结果为准；补收将从对应用户余额扣款，原有未定价账单保持不变。是否继续？`,
       '按当前售价补收',
       { confirmButtonText: '确认补收', cancelButtonText: '取消', type: 'warning' },
     )
@@ -306,13 +364,13 @@ async function revertCostLegacy() {
     ElMessage.success('已恢复旧三段口径')
     costMode.value = 'legacy'
     drawer.value = false
-    await load()
+    await loadTopology()
   } catch (e) { ElMessage.error('恢复失败：' + (e instanceof Error ? e.message : String(e))) } finally { saving.value = false }
 }
 
 const lastSync = computed(() => (data.value?.SyncedAt ? fmtDateTime(data.value.SyncedAt) : '—'))
-// 抽屉宽度：窄屏占满（560px 固定宽会横向溢出 390px 视口），桌面固定 560px
-const drawerSize = typeof window !== 'undefined' && window.innerWidth < 640 ? '100%' : '560px'
+// 抽屉宽度：窄屏占满视口，桌面固定 560px
+const drawerSize = 'min(560px, 100vw)'
 const selKindLabel = computed(() => {
   const m: Record<string, string> = { account: '账号', provider: '供应商', model: '对内模型', group: '路由组（售价）' }
   return m[sel.value?.kind || ''] || '节点'
@@ -327,14 +385,32 @@ const selKindLabel = computed(() => {
       <span class="sp" />
       <span class="live"><em>最后同步</em><b>{{ lastSync }}</b></span>
       <span v-if="syncMsg" class="tip">{{ syncMsg }}</span>
-      <button @click="runSync">同步</button>
-      <button @click="load()">刷新</button>
+      <button type="button" @click="runSync">同步</button>
+      <button type="button" @click="reloadAll">刷新</button>
     </div>
 
-    <div v-if="state === 'error'" class="tp-err">数据没取到，先看错误再刷新。</div>
+    <div v-if="topoState === 'loading' || gwState === 'loading'" class="tp-state">
+      <el-icon class="is-loading" aria-hidden="true"><Loading /></el-icon>
+      <span>正在加载拓扑数据与网关视图…</span>
+    </div>
+    <div v-else-if="topoState === 'error' || gwState === 'error'" class="tp-state tp-state-col">
+      <div v-if="topoState === 'error'" class="state-block">
+        <div class="state-title">拓扑数据加载失败</div>
+        <ErrorBubble :message="topoError.message || '请求失败'" :request-id="topoError.requestId" />
+        <el-button size="small" @click="retryTopology">重试拓扑</el-button>
+      </div>
+      <div v-if="gwState === 'error'" class="state-block">
+        <div class="state-title">网关视图加载失败</div>
+        <ErrorBubble :message="gwError.message || '请求失败'" :request-id="gwError.requestId" />
+        <el-button size="small" @click="loadGateway">重试网关视图</el-button>
+      </div>
+    </div>
+    <div v-else-if="topoState === 'pending'" class="tp-state tp-empty">拓扑数据暂未开放，请稍后重试。</div>
+    <div v-else-if="topoEmpty" class="tp-state tp-empty">还没有拓扑数据，点击「同步」从上游拉取。</div>
+    <div v-else-if="gwState === 'pending'" class="tp-state tp-empty">网关视图暂不可用，请稍后重试。</div>
+    <div v-else-if="gwState === 'empty'" class="tp-state tp-empty">网关视图暂无模型与路由组，点击「刷新」或「同步」后重试。</div>
     <div v-else class="tp-canvas">
       <TopologyCanvas v-if="data && gw" :view="data" :gw="gw" :group-price="groupPrice" @select="openNode" />
-      <div v-else class="tp-empty">还没有拓扑数据</div>
     </div>
 
     <el-drawer v-model="drawer" :title="selKindLabel" :size="drawerSize" direction="rtl">
@@ -369,7 +445,7 @@ const selKindLabel = computed(() => {
                 <span class="rebill-fail-id">{{ f.BillingID }}</span>
                 <span class="rebill-fail-txt">{{ REBILL_REASON_TEXT[f.Reason] || f.Message }}</span>
               </div>
-              <div v-for="f in rebillDone.Failed.filter((x) => REBILL_REASON_TEXT[x.Reason])" :key="'m' + f.BillingID" class="rebill-fail-msg">后端说明：{{ f.Message }}</div>
+              <div v-for="f in rebillDone.Failed.filter((x) => REBILL_REASON_TEXT[x.Reason])" :key="'m' + f.BillingID" class="rebill-fail-msg">详细说明：{{ f.Message }}</div>
             </div>
           </div>
           <div v-else-if="rebillError" class="rebill">
@@ -382,9 +458,18 @@ const selKindLabel = computed(() => {
             <el-button type="warning" :loading="rebilling" style="width:100%" @click="runRebill">
               检测到 {{ unpricedCount }} 条未定价账单，按当前售价补收？
             </el-button>
+            <el-button
+              size="small"
+              text
+              type="primary"
+              style="width:100%;margin:6px 0 0"
+              @click="$router.push({ path: '/admin/billings', query: { status: 'unpriced', model: String(sel.data.Name || sel.ref) } })"
+            >
+              去账单页查看未定价账单
+            </el-button>
           </div>
         </div>
-        <div v-else-if="sel.kind === 'model' || sel.kind === 'group'">
+        <div v-if="sel.kind === 'model' || sel.kind === 'group'" class="cost-editor">
           <div class="ro-row"><span>对内模型</span><b>{{ costName }}</b></div>
           <div class="sec">
             成本价（成本口径，用于算毛利）
@@ -406,7 +491,7 @@ const selKindLabel = computed(() => {
             恢复三段口径
           </el-button>
         </div>
-        <div v-else class="ro">
+        <div v-else-if="sel.kind !== 'group'" class="ro">
           <div class="ro-row"><span>名称</span><b>{{ sel.data.Name || sel.data.Account || sel.ref }}</b></div>
           <p class="ro-hint">只读：这一层由网关同步。</p>
         </div>
@@ -421,38 +506,44 @@ const selKindLabel = computed(() => {
 .bar { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; font-size: 12px; color: var(--ink-3); flex-wrap: wrap; min-width: 0; }
 .bar .tip { white-space: normal; }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600; font-size: 13px; white-space: nowrap; }
-.brand i { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--line-2); position: relative; background: linear-gradient(150deg, #18213a, transparent); }
-.brand i:after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: var(--acc-2); box-shadow: 0 0 6px #a78bfaa6; }
-.tip { font-size: 11.5px; padding: 3px 9px; border-radius: 11px; border: 1px solid var(--line); white-space: nowrap; }
+.brand i { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--line-2); position: relative; background: linear-gradient(150deg, var(--panel-3), transparent); }
+.brand i:after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: var(--acc-2); box-shadow: 0 0 6px var(--acc); }
+.tip { font-size: 12px; padding: 3px 9px; border-radius: 11px; border: 1px solid var(--line); white-space: nowrap; }
 .live { display: flex; align-items: baseline; gap: 6px; }
-.live em { font-style: normal; font-size: 11.5px; letter-spacing: .6px; color: var(--ink-3); }
-.live b { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: #d3dcf0; }
+.live em { font-style: normal; font-size: 12px; letter-spacing: .6px; color: var(--ink-3); }
+.live b { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--ink); }
 .sp { flex: 1; }
-.bar button { height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid #28334a; background: #16203a; color: var(--ink); font: inherit; font-size: 11.5px; cursor: pointer; }
+.bar button { height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.bar button:hover { background: var(--nav-hover); }
 .tp-canvas { flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.tp-empty, .tp-err { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 12px; }
-.ro-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.tp-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink-3); font-size: 12px; text-align: center; }
+.tp-state-col { justify-content: flex-start; align-items: stretch; text-align: left; }
+.state-block { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 10px 0; }
+.state-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.tp-empty { font-size: 13px; }
+.ro-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
 .ro-row span { color: var(--ink-3); }
-.ro-hint { color: var(--ink-3); font-size: 11px; margin-top: 12px; }
-.sec { font-size: 11px; color: var(--ink-3); margin: 10px 0 6px; letter-spacing: .5px; }
+.ro-hint { color: var(--ink-3); font-size: 12px; margin-top: 12px; }
+.cost-editor { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.sec { font-size: 12px; color: var(--ink-3); margin: 10px 0 6px; letter-spacing: .5px; }
 .rates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.rate { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--ink-3); }
-.rebill { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255, 176, 32, .05); }
-.rebill-title { font-size: 12.5px; font-weight: 600; color: #f3b04a; margin-bottom: 4px; }
-.rebill-title.rebill-fail { color: #f56c6c; }
-.rebill-hint { font-size: 11.5px; color: var(--ink-3); }
-.rebill-note { font-size: 11.5px; color: var(--ink-3); margin: 4px 0 10px; line-height: 1.6; }
+.rate { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink-3); }
+.rebill { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--tone-warn-bg); }
+.rebill-title { font-size: 12.5px; font-weight: 600; color: var(--tone-warn-fg); margin-bottom: 4px; }
+.rebill-title.rebill-fail { color: var(--tone-bad-fg); }
+.rebill-hint { font-size: 12px; color: var(--ink-3); }
+.rebill-note { font-size: 12px; color: var(--ink-3); margin: 4px 0 10px; line-height: 1.6; }
 .rebill-row { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; }
 .rebill-row span { color: var(--ink-3); }
 .rebill-row b { font-family: ui-monospace, Menlo, monospace; color: var(--ink); }
-.rebill-ids { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 10.5px; color: var(--ink-3); align-items: center; }
+.rebill-ids { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 12px; color: var(--ink-3); align-items: center; }
 .rebill-ids code { font-family: ui-monospace, Menlo, monospace; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); word-break: break-all; }
 .rebill-none { color: var(--ink-3); }
-/* 部分失败明细：红色调沿用 Element Plus danger，与失败块 .rebill-fail 同源 */
+/* 部分失败明细 */
 .rebill-failed { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
-.rebill-failed-title { font-size: 12px; font-weight: 600; color: #f56c6c; margin-bottom: 4px; }
-.rebill-fail-row { display: flex; gap: 8px; align-items: baseline; font-size: 11.5px; padding: 2px 0; min-width: 0; }
+.rebill-failed-title { font-size: 12px; font-weight: 600; color: var(--tone-bad-fg); margin-bottom: 4px; }
+.rebill-fail-row { display: flex; gap: 8px; align-items: baseline; font-size: 12px; padding: 2px 0; min-width: 0; }
 .rebill-fail-id { font-family: ui-monospace, Menlo, monospace; color: var(--ink); flex-shrink: 0; word-break: break-all; }
-.rebill-fail-txt { color: #f56c6c; line-height: 1.5; }
-.rebill-fail-msg { font-size: 11px; color: var(--ink-3); line-height: 1.5; word-break: break-all; }
+.rebill-fail-txt { color: var(--tone-bad-fg); line-height: 1.5; }
+.rebill-fail-msg { font-size: 12px; color: var(--ink-3); line-height: 1.5; word-break: break-all; }
 </style>

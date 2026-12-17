@@ -97,10 +97,39 @@ onMounted(() => {
   loadTokens()
 })
 
-// 通用保存：角色/状态/计价模式 hover 修改（PUT 需携带全部字段）
+// 通用保存：角色 / 状态 / 计价模式显式修改（PUT 需携带全部字段）
 async function saveAttr(payload: { Role?: string; Status?: string; PricingMode?: string }, msg: string) {
   const u = user.value
   if (!u) return
+  const uname = u.Nickname || u.Username
+  if (payload.Role) {
+    const from = roleOptions[u.Role]?.label || u.Role
+    const to = roleOptions[payload.Role]?.label || payload.Role
+    const impact =
+      payload.Role === 'ADMIN'
+        ? '管理员可访问全部管理页面并修改系统配置、用户、令牌与计费数据。'
+        : '降级后将失去管理端访问权限。'
+    try {
+      await ElMessageBox.confirm(`将用户「${uname}」的角色从「${from}」改为「${to}」。${impact}是否继续？`, '变更角色确认', {
+        confirmButtonText: '确认变更',
+        cancelButtonText: '取消',
+        type: 'warning',
+      })
+    } catch {
+      return
+    }
+  }
+  if (payload.Status === 'DISABLED') {
+    try {
+      await ElMessageBox.confirm(
+        `禁用后用户「${uname}」将无法登录，其名下令牌与密钥将无法继续发起调用。是否继续？`,
+        '禁用用户确认',
+        { confirmButtonText: '确认禁用', cancelButtonText: '取消', type: 'warning' },
+      )
+    } catch {
+      return
+    }
+  }
   try {
     const res = await updateUser(u.ID, {
       Role: u.Role,
@@ -271,7 +300,9 @@ async function onResetTotp() {
                       @hide="nickEditing = false"
                     >
                       <template #reference>
-                        <el-icon class="nick-edit" @click="openNickEdit()"><EditPen /></el-icon>
+                        <button type="button" class="icon-action" aria-label="编辑昵称" title="编辑昵称" @click="openNickEdit()">
+                          <el-icon><EditPen /></el-icon>
+                        </button>
                       </template>
                       <el-input v-model="nickDraft" maxlength="40" placeholder="设置昵称" @keyup.enter="saveNick" />
                       <div class="nick-actions">
@@ -282,9 +313,19 @@ async function onResetTotp() {
                 </el-descriptions-item>
                 <el-descriptions-item label="用户名">{{ user.Username }}</el-descriptions-item>
                 <el-descriptions-item label="角色">
-                  <el-popover trigger="hover" placement="bottom-start" :width="180">
+                  <el-popover trigger="click" placement="bottom-start" :width="180">
                     <template #reference>
-                      <el-tag :type="(roleOptions[user.Role]?.type as any) || 'info'" size="small" effect="light" class="hover-tag">
+                      <el-tag
+                        :type="(roleOptions[user.Role]?.type as any) || 'info'"
+                        size="small"
+                        effect="light"
+                        class="hover-tag"
+                        role="button"
+                        tabindex="0"
+                        :aria-label="`修改角色，当前${roleOptions[user.Role]?.label || user.Role}`"
+                        @keydown.enter.prevent="($event.target as HTMLElement).click()"
+                        @keydown.space.prevent="($event.target as HTMLElement).click()"
+                      >
                         {{ roleOptions[user.Role]?.label || user.Role }}
                       </el-tag>
                     </template>
@@ -298,9 +339,19 @@ async function onResetTotp() {
                   </el-popover>
                 </el-descriptions-item>
                 <el-descriptions-item label="状态">
-                  <el-popover trigger="hover" placement="bottom-start" :width="180">
+                  <el-popover trigger="click" placement="bottom-start" :width="180">
                     <template #reference>
-                      <el-tag :type="(statusOptions[user.Status]?.type as any) || 'info'" size="small" effect="light" class="hover-tag">
+                      <el-tag
+                        :type="(statusOptions[user.Status]?.type as any) || 'info'"
+                        size="small"
+                        effect="light"
+                        class="hover-tag"
+                        role="button"
+                        tabindex="0"
+                        :aria-label="`修改状态，当前${statusOptions[user.Status]?.label || user.Status}`"
+                        @keydown.enter.prevent="($event.target as HTMLElement).click()"
+                        @keydown.space.prevent="($event.target as HTMLElement).click()"
+                      >
                         {{ statusOptions[user.Status]?.label || user.Status }}
                       </el-tag>
                     </template>
@@ -314,9 +365,19 @@ async function onResetTotp() {
                   </el-popover>
                 </el-descriptions-item>
                 <el-descriptions-item label="计价模式">
-                  <el-popover trigger="hover" placement="bottom-start" :width="180">
+                  <el-popover trigger="click" placement="bottom-start" :width="180">
                     <template #reference>
-                      <el-tag :type="(pricingOptions[user.PricingMode]?.type as any) || 'info'" size="small" effect="light" class="hover-tag">
+                      <el-tag
+                        :type="(pricingOptions[user.PricingMode]?.type as any) || 'info'"
+                        size="small"
+                        effect="light"
+                        class="hover-tag"
+                        role="button"
+                        tabindex="0"
+                        :aria-label="`修改计价模式，当前${pricingOptions[user.PricingMode]?.label || user.PricingMode}`"
+                        @keydown.enter.prevent="($event.target as HTMLElement).click()"
+                        @keydown.space.prevent="($event.target as HTMLElement).click()"
+                      >
                         {{ pricingOptions[user.PricingMode]?.label || user.PricingMode }}
                       </el-tag>
                     </template>
@@ -324,8 +385,7 @@ async function onResetTotp() {
                       <span class="pop-label">修改计价模式</span>
                       <div class="pop-actions">
                         <el-button v-if="user.PricingMode !== 'sale'" size="small" type="success" plain @click="saveAttr({ PricingMode: 'sale' }, '已切换为按售价')">按售价</el-button>
-                        <!-- 口径 D-1（Spec P10）：V2 无成本单价真源 → cost 不可选，只能从 cost 切走。 -->
-                        <el-tooltip content="成本模式已停用：V2 无成本单价真源（口径 D-1）。已有 cost 用户的新请求会被拒绝。" placement="top">
+                        <el-tooltip content="成本模式已停用：当前版本已无成本单价配置。已有的按成本计价用户的新请求会被拒绝。" placement="top">
                           <span>
                             <el-button v-if="user.PricingMode !== 'cost'" size="small" type="warning" plain disabled>按成本</el-button>
                           </span>
@@ -336,10 +396,21 @@ async function onResetTotp() {
                 </el-descriptions-item>
                 <el-descriptions-item label="操作">
                   <el-tooltip content="重置密码" placement="top">
-                    <el-icon class="op-icon" @click="openReset"><Lock /></el-icon>
+                    <button type="button" class="icon-action" aria-label="重置密码" title="重置密码" @click="openReset">
+                      <el-icon><Lock /></el-icon>
+                    </button>
                   </el-tooltip>
                   <el-tooltip content="强制解绑多因素认证（2FA）" placement="top">
-                    <el-icon class="op-icon" :class="{ 'is-loading': totpResetLoading }" @click="onResetTotp"><Unlock /></el-icon>
+                    <button
+                      type="button"
+                      class="icon-action"
+                      aria-label="强制解绑多因素认证"
+                      title="强制解绑多因素认证"
+                      :disabled="totpResetLoading"
+                      @click="onResetTotp"
+                    >
+                      <el-icon :class="{ 'is-loading': totpResetLoading }"><Unlock /></el-icon>
+                    </button>
                   </el-tooltip>
                 </el-descriptions-item>
               </el-descriptions>
@@ -435,7 +506,9 @@ async function onResetTotp() {
                     <template #default="{ row }">
                       <div class="op-cell" @click.stop>
                         <el-tooltip content="删除" placement="top">
-                          <el-icon class="op-icon danger" @click="onDelToken(row)"><Delete /></el-icon>
+                          <button type="button" class="icon-action danger" aria-label="删除令牌" title="删除令牌" @click="onDelToken(row)">
+                            <el-icon><Delete /></el-icon>
+                          </button>
                         </el-tooltip>
                       </div>
                     </template>

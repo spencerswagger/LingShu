@@ -1,0 +1,191 @@
+{
+  "steps": [],
+  "posts": [
+    {
+      "method": "GET",
+      "status": 200,
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"5193ecda9f1de6ba434136b534d002ac\",\"Data\":{\"Billing\":{\"CNYRate\":6.8,\"ContextTiers\":[],\"CostSample\":{\"input\":10000,\"output\":1000,\"cache_read\":9000},\"CreditValue\":0.01,\"R\":10000,\"TimeConfig\":{\"Default\":1.0,\"Periodic\":[{\"End\":\"08:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"00:00\"},{\"End\":\"18:00\",\"Name\":\"普通\",\"Coeff\":1.0,\"Start\":\"08:00\"},{\"End\":\"22:00\",\"Name\":\"高峰\",\"Coeff\":",
+      "req": ""
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"db59e7f1dc8023f9592031999a581a07\",\"Data\":{\"Billing\":{\"CNYRate\":6.8,\"ContextTiers\":[],\"CostSample\":{\"input\":10000,\"output\":1000,\"cache_read\":9000},\"CreditValue\":0.01,\"R\":10000,\"TimeConfig\":{\"Default\":1.0,\"Periodic\":[{\"End\":\"08:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"00:00\"},{\"End\":\"18:00\",\"Name\":\"普通\",\"Coeff\":1.0,\"Start\":\"08:00\"},{\"End\":\"22:00\",\"Name\":\"高峰\",\"Coeff\":",
+      "req": ""
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"f39f5522325930fb39b97555478b5c23\",\"Data\":{\"Billing\":{\"CNYRate\":6.8,\"ContextTiers\":[],\"CostSample\":{\"input\":10000,\"output\":1000,\"cache_read\":9000},\"CreditValue\":0.01,\"R\":10000,\"TimeConfig\":{\"Default\":1.0,\"Periodic\":[{\"End\":\"08:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"00:00\"},{\"End\":\"18:00\",\"Name\":\"普通\",\"Coeff\":1.0,\"Start\":\"08:00\"},{\"End\":\"22:00\",\"Name\":\"高峰\",\"Coeff\":",
+      "req": ""
+    },
+    {
+      "method": "PUT",
+      "status": 200,
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"1fee6707cdcf3cfdecd64cb336d1dc3a\",\"Data\":{\"Affected\":2}}",
+      "req": "{\"Billing\":{\"ContextTiers\":[],\"TimeConfig\":{\"Timezone\":\"Asia/Shanghai\",\"Default\":1,\"Periodic\":[{\"Name\":\"低谷\",\"Start\":\"00:00\",\"End\":\"08:00\",\"Coeff\":0.5},{\"Name\":\"普通\",\"Start\":\"08:00\",\"End\":\"18:00\",\"Coeff\":1},{\"Name\":\"高峰\",\"Start\":\"18:00\",\"End\":\"22:00\",\"Coeff\":1.5},{\"Name\":\"低谷\",\"Start\":\"22:00\",\"End\":\"24:00\",\"Coeff\":0.5}],\"Overrides\":[]}}}"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"2519f9b397a3c91735c9b8bb6061b774\",\"Data\":{\"Billing\":{\"CNYRate\":6.8,\"ContextTiers\":[],\"CostSample\":{\"input\":10000,\"output\":1000,\"cache_read\":9000},\"CreditValue\":0.01,\"R\":10000,\"TimeConfig\":{\"Default\":1,\"Periodic\":[{\"End\":\"08:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"00:00\"},{\"End\":\"18:00\",\"Name\":\"普通\",\"Coeff\":1,\"Start\":\"08:00\"},{\"End\":\"22:00\",\"Name\":\"高峰\",\"Coeff\":1.5,",
+      "req": ""
+    },
+    {
+      "method": "PUT",
+      "status": 200,
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"d5b72c1d1a257499eb1160da5c1c72cb\",\"Data\":{\"Affected\":5}}",
+      "req": "{\"Billing\":{\"R\":10010,\"CnyRate\":6.9,\"ContextTiers\":[],\"TimeConfig\":{\"Default\":1,\"Periodic\":[{\"End\":\"08:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"00:00\"},{\"End\":\"18:00\",\"Name\":\"普通\",\"Coeff\":1,\"Start\":\"08:00\"},{\"End\":\"22:00\",\"Name\":\"高峰\",\"Coeff\":1.5,\"Start\":\"18:00\"},{\"End\":\"24:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"22:00\"}],\"Timezone\":\"Asia/Shanghai\",\"Overrides\":[]},\"CostSample\":{\"input\":11000,\"cache_read\":9"
+    },
+    {
+      "method": "PUT",
+      "status": 200,
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"c00084e85f308d325afea93f38e5dcba\",\"Data\":{\"Affected\":5}}",
+      "req": "{\"Billing\":{\"R\":10000,\"CnyRate\":6.8,\"ContextTiers\":[],\"TimeConfig\":{\"Default\":1,\"Periodic\":[{\"End\":\"08:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"00:00\"},{\"End\":\"18:00\",\"Name\":\"普通\",\"Coeff\":1,\"Start\":\"08:00\"},{\"End\":\"22:00\",\"Name\":\"高峰\",\"Coeff\":1.5,\"Start\":\"18:00\"},{\"End\":\"24:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"22:00\"}],\"Timezone\":\"Asia/Shanghai\",\"Overrides\":[]},\"CostSample\":{\"input\":10000,\"cache_read\":9"
+    }
+  ],
+  "tabs": [
+    "计费"
+  ],
+  "tabCount": 1,
+  "initial": {
+    "R": "10000",
+    "rate": "6.8000",
+    "sampleIn": "10000"
+  },
+  "buttons": [
+    "",
+    "A\nadmin",
+    "维护默认值",
+    "保存计费配置",
+    "打开代理侧管理台",
+    "",
+    "取消",
+    "保存全局默认",
+    "",
+    "",
+    "令牌总数--",
+    "今日消耗--",
+    "昨日消耗--",
+    "本月消耗--",
+    "缓存命中率(本月)--",
+    "吞吐速率--",
+    "修改密码",
+    "多因素认证未开启",
+    "退出登录 "
+  ],
+  "afterEdit": {
+    "R": "10010",
+    "rate": "6.9000",
+    "sampleIn": "11000",
+    "dirtyHint": [
+      "本页签有未保存的修改"
+    ]
+  },
+  "drawer": {
+    "title": "全局时段/分档默认值",
+    "bodyHead": "全局时段/分档默认值 当前积分换算 R 值：10010。这里仅维护时段系数与上下文分档（属「计费」页签的字段），保存后只更新这一项，不影响本页其他未保存的修改。 时段与分档 模型级 时段系数 时区 Asia/Shanghai 默认系数 周期时段（Periodic） 名称 开始 (HH:MM) 结束 (HH:MM) 适用星期 系数 操作 日 一 二 三 四 五 六 全部 工作日 周末 日 一 二 三 四 五 六 全部 工作日 周末 日 一 二 三 四 五 六 全部 工作日 周末 日 一 二 三 四 五 六 全部 工作日 周末 添加时段 特定日期区间（Overrides） 添加日期区间 上下文分档（ContextTiers） 下限 (min) 上限 (max) 系数 (coeff) 操作 暂无数据 添加分档 取消 保存全局默认",
+    "hasPricingRates": 0
+  },
+  "drawerSavePosts": [
+    {
+      "method": "PUT",
+      "status": 200,
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"1fee6707cdcf3cfdecd64cb336d1dc3a\",\"Data\":{\"Affected\":2}}",
+      "req": "{\"Billing\":{\"ContextTiers\":[],\"TimeConfig\":{\"Timezone\":\"Asia/Shanghai\",\"Default\":1,\"Periodic\":[{\"Name\":\"低谷\",\"Start\":\"00:00\",\"End\":\"08:00\",\"Coeff\":0.5},{\"Name\":\"普通\",\"Start\":\"08:00\",\"End\":\"18:00\",\"Coeff\":1},{\"Name\":\"高峰\",\"Start\":\"18:00\",\"End\":\"22:00\",\"Coeff\":1.5},{\"Name\":\"低谷\",\"Start\":\"22:00\",\"End\":\"24:00\",\"Coeff\":0.5}],\"Overrides\":[]}}}"
+    },
+    {
+      "method": "GET",
+      "status": 200,
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"2519f9b397a3c91735c9b8bb6061b774\",\"Data\":{\"Billing\":{\"CNYRate\":6.8,\"ContextTiers\":[],\"CostSample\":{\"input\":10000,\"output\":1000,\"cache_read\":9000},\"CreditValue\":0.01,\"R\":10000,\"TimeConfig\":{\"Default\":1,\"Periodic\":[{\"End\":\"08:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"00:00\"},{\"End\":\"18:00\",\"Name\":\"普通\",\"Coeff\":1,\"Start\":\"08:00\"},{\"End\":\"22:00\",\"Name\":\"高峰\",\"Coeff\":1.5,",
+      "req": ""
+    }
+  ],
+  "afterDrawerSave": {
+    "drawerOpen": false,
+    "R": "10010",
+    "rate": "6.9000",
+    "sampleIn": "11000",
+    "messages": [
+      "全局时段/分档默认值已保存"
+    ]
+  },
+  "afterDiscard": {
+    "R": "10000",
+    "rate": "6.8000",
+    "sampleIn": "10000"
+  },
+  "scalarSave": {
+    "posts": [
+      {
+        "method": "PUT",
+        "status": 200,
+        "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"d5b72c1d1a257499eb1160da5c1c72cb\",\"Data\":{\"Affected\":5}}",
+        "req": "{\"Billing\":{\"R\":10010,\"CnyRate\":6.9,\"ContextTiers\":[],\"TimeConfig\":{\"Default\":1,\"Periodic\":[{\"End\":\"08:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"00:00\"},{\"End\":\"18:00\",\"Name\":\"普通\",\"Coeff\":1,\"Start\":\"08:00\"},{\"End\":\"22:00\",\"Name\":\"高峰\",\"Coeff\":1.5,\"Start\":\"18:00\"},{\"End\":\"24:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"22:00\"}],\"Timezone\":\"Asia/Shanghai\",\"Overrides\":[]},\"CostSample\":{\"input\":11000,\"cache_read\":9"
+      }
+    ],
+    "messages": [
+      "已丢弃本页签未保存的修改",
+      "已保存（本次写入 5 个键）"
+    ],
+    "errorBubble": []
+  },
+  "restoreSave": {
+    "posts": [
+      {
+        "method": "PUT",
+        "status": 200,
+        "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"c00084e85f308d325afea93f38e5dcba\",\"Data\":{\"Affected\":5}}",
+        "req": "{\"Billing\":{\"R\":10000,\"CnyRate\":6.8,\"ContextTiers\":[],\"TimeConfig\":{\"Default\":1,\"Periodic\":[{\"End\":\"08:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"00:00\"},{\"End\":\"18:00\",\"Name\":\"普通\",\"Coeff\":1,\"Start\":\"08:00\"},{\"End\":\"22:00\",\"Name\":\"高峰\",\"Coeff\":1.5,\"Start\":\"18:00\"},{\"End\":\"24:00\",\"Name\":\"低谷\",\"Coeff\":0.5,\"Start\":\"22:00\"}],\"Timezone\":\"Asia/Shanghai\",\"Overrides\":[]},\"CostSample\":{\"input\":10000,\"cache_read\":9"
+      }
+    ],
+    "messages": [
+      "已保存（本次写入 5 个键）",
+      "已保存（本次写入 5 个键）"
+    ]
+  },
+  "magpieBtn": {
+    "disabled": false,
+    "visible": true,
+    "title": null
+  },
+  "magpieClick": {
+    "hint": [
+      "代理侧管理台暂未接入，请先在代理侧完成部署与接入。"
+    ],
+    "http": [
+      {
+        "status": 503,
+        "url": "/api/v1/admin/ops/magpie-access",
+        "method": "POST"
+      }
+    ],
+    "messages": [
+      "已保存（本次写入 5 个键）"
+    ]
+  },
+  "bucket": {
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      }
+    ],
+    "pageErrors": [],
+    "http": [
+      {
+        "status": 503,
+        "url": "/api/v1/admin/ops/magpie-access",
+        "method": "POST"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1182 @@
+{
+  "bucket": {
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      },
+      {
+        "type": "warning",
+        "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      },
+      {
+        "type": "warning",
+        "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      },
+      {
+        "type": "warning",
+        "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      },
+      {
+        "type": "warning",
+        "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+      },
+      {
+        "type": "warning",
+        "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+      },
+      {
+        "type": "warning",
+        "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      }
+    ],
+    "pageErrors": [],
+    "http": [
+      {
+        "status": 502,
+        "url": "/api/v1/admin/topology/gateway",
+        "method": "GET"
+      },
+      {
+        "status": 502,
+        "url": "/api/v1/admin/topology/gateway",
+        "method": "GET"
+      },
+      {
+        "status": 502,
+        "url": "/api/v1/admin/topology/gateway",
+        "method": "GET"
+      },
+      {
+        "status": 502,
+        "url": "/api/v1/admin/topology/gateway",
+        "method": "GET"
+      }
+    ]
+  },
+  "menus": [
+    {
+      "text": "统计",
+      "href": "/admin/dashboard",
+      "visible": true
+    },
+    {
+      "text": "拓扑",
+      "href": "/admin/topology",
+      "visible": true
+    },
+    {
+      "text": "账本",
+      "href": "/admin/ledger",
+      "visible": true
+    },
+    {
+      "text": "对账",
+      "href": "/admin/reconcile",
+      "visible": true
+    },
+    {
+      "text": "盈亏",
+      "href": "/admin/pnl",
+      "visible": true
+    },
+    {
+      "text": "用户",
+      "href": "/admin/users",
+      "visible": true
+    },
+    {
+      "text": "令牌",
+      "href": "/admin/tokens",
+      "visible": true
+    },
+    {
+      "text": "账单",
+      "href": "/admin/billings",
+      "visible": true
+    },
+    {
+      "text": "公告",
+      "href": "/admin/announcements",
+      "visible": true
+    },
+    {
+      "text": "系统",
+      "href": "/admin/system",
+      "visible": true
+    }
+  ],
+  "menuClicks": [
+    {
+      "text": "统计",
+      "href": "/admin/dashboard",
+      "finalPath": "/admin/dashboard",
+      "heading": "",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 统计 A admin 统计范围：近 24 小时 近 24h 近 7 天 近 30 天 近 90 天 自定义 刷新 实时区每 30s 自动刷新 T 总 Token 滚动 24 小时 4.55K 输入 3.70K · 输出 850 ▲ 0.0% ¥ 总消费积分 滚动 24 小时 33.00 日均 16.50 ▲ 0.0% ⚡ 吞吐量 ",
+      "screenshot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/menu-01-_admin_dashboard.png",
+      "newConsole": [],
+      "newHttp": [],
+      "newPageErrors": []
+    },
+    {
+      "text": "拓扑",
+      "href": "/admin/topology",
+      "finalPath": "/admin/topology",
+      "heading": "",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 拓扑 A admin 拓扑 账号 → 供应商 → 路由组 / AUTO → 对外模型（只读） 最后同步 2026-12-17 13:58:50 同步 刷新 网关视图加载失败 未配置网关拓扑源reqId:09792878eb97ab1c3f2736e21a44171f 重试网关视图 未配置网关拓扑源",
+      "screenshot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/menu-02-_admin_topology.png",
+      "newConsole": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+        }
+      ],
+      "newHttp": [
+        {
+          "status": 502,
+          "url": "/api/v1/admin/topology/gateway",
+          "method": "GET"
+        }
+      ],
+      "newPageErrors": []
+    },
+    {
+      "text": "账本",
+      "href": "/admin/ledger",
+      "finalPath": "/admin/ledger",
+      "heading": "账本流水",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账本 A admin 账本流水 上游账本镜像，变动成本的来源。 看盈亏 看对账窗口 看无成本口径账单 刷新 最近 24 小时 - 数据滞后 14 分钟 账本不新鲜 最近成功拉取 从未 最新入账时间 2026-12-17 13:46:50 blocked / error 窗口 1 / 1 去看对账 待补拉 offset 1.20K ",
+      "screenshot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/menu-03-_admin_ledger.png",
+      "newConsole": [
+        {
+          "type": "warning",
+          "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+        }
+      ],
+      "newHttp": [],
+      "newPageErrors": []
+    },
+    {
+      "text": "对账",
+      "href": "/admin/reconcile",
+      "finalPath": "/admin/reconcile",
+      "heading": "对账窗口",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 对账 A admin 对账窗口 60 秒一窗，只比 token 与笔数。 请选择 最近 1 小时 500 窗 看盈亏 看账本流水 看未定价账单 刷新 未配置网关拓扑源",
+      "screenshot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/menu-04-_admin_reconcile.png",
+      "newConsole": [],
+      "newHttp": [],
+      "newPageErrors": []
+    },
+    {
+      "text": "盈亏",
+      "href": "/admin/pnl",
+      "finalPath": "/admin/pnl",
+      "heading": "盈亏",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 盈亏 A admin 盈亏 收入减成本；成本分账本实付与订阅摊销。 最近 24 小时 按供应商 看对账窗口 看账本流水 看未定价账单 看全部账单 刷新 收入（售价口径） 33.00 Σ credits_consumed 成本（账本 + 摊销） 2.50 账本实付 + 订阅摊销，不含「无成本口径」的账单 毛利 30.50 收入 − ",
+      "screenshot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/menu-05-_admin_pnl.png",
+      "newConsole": [],
+      "newHttp": [],
+      "newPageErrors": []
+    },
+    {
+      "text": "用户",
+      "href": "/admin/users",
+      "finalPath": "/admin/users",
+      "heading": "用户",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 用户 A admin 用户 共 2 个用户 新建用户 用户名 角色 状态 余额 / 累计消费 计价模式 操作 开发一号 @dev01 开发者 正常 余额 - 累计消费 33 充值 按售价 admin @admin 管理员 正常 余额 - 累计消费 - 充值 按售价 共 2 条 1",
+      "screenshot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/menu-06-_admin_users.png",
+      "newConsole": [],
+      "newHttp": [],
+      "newPageErrors": []
+    },
+    {
+      "text": "令牌",
+      "href": "/admin/tokens",
+      "finalPath": "/admin/tokens",
+      "heading": "令牌",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 令牌 A admin 令牌 共 1 个令牌 复制 Base URL 新建令牌 名称 / 标识 代理侧 Key 所属用户 状态 最近使用 / 过期 创建时间 操作 system-probe sk-gw-system-probe 未绑定 system 启用 从未使用 永不过期 2026-12-17 13:57:34 共 1 条 1",
+      "screenshot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/menu-07-_admin_tokens.png",
+      "newConsole": [],
+      "newHttp": [],
+      "newPageErrors": []
+    },
+    {
+      "text": "账单",
+      "href": "/admin/billings",
+      "finalPath": "/admin/billings",
+      "heading": "",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账单 A admin 总积分 33 总 Token 4,550 缓存命中率 0.0% 平均 RPM — 平均 TPM — 看盈亏 看账本流水 看对账窗口 定位 时间 请求 ID 用户 / 密钥 模型 / 内部 渠道 / 密钥（已下线） 归因 / 成本来源 Token 耗时 状态 积分 2026-12-17 13:39:50 - 开",
+      "screenshot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/menu-08-_admin_billings.png",
+      "newConsole": [],
+      "newHttp": [],
+      "newPageErrors": []
+    },
+    {
+      "text": "公告",
+      "href": "/admin/announcements",
+      "finalPath": "/admin/announcements",
+      "heading": "公告",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 公告 A admin 公告 共 0 条公告 新建公告 标题 / 内容 级别 发布 / 过期 启用 操作 暂无数据 暂无公告",
+      "screenshot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/menu-09-_admin_announcements.png",
+      "newConsole": [],
+      "newHttp": [],
+      "newPageErrors": []
+    },
+    {
+      "text": "系统",
+      "href": "/admin/system",
+      "finalPath": "/admin/system",
+      "heading": "",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 系统 A admin 计费 积分换算 token 计费换算底数与积分价值。R 值决定积分余额量级，积分价值由 R 推导、不可单独修改。 R 值（token 缩小分母） 积分价值（只读） 1 积分 = ¥0.01（R ÷ 1,000,000） 汇率换算 仅用于 models.dev 参考价折算：把外部美元报价按汇率换算成倍率后供参考",
+      "screenshot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/menu-10-_admin_system.png",
+      "newConsole": [],
+      "newHttp": [],
+      "newPageErrors": []
+    }
+  ],
+  "widths": {
+    "390": {
+      "pages": {
+        "admin-dashboard": {
+          "url": "/admin/dashboard",
+          "actualPath": "/admin/dashboard",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-dashboard.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [
+            {
+              "type": "warning",
+              "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+            }
+          ],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 统计 A admin 统计范围：近 24 小时 近 24h 近 7 天 近 30 天 近 90 天 自定义 刷新 实时区每 30s 自动刷新 T 总 Token 滚动 24 小时 4.55K 输入 3.70K · 输出 850 ▲ 0.0% ¥ 总消费积分 滚动 24 小时 33.00 日均 16.50 ▲ 0.0% ⚡ 吞吐量 忙时口径 -- TPM 窗口内没有成功且带耗时的请求 总请求数 5 成功率 100.0% 平均耗时 0ms 缓存命中率"
+        },
+        "admin-topology": {
+          "url": "/admin/topology",
+          "actualPath": "/admin/topology",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-topology.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [
+            {
+              "type": "error",
+              "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+            }
+          ],
+          "newHttp": [
+            {
+              "status": 502,
+              "url": "/api/v1/admin/topology/gateway",
+              "method": "GET"
+            }
+          ],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 拓扑 A admin 拓扑 账号 → 供应商 → 路由组 / AUTO → 对外模型（只读） 最后同步 2026-12-17 13:58:50 同步 刷新 网关视图加载失败 未配置网关拓扑源reqId:bdd472619585b7059d6f83bbd76ac183 重试网关视图 未配置网关拓扑源"
+        },
+        "admin-ledger": {
+          "url": "/admin/ledger",
+          "actualPath": "/admin/ledger",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-ledger.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [
+            {
+              "type": "warning",
+              "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+            }
+          ],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 账本 A admin 账本流水 上游账本镜像，变动成本的来源。 看盈亏 看对账窗口 看无成本口径账单 刷新 最近 24 小时 - 数据滞后 15 分钟 账本不新鲜 最近成功拉取 从未 最新入账时间 2026-12-17 13:46:50 blocked / error 窗口 1 / 1 去看对账 待补拉 offset 1.20K 本轮预算用尽 条目数 2.0 按当前筛选条件统计 成本合计（积分） 2.00 已换算为积分，不再做币种换算 输入 to"
+        },
+        "admin-reconcile": {
+          "url": "/admin/reconcile",
+          "actualPath": "/admin/reconcile",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-reconcile.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 对账 A admin 对账窗口 60 秒一窗，只比 token 与笔数。 请选择 最近 1 小时 500 窗 看盈亏 看账本流水 看未定价账单 刷新"
+        },
+        "admin-pnl": {
+          "url": "/admin/pnl",
+          "actualPath": "/admin/pnl",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-pnl.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [
+            {
+              "pattern": "暂未开放",
+              "context": "12 个分组） 趋势（按小时 / 按天） 趋势图暂未开放；开放后将显示收入 / 成本 / 毛利三条线，并支持小时/天粒度切换。 "
+            }
+          ],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 盈亏 A admin 盈亏 收入减成本；成本分账本实付与订阅摊销。 最近 24 小时 按供应商 看对账窗口 看账本流水 看未定价账单 看全部账单 刷新 收入（售价口径） 33.00 Σ credits_consumed 成本（账本 + 摊销） 2.50 账本实付 + 订阅摊销，不含「无成本口径」的账单 毛利 30.50 收入 − 成本 毛利率 92.42% 毛利 ÷ 收入 变动成本（账本实付） 2.00 账本实付，随流量变化 固定成本（订阅摊销）"
+        },
+        "admin-users": {
+          "url": "/admin/users",
+          "actualPath": "/admin/users",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-users.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 用户 A admin 用户 共 2 个用户 新建用户 用户名 角色 状态 余额 / 累计消费 计价模式 操作 开发一号 @dev01 开发者 正常 余额 - 累计消费 33 充值 按售价 admin @admin 管理员 正常 余额 - 累计消费 - 充值 按售价 共 2 条 1"
+        },
+        "admin-tokens": {
+          "url": "/admin/tokens",
+          "actualPath": "/admin/tokens",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-tokens.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 令牌 A admin 令牌 共 1 个令牌 复制 Base URL 新建令牌 名称 / 标识 代理侧 Key 所属用户 状态 最近使用 / 过期 创建时间 操作 system-probe sk-gw-system-probe 未绑定 system 启用 从未使用 永不过期 2026-12-17 13:57:34 共 1 条 1"
+        },
+        "admin-billings": {
+          "url": "/admin/billings",
+          "actualPath": "/admin/billings",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-billings.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [
+            {
+              "type": "warning",
+              "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+            }
+          ],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 账单 A admin 总积分 33 总 Token 4,550 缓存命中率 0.0% 平均 RPM — 平均 TPM — 看盈亏 看账本流水 看对账窗口 定位 2026-12-17 13:39:50 成功 claude-sonnet - 输入 700 · 输出 150 7.5 积分 - 2026-12-17 13:40:50 未定价 group-a - 输入 400 · 输出 100 0 积分 - 2026-12-17 13:41:50 成功 g"
+        },
+        "admin-announcements": {
+          "url": "/admin/announcements",
+          "actualPath": "/admin/announcements",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-announcements.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 公告 A admin 公告 共 0 条公告 新建公告 标题 / 内容 级别 发布 / 过期 启用 操作 暂无数据 暂无公告"
+        },
+        "admin-system": {
+          "url": "/admin/system",
+          "actualPath": "/admin/system",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-system.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 系统 A admin 计费 积分换算 token 计费换算底数与积分价值。R 值决定积分余额量级，积分价值由 R 推导、不可单独修改。 R 值（token 缩小分母） 积分价值（只读） 1 积分 = ¥0.01（R ÷ 1,000,000） 汇率换算 仅用于 models.dev 参考价折算：把外部美元报价按汇率换算成倍率后供参考填充。供应商以人民币报价时无需汇率。 USD/CNY 汇率 计费默认值 未配置模型级时段/分档的对外模型与渠道内部模型"
+        },
+        "admin-models": {
+          "url": "/admin/models",
+          "actualPath": "/admin/models",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-models.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 模型 A admin 模型 0 个模型 同步售价 新建 名称 / 描述 售价·输入 售价·输出 售价·缓存读 启用 操作 暂无数据 还没有对外模型 先去同步上游拓扑"
+        },
+        "admin-subscriptions": {
+          "url": "/admin/subscriptions",
+          "actualPath": "/admin/subscriptions",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/admin-subscriptions.png",
+          "overflow": {
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "bodyScrollWidth": 390
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "统计 拓扑 账本 对账 盈亏 用户 令牌 账单 公告 系统 首页 / 订阅 A admin 订阅账本 录入账号的固定订阅费，用于月费分摊。 新增订阅 刷新 订阅方 账号 整期费用 周期 账期 状态 本期已摊 未摊出 还没有订阅。录入后下一轮（≤5 分钟）开始分摊；不录 = 盈亏页成本永远少一笔固定支出。 共 0 条。分摊将在下一轮（≤5 分钟内）生效：对应账单会标记为订阅摊销，并计入折算积分；保存订阅不等于立即摊出。"
+        }
+      },
+      "language": {}
+    },
+    "1024": {
+      "pages": {
+        "admin-dashboard": {
+          "url": "/admin/dashboard",
+          "actualPath": "/admin/dashboard",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-dashboard.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [
+            {
+              "type": "warning",
+              "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+            }
+          ],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 统计 A admin 统计范围：近 24 小时 近 24h 近 7 天 近 30 天 近 90 天 自定义 刷新 实时区每 30s 自动刷新 T 总 Token 滚动 24 小时 4.55K 输入 3.70K · 输出 850 ▲ 0.0% ¥ 总消费积分 滚动 24 小时 33.00 日均 16.50 ▲ 0.0% ⚡ 吞吐量 忙时口径 -- TPM 窗口内没有成功且带耗时的请求 总请求数 5 成功率 10"
+        },
+        "admin-topology": {
+          "url": "/admin/topology",
+          "actualPath": "/admin/topology",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-topology.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [
+            {
+              "type": "error",
+              "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+            }
+          ],
+          "newHttp": [
+            {
+              "status": 502,
+              "url": "/api/v1/admin/topology/gateway",
+              "method": "GET"
+            }
+          ],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 拓扑 A admin 拓扑 账号 → 供应商 → 路由组 / AUTO → 对外模型（只读） 最后同步 2026-12-17 13:58:50 同步 刷新 网关视图加载失败 未配置网关拓扑源reqId:fb2ab135f8b591906f1e31caeddd3c3a 重试网关视图 未配置网关拓扑源"
+        },
+        "admin-ledger": {
+          "url": "/admin/ledger",
+          "actualPath": "/admin/ledger",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-ledger.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [
+            {
+              "type": "warning",
+              "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+            }
+          ],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账本 A admin 账本流水 上游账本镜像，变动成本的来源。 看盈亏 看对账窗口 看无成本口径账单 刷新 最近 24 小时 - 数据滞后 14 分钟 账本不新鲜 最近成功拉取 从未 最新入账时间 2026-12-17 13:46:50 blocked / error 窗口 1 / 1 去看对账 待补拉 offset 1.20K 本轮预算用尽 条目数 2.0 按当前筛选条件统计 成本合计（积分） 2.00 已"
+        },
+        "admin-reconcile": {
+          "url": "/admin/reconcile",
+          "actualPath": "/admin/reconcile",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-reconcile.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 对账 A admin 对账窗口 60 秒一窗，只比 token 与笔数。 请选择 最近 1 小时 500 窗 看盈亏 看账本流水 看未定价账单 刷新"
+        },
+        "admin-pnl": {
+          "url": "/admin/pnl",
+          "actualPath": "/admin/pnl",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-pnl.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [
+            {
+              "pattern": "暂未开放",
+              "context": "12 个分组） 趋势（按小时 / 按天） 趋势图暂未开放；开放后将显示收入 / 成本 / 毛利三条线，并支持小时/天粒度切换。 "
+            }
+          ],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 盈亏 A admin 盈亏 收入减成本；成本分账本实付与订阅摊销。 最近 24 小时 按供应商 看对账窗口 看账本流水 看未定价账单 看全部账单 刷新 收入（售价口径） 33.00 Σ credits_consumed 成本（账本 + 摊销） 2.50 账本实付 + 订阅摊销，不含「无成本口径」的账单 毛利 30.50 收入 − 成本 毛利率 92.42% 毛利 ÷ 收入 变动成本（账本实付） 2.00 账本"
+        },
+        "admin-users": {
+          "url": "/admin/users",
+          "actualPath": "/admin/users",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-users.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 用户 A admin 用户 共 2 个用户 新建用户 用户名 角色 状态 余额 / 累计消费 计价模式 操作 开发一号 @dev01 开发者 正常 余额 - 累计消费 33 充值 按售价 admin @admin 管理员 正常 余额 - 累计消费 - 充值 按售价 共 2 条 1"
+        },
+        "admin-tokens": {
+          "url": "/admin/tokens",
+          "actualPath": "/admin/tokens",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-tokens.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 令牌 A admin 令牌 共 1 个令牌 复制 Base URL 新建令牌 名称 / 标识 代理侧 Key 所属用户 状态 最近使用 / 过期 创建时间 操作 system-probe sk-gw-system-probe 未绑定 system 启用 从未使用 永不过期 2026-12-17 13:57:34 共 1 条 1"
+        },
+        "admin-billings": {
+          "url": "/admin/billings",
+          "actualPath": "/admin/billings",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-billings.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账单 A admin 总积分 33 总 Token 4,550 缓存命中率 0.0% 平均 RPM — 平均 TPM — 看盈亏 看账本流水 看对账窗口 定位 时间 请求 ID 用户 / 密钥 模型 / 内部 渠道 / 密钥（已下线） 归因 / 成本来源 Token 耗时 状态 积分 2026-12-17 13:39:50 - 开发一号 @dev01 · - claude-sonnet model/claud"
+        },
+        "admin-announcements": {
+          "url": "/admin/announcements",
+          "actualPath": "/admin/announcements",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-announcements.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 公告 A admin 公告 共 0 条公告 新建公告 标题 / 内容 级别 发布 / 过期 启用 操作 暂无数据 暂无公告"
+        },
+        "admin-system": {
+          "url": "/admin/system",
+          "actualPath": "/admin/system",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-system.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 系统 A admin 计费 积分换算 token 计费换算底数与积分价值。R 值决定积分余额量级，积分价值由 R 推导、不可单独修改。 R 值（token 缩小分母） 积分价值（只读） 1 积分 = ¥0.01（R ÷ 1,000,000） 汇率换算 仅用于 models.dev 参考价折算：把外部美元报价按汇率换算成倍率后供参考填充。供应商以人民币报价时无需汇率。 USD/CNY 汇率 计费默认值 未配置模"
+        },
+        "admin-models": {
+          "url": "/admin/models",
+          "actualPath": "/admin/models",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-models.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 模型 A admin 模型 0 个模型 同步售价 新建 名称 / 描述 售价·输入 售价·输出 售价·缓存读 启用 操作 暂无数据 还没有对外模型 先去同步上游拓扑"
+        },
+        "admin-subscriptions": {
+          "url": "/admin/subscriptions",
+          "actualPath": "/admin/subscriptions",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/admin-subscriptions.png",
+          "overflow": {
+            "scrollWidth": 1024,
+            "innerWidth": 1024,
+            "bodyScrollWidth": 1024
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 订阅 A admin 订阅账本 录入账号的固定订阅费，用于月费分摊。 新增订阅 刷新 订阅方 账号 整期费用 周期 账期 状态 本期已摊 未摊出 还没有订阅。录入后下一轮（≤5 分钟）开始分摊；不录 = 盈亏页成本永远少一笔固定支出。 共 0 条。分摊将在下一轮（≤5 分钟内）生效：对应账单会标记为订阅摊销，并计入折算积分；保存订阅不等于立即摊出。"
+        }
+      },
+      "language": {}
+    },
+    "1440": {
+      "pages": {
+        "admin-dashboard": {
+          "url": "/admin/dashboard",
+          "actualPath": "/admin/dashboard",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-dashboard.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [
+            {
+              "type": "warning",
+              "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+            }
+          ],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 统计 A admin 统计范围：近 24 小时 近 24h 近 7 天 近 30 天 近 90 天 自定义 刷新 实时区每 30s 自动刷新 T 总 Token 滚动 24 小时 4.55K 输入 3.70K · 输出 850 ▲ 0.0% ¥ 总消费积分 滚动 24 小时 33.00 日均 16.50 ▲ 0.0% ⚡ 吞吐量 忙时口径 -- TPM 窗口内没有成功且带耗时的请求 总请求数 5 成功率 10"
+        },
+        "admin-topology": {
+          "url": "/admin/topology",
+          "actualPath": "/admin/topology",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-topology.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [
+            {
+              "type": "error",
+              "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+            }
+          ],
+          "newHttp": [
+            {
+              "status": 502,
+              "url": "/api/v1/admin/topology/gateway",
+              "method": "GET"
+            }
+          ],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 拓扑 A admin 拓扑 账号 → 供应商 → 路由组 / AUTO → 对外模型（只读） 最后同步 2026-12-17 13:58:50 同步 刷新 网关视图加载失败 未配置网关拓扑源reqId:5ef5bfcdb3b92c011b83f1d2d1a17f81 重试网关视图 未配置网关拓扑源"
+        },
+        "admin-ledger": {
+          "url": "/admin/ledger",
+          "actualPath": "/admin/ledger",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-ledger.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [
+            {
+              "type": "warning",
+              "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+            }
+          ],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账本 A admin 账本流水 上游账本镜像，变动成本的来源。 看盈亏 看对账窗口 看无成本口径账单 刷新 最近 24 小时 - 数据滞后 14 分钟 账本不新鲜 最近成功拉取 从未 最新入账时间 2026-12-17 13:46:50 blocked / error 窗口 1 / 1 去看对账 待补拉 offset 1.20K 本轮预算用尽 条目数 2.0 按当前筛选条件统计 成本合计（积分） 2.00 已"
+        },
+        "admin-reconcile": {
+          "url": "/admin/reconcile",
+          "actualPath": "/admin/reconcile",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-reconcile.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 对账 A admin 对账窗口 60 秒一窗，只比 token 与笔数。 请选择 最近 1 小时 500 窗 看盈亏 看账本流水 看未定价账单 刷新"
+        },
+        "admin-pnl": {
+          "url": "/admin/pnl",
+          "actualPath": "/admin/pnl",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-pnl.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [
+            {
+              "pattern": "暂未开放",
+              "context": "12 个分组） 趋势（按小时 / 按天） 趋势图暂未开放；开放后将显示收入 / 成本 / 毛利三条线，并支持小时/天粒度切换。 "
+            }
+          ],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 盈亏 A admin 盈亏 收入减成本；成本分账本实付与订阅摊销。 最近 24 小时 按供应商 看对账窗口 看账本流水 看未定价账单 看全部账单 刷新 收入（售价口径） 33.00 Σ credits_consumed 成本（账本 + 摊销） 2.50 账本实付 + 订阅摊销，不含「无成本口径」的账单 毛利 30.50 收入 − 成本 毛利率 92.42% 毛利 ÷ 收入 变动成本（账本实付） 2.00 账本"
+        },
+        "admin-users": {
+          "url": "/admin/users",
+          "actualPath": "/admin/users",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-users.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 用户 A admin 用户 共 2 个用户 新建用户 用户名 角色 状态 余额 / 累计消费 计价模式 操作 开发一号 @dev01 开发者 正常 余额 - 累计消费 33 充值 按售价 admin @admin 管理员 正常 余额 - 累计消费 - 充值 按售价 共 2 条 1"
+        },
+        "admin-tokens": {
+          "url": "/admin/tokens",
+          "actualPath": "/admin/tokens",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-tokens.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 令牌 A admin 令牌 共 1 个令牌 复制 Base URL 新建令牌 名称 / 标识 代理侧 Key 所属用户 状态 最近使用 / 过期 创建时间 操作 system-probe sk-gw-system-probe 未绑定 system 启用 从未使用 永不过期 2026-12-17 13:57:34 共 1 条 1"
+        },
+        "admin-billings": {
+          "url": "/admin/billings",
+          "actualPath": "/admin/billings",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-billings.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账单 A admin 总积分 33 总 Token 4,550 缓存命中率 0.0% 平均 RPM — 平均 TPM — 看盈亏 看账本流水 看对账窗口 定位 时间 请求 ID 用户 / 密钥 模型 / 内部 渠道 / 密钥（已下线） 归因 / 成本来源 Token 耗时 状态 积分 2026-12-17 13:39:50 - 开发一号 @dev01 · - claude-sonnet model/claud"
+        },
+        "admin-announcements": {
+          "url": "/admin/announcements",
+          "actualPath": "/admin/announcements",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-announcements.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 公告 A admin 公告 共 0 条公告 新建公告 标题 / 内容 级别 发布 / 过期 启用 操作 暂无数据 暂无公告"
+        },
+        "admin-system": {
+          "url": "/admin/system",
+          "actualPath": "/admin/system",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-system.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 系统 A admin 计费 积分换算 token 计费换算底数与积分价值。R 值决定积分余额量级，积分价值由 R 推导、不可单独修改。 R 值（token 缩小分母） 积分价值（只读） 1 积分 = ¥0.01（R ÷ 1,000,000） 汇率换算 仅用于 models.dev 参考价折算：把外部美元报价按汇率换算成倍率后供参考填充。供应商以人民币报价时无需汇率。 USD/CNY 汇率 计费默认值 未配置模"
+        },
+        "admin-models": {
+          "url": "/admin/models",
+          "actualPath": "/admin/models",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-models.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 模型 A admin 模型 0 个模型 同步售价 新建 名称 / 描述 售价·输入 售价·输出 售价·缓存读 启用 操作 暂无数据 还没有对外模型 先去同步上游拓扑"
+        },
+        "admin-subscriptions": {
+          "url": "/admin/subscriptions",
+          "actualPath": "/admin/subscriptions",
+          "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/admin-subscriptions.png",
+          "overflow": {
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "bodyScrollWidth": 1440
+          },
+          "smallCount": 0,
+          "small": [],
+          "unnamed": [],
+          "newConsole": [],
+          "newHttp": [],
+          "newPageErrors": [],
+          "badLang": [],
+          "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 订阅 A admin 订阅账本 录入账号的固定订阅费，用于月费分摊。 新增订阅 刷新 订阅方 账号 整期费用 周期 账期 状态 本期已摊 未摊出 还没有订阅。录入后下一轮（≤5 分钟）开始分摊；不录 = 盈亏页成本永远少一笔固定支出。 共 0 条。分摊将在下一轮（≤5 分钟内）生效：对应账单会标记为订阅摊销，并计入折算积分；保存订阅不等于立即摊出。"
+        }
+      },
+      "language": {}
+    }
+  },
+  "language": {},
+  "breadcrumbs": {
+    "/admin/models/create": {
+      "info": {
+        "items": [
+          {
+            "tag": "a",
+            "text": "首页",
+            "href": "/admin/dashboard",
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "ariaCurrent": null
+          },
+          {
+            "tag": "a",
+            "text": "模型",
+            "href": "/admin/models",
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "新建模型",
+            "href": null,
+            "ariaCurrent": "page"
+          }
+        ],
+        "html": "<nav data-v-e5e83559=\"\" class=\"crumb\" aria-label=\"面包屑\"><!--v-if--><a data-v-e5e83559=\"\" href=\"/admin/dashboard\" class=\"crumb-link\">首页</a><span data-v-e5e83559=\"\" class=\"sep\" aria-hidden=\"true\">/</span><a data-v-e5e83559=\"\" href=\"/admin/models\" class=\"crumb-link\">模型</a><span data-v-e5e83559=\"\" class=\"sep\" aria-hidden=\"true\">/</span><span data-v-e5e83559=\"\" class=\"cur\" aria-current=\"page\">新建模型</span></nav>"
+      },
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/breadcrumb-_admin_models_create.png"
+    },
+    "/admin/users/12244732788211712": {
+      "info": {
+        "items": [
+          {
+            "tag": "a",
+            "text": "首页",
+            "href": "/admin/dashboard",
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "ariaCurrent": null
+          },
+          {
+            "tag": "a",
+            "text": "用户",
+            "href": "/admin/users",
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "用户详情",
+            "href": null,
+            "ariaCurrent": "page"
+          }
+        ],
+        "html": "<nav data-v-e5e83559=\"\" class=\"crumb\" aria-label=\"面包屑\"><!--v-if--><a data-v-e5e83559=\"\" href=\"/admin/dashboard\" class=\"crumb-link\">首页</a><span data-v-e5e83559=\"\" class=\"sep\" aria-hidden=\"true\">/</span><a data-v-e5e83559=\"\" href=\"/admin/users\" class=\"crumb-link\">用户</a><span data-v-e5e83559=\"\" class=\"sep\" aria-hidden=\"true\">/</span><span data-v-e5e83559=\"\" class=\"cur\" aria-current=\"page\">用户详情</span></nav>"
+      },
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/breadcrumb-_admin_users_12244732788211712.png"
+    },
+    "/admin/billings/B-TEST-0003": {
+      "info": {
+        "items": [
+          {
+            "tag": "a",
+            "text": "首页",
+            "href": "/admin/dashboard",
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "ariaCurrent": null
+          },
+          {
+            "tag": "a",
+            "text": "账单",
+            "href": "/admin/billings",
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "账单详情",
+            "href": null,
+            "ariaCurrent": "page"
+          }
+        ],
+        "html": "<nav data-v-e5e83559=\"\" class=\"crumb\" aria-label=\"面包屑\"><!--v-if--><a data-v-e5e83559=\"\" href=\"/admin/dashboard\" class=\"crumb-link\">首页</a><span data-v-e5e83559=\"\" class=\"sep\" aria-hidden=\"true\">/</span><a data-v-e5e83559=\"\" href=\"/admin/billings\" class=\"crumb-link\">账单</a><span data-v-e5e83559=\"\" class=\"sep\" aria-hidden=\"true\">/</span><span data-v-e5e83559=\"\" class=\"cur\" aria-current=\"page\">账单详情</span></nav>"
+      },
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/breadcrumb-_admin_billings_B_TEST_0003.png"
+    },
+    "/admin/ledger?ledger_id=LGR-20261217-0001": {
+      "info": {
+        "items": [
+          {
+            "tag": "a",
+            "text": "首页",
+            "href": "/admin/dashboard",
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "ariaCurrent": null
+          },
+          {
+            "tag": "span",
+            "text": "账本",
+            "href": null,
+            "ariaCurrent": "page"
+          }
+        ],
+        "html": "<nav data-v-e5e83559=\"\" class=\"crumb\" aria-label=\"面包屑\"><!--v-if--><a data-v-e5e83559=\"\" href=\"/admin/dashboard\" class=\"crumb-link\">首页</a><span data-v-e5e83559=\"\" class=\"sep\" aria-hidden=\"true\">/</span><span data-v-e5e83559=\"\" class=\"cur\" aria-current=\"page\">账本</span></nav>"
+      },
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/breadcrumb-_admin_ledger_ledger_id_LGR_20261217_0001.png"
+    }
+  },
+  "theme": {
+    "dark": {
+      "htmlClass": "dark",
+      "theme": "dark",
+      "bodyBg": "rgb(10, 14, 23)",
+      "brandImg": "/brand/lockup.svg",
+      "sideFoot": "灵枢 · v0.17.0",
+      "hasHardcodedDark": false
+    },
+    "light": {
+      "htmlClass": "",
+      "theme": "light",
+      "bodyBg": "rgb(245, 247, 250)",
+      "brandImg": "/brand/lockup.svg",
+      "sideFoot": "灵枢 · v0.17.0",
+      "hasHardcodedDark": false
+    }
+  }
+}

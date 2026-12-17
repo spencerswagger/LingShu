@@ -1,0 +1,48 @@
+{
+  "drawerInitial": "全局时段/分档默认值 当前积分换算 R 值：10000。这里仅维护时段系数与上下文分档（属「计费」页签的字段），保存后只更新这一项，不影响本页其他未保存的修改。 时段与分档 模型级 时段系数 时区 Asia/Shanghai 默认系数 周期时段（Periodic） 名称 开始 (HH:MM) 结束 (HH:MM) 适用星期 系数 操作 日 一 二 三 四 五 六 全部 工作日 周末 日 一 二 三 四 五 六 全部 工作日 周末 日 一 二 三 四 五 六 全部 工作日 周末 日 一 二 三 四 五 六 全部 工作日 周末 添加时段 特定日期区间（Overrides） 添加日期区间 上下文分档（ContextTiers） 下限 (min) 上限 (max) 系数 (coeff) 操作 暂无数据 添加分档 取消 保存全局默认",
+  "switchBefore": "el-switch is-checked",
+  "switchAfter": "el-switch",
+  "saveOff": {
+    "posts": [
+      {
+        "status": 200,
+        "req": "{\"Billing\":{\"ContextTiers\":[],\"TimeConfig\":{\"Timezone\":\"Asia/Shanghai\",\"Default\":1,\"Periodic\":[],\"Overrides\":[]}}}",
+        "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"b35a4ff569d30d279095c28fbd4ec116\",\"Data\":{\"Affected\":2}}"
+      }
+    ],
+    "messages": [
+      "全局时段/分档默认值已保存"
+    ],
+    "drawerOpen": false,
+    "errBubble": [],
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/system-drawer-save-off.png"
+  },
+  "restoreOn": {
+    "posts": [
+      {
+        "status": 200,
+        "req": "{\"Billing\":{\"ContextTiers\":[],\"TimeConfig\":{\"Timezone\":\"Asia/Shanghai\",\"Default\":1,\"Periodic\":[],\"Overrides\":[]}}}",
+        "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"e40c40a7645e567af1ea7d06659a4ff3\",\"Data\":{\"Affected\":2}}"
+      }
+    ],
+    "messages": [
+      "全局时段/分档默认值已保存"
+    ]
+  },
+  "skippedRowText": " 2026-12-17 14:15:00 → 2026-12-17 14:16:00 无结论 0 0 / 0 0 / 0 未算 — 账本拉取已关闭 2026-12-17 14:16:57",
+  "expandedText": "跳过原因 ledger_disabled（账本拉取已关闭） { \"local_count\": 0, \"local_tokens\": 0, \"phase\": \"reconcile\", \"reason\": \"ledger_disabled\", \"skip_reason\": \"ledger_disabled\", \"upstream_count\": 0, \"upstream_tokens\": 0 } detail 只用于排查「为什么这个窗口没结论」，不参与对账判定；只有笔数与 token 参与。",
+  "bucket": {
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      }
+    ],
+    "pageErrors": [],
+    "http": []
+  }
+}

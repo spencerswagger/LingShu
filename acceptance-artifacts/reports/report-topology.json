@@ -1,0 +1,115 @@
+{
+  "writes": [
+    {
+      "method": "PUT",
+      "status": 200,
+      "url": "/api/v1/admin/internal-models/group%2Fgroup-a/cost-rates",
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"21ff2a1e5cb26bed05852b4b77e78a86\",\"Data\":{\"CostRates\":{\"cache_read\":0.15,\"input\":1.23,\"output\":2.34},\"Ref\":\"group/group-a\"}}",
+      "req": "{\"input\":1.23,\"output\":2.34,\"cache_read\":0.15}"
+    }
+  ],
+  "live": {
+    "stateText": [],
+    "groupCount": 1,
+    "acctCount": 1,
+    "canvasText": "OpenAI 1 账号 只读 gpt-4o 128.00K acct-main 只读 OpenAI · pro group-a 路由组 1 成员 ⚠ 未定价",
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/topology-01-live.png"
+  },
+  "groupVisible": true,
+  "groupDrawer": {
+    "visible": true,
+    "title": "路由组（售价）",
+    "text": "路由组（售价） 路由组 group-a 售价（每百万 token） 从 models.dev 获取参考价 输入 ≈ 0 积分 输出 ≈ 0 积分 缓存读 ≈ 0 积分 倍率 = 每百万 token 计费数值，照抄官方定价录入（积分/百万 = 倍率 × 1e6 ÷ R）。 当前未配置模型级时段/分档，计费将使用「全局时段/分档默认值」。 时段与分档 全局默认 使用全局时段/分档默认值 保存售价 对内模型 group-a 成本价（成本口径，用于算毛利） input output cache_read 保存成本价",
+    "costEditorVisible": true,
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/topology-02-group-drawer.png"
+  },
+  "costInputCount": 3,
+  "saveCost": {
+    "writes": [
+      {
+        "method": "PUT",
+        "status": 200,
+        "url": "/api/v1/admin/internal-models/group%2Fgroup-a/cost-rates",
+        "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"21ff2a1e5cb26bed05852b4b77e78a86\",\"Data\":{\"CostRates\":{\"cache_read\":0.15,\"input\":1.23,\"output\":2.34},\"Ref\":\"group/group-a\"}}",
+        "req": "{\"input\":1.23,\"output\":2.34,\"cache_read\":0.15}"
+      }
+    ],
+    "messages": [
+      "成本价已保存"
+    ],
+    "drawerStillOpen": false,
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/topology-03-cost-saved.png"
+  },
+  "saleInputCount": 3,
+  "autoCreateDialog": {
+    "visible": true,
+    "title": "自动创建对外模型",
+    "content": "保存后将为「group-a」自动创建一个同名的对外模型，绑定到该路由组并应用当前售价；创建完成后客户端即可用该名称调用。是否继续？",
+    "buttons": [
+      "取消",
+      "确认创建并保存"
+    ],
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/topology-04-autocreate-confirm.png"
+  },
+  "autoCreateCanceled": {
+    "writesNew": [],
+    "dialogClosed": true
+  },
+  "autoCreateResult": {
+    "writes": [],
+    "messages": [
+      "售价已保存"
+    ],
+    "drawerText": "路由组（售价） 路由组 group-a 售价（每百万 token） 从 models.dev 获取参考价 输入 ≈ 500 积分 输出 ≈ 1000 积分 缓存读 ≈ 0 积分 倍率 = 每百万 token 计费数值，照抄官方定价录入（积分/百万 = 倍率 × 1e6 ÷ R）。 当前未配置模型级时段/分档，计费将使用「全局时段/分档默认值」。 时段与分档 全局默认 使用全局时段/分档默认值 保存售价 检测到 1 条未定价账单 按当前售价为这批历史账单补开新账单，将从对应用户余额扣款；原有账单保持不变。 检测到 1 条未定价账单，按当前售价补收？ 去账单页查看未定价账单 对内模型 group-a 成本价（成本口径，用于算毛利） input output cache_read 保存成本价",
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/topology-05-after-autocreate.png"
+  },
+  "nodeAfterPricing": "group-a 路由组 1 成员 i/o 5 / 10",
+  "gwEmpty": {
+    "stateText": [
+      "网关视图暂无模型与路由组，点击「刷新」或「同步」后重试。"
+    ],
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/topology-07-gw-empty.png"
+  },
+  "gwError": {
+    "stateText": "网关视图加载失败 全部候选都失败：http://magpie:3430 -> 网关 /api/groups 返回 502：Forwarding error: connection closed before message completed；http://host.docker.internal:3430 -> 网关 /api/groups 返回 502：Forwarding error: connection closed before message completed；http://127.0.0.1:13430 -> 网关 /api/groups 返回 500：{\"error\":\"mock upstream error\"}reqId:539d96e305b81fef4901255f8476dce6 重试网关视图",
+    "retryVisible": true,
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/topology-08-gw-error.png"
+  },
+  "loading": {
+    "stateText": "正在加载拓扑数据与网关视图…",
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/topology-09-loading.png"
+  },
+  "topoError": {
+    "stateText": "拓扑数据加载失败 模拟拓扑源故障reqId:mock-topo-err 重试拓扑",
+    "retryVisible": true,
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/topology-10-topo-error.png"
+  },
+  "topoEmpty": {
+    "stateText": "还没有拓扑数据，点击「同步」从上游拉取。",
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/topology-11-topo-empty.png"
+  },
+  "bucket": {
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      }
+    ],
+    "pageErrors": [],
+    "http": [
+      {
+        "status": 502,
+        "url": "/api/v1/admin/topology/gateway",
+        "method": "GET"
+      }
+    ]
+  }
+}

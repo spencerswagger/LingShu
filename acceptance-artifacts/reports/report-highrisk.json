@@ -1,0 +1,130 @@
+{
+  "writesA": [
+    {
+      "method": "PUT",
+      "status": 200,
+      "url": "/api/v1/admin/users/12244732788211712",
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"40cc358591be69a964dea6fb6d937478\",\"Data\":{\"ID\":\"12244732788211712\",\"Username\":\"dev01\",\"Nickname\":\"开发一号\",\"Role\":\"ADMIN\",\"Status\":\"ACTIVE\",\"PricingMode\":\"sale\",\"CreatedAt\":\"2026-12-17T13:58:17.371668+08:00\",\"Update"
+    },
+    {
+      "method": "PUT",
+      "status": 200,
+      "url": "/api/v1/admin/users/12244732788211712",
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"5ac5dc035e0dfd0af25605a91e35993e\",\"Data\":{\"ID\":\"12244732788211712\",\"Username\":\"dev01\",\"Nickname\":\"开发一号\",\"Role\":\"DEVELOPER\",\"Status\":\"ACTIVE\",\"PricingMode\":\"sale\",\"CreatedAt\":\"2026-12-17T13:58:17.371668+08:00\",\"Up"
+    },
+    {
+      "method": "PUT",
+      "status": 200,
+      "url": "/api/v1/admin/users/12244732788211712",
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"70af8369f2de330a43d04a157108df84\",\"Data\":{\"ID\":\"12244732788211712\",\"Username\":\"dev01\",\"Nickname\":\"开发一号\",\"Role\":\"DEVELOPER\",\"Status\":\"DISABLED\",\"PricingMode\":\"sale\",\"CreatedAt\":\"2026-12-17T13:58:17.371668+08:00\",\""
+    },
+    {
+      "method": "PUT",
+      "status": 200,
+      "url": "/api/v1/admin/users/12244732788211712",
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"26e4b510601ceef013bda877a2fe5a66\",\"Data\":{\"ID\":\"12244732788211712\",\"Username\":\"dev01\",\"Nickname\":\"开发一号\",\"Role\":\"DEVELOPER\",\"Status\":\"ACTIVE\",\"PricingMode\":\"sale\",\"CreatedAt\":\"2026-12-17T13:58:17.371668+08:00\",\"Up"
+    }
+  ],
+  "userRowHead": " 开发一号 @dev01 开发者 正常 余额 - 累计消费 33 充值 按售价 ",
+  "rolePopoverVisible": 1,
+  "roleDialog": {
+    "visible": true,
+    "title": "变更角色确认",
+    "content": "将用户「开发一号」的角色从「开发者」改为「管理员」。管理员可访问全部管理页面并修改系统配置、用户、令牌与计费数据。是否继续？",
+    "buttons": [
+      "取消",
+      "确认变更"
+    ],
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/highrisk-02-role-confirm-dialog.png",
+    "focusSeq": [
+      "button:关闭此对话框",
+      "button:取消",
+      "button:确认变更",
+      "button:关闭此对话框",
+      "button:取消"
+    ]
+  },
+  "roleAfterEsc": "开发者",
+  "roleDialogClosedByEsc": true,
+  "rolePopoverBeforeConfirm": 1,
+  "roleAfterConfirm": "管理员",
+  "roleAfterRevert": "开发者",
+  "disableDialog": {
+    "visible": true,
+    "title": "禁用用户确认",
+    "content": "禁用后用户「开发一号」将无法登录，其名下令牌与密钥将无法继续发起调用。是否继续？",
+    "buttons": [
+      "取消",
+      "确认禁用"
+    ],
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/highrisk-04-disable-confirm-dialog.png"
+  },
+  "statusAfterCancel": "正常",
+  "statusAfterDisable": "禁用",
+  "statusAfterEnable": "正常",
+  "themeKeyboard": {
+    "before": "dark",
+    "after": "",
+    "focused": "切换到暗色"
+  },
+  "menuKeyboard": {
+    "path": "/admin/topology",
+    "focused": "拓扑"
+  },
+  "bucketA": {
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+      }
+    ],
+    "pageErrors": [],
+    "http": [
+      {
+        "status": 502,
+        "url": "/api/v1/admin/topology/gateway",
+        "method": "GET"
+      }
+    ]
+  },
+  "devCreate": {
+    "dialogText": "新建令牌 令牌已创建，请复制并妥善保存。关闭后仍可在列表中随时查看/复制。 复制 标识：sk-gw-****************************7564 完成",
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/highrisk-07-dev-token-created.png"
+  },
+  "devTokenRow": "e2e-rotate-token sk-gw-****************************7564 启 从未使用 永不过期 ",
+  "rotateFocusName": "轮换密钥",
+  "rotateDialog": {
+    "visible": false,
+    "title": "",
+    "content": "",
+    "buttons": [],
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/highrisk-08-rotate-confirm-dialog.png"
+  },
+  "rotateCanceled": true,
+  "writesBeforeConfirm": [
+    {
+      "method": "POST",
+      "status": 200,
+      "url": "/api/v1/dev/tokens",
+      "body": "{\"Code\":0,\"Message\":\"ok\",\"RequestID\":\"855104a5c335720595f895de65ab32d3\",\"Data\":{\"Plain\":\"sk-gw-99598245060948bfaea687236f797564\",\"Display\":\"sk-gw-****************************7564\"}}"
+    }
+  ],
+  "rotateSecond": {
+    "boxCount": 0,
+    "visible": false,
+    "buttons": [],
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/highrisk-08b-rotate-second-open.png"
+  }
+}

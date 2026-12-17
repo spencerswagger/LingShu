@@ -16,7 +16,7 @@ const path = computed(() => {
   return p
 })
 
-const stroke = computed(() => (props.style?.stroke as string) || '#33415e')
+const stroke = computed(() => (props.style?.stroke as string) || 'var(--line-2)')
 </script>
 
 <template>

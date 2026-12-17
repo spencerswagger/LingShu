@@ -127,7 +127,7 @@ function fmt(n: number | undefined) {
             </el-descriptions-item>
             <el-descriptions-item label="账本条目">
               <!-- 匹配上 → 可跳账本页按 ledger_id 精确查；没匹配 → 「待结算」，不是 0 也不是「无成本」 -->
-              <router-link v-if="detail.LedgerEntryID" :to="`/admin/ledger?ledger_id=${detail.LedgerEntryID}`" class="mono">
+              <router-link v-if="detail.LedgerEntryID" :to="`/admin/ledger?ledger_id=${encodeURIComponent(detail.LedgerEntryID)}`" class="mono">
                 {{ detail.LedgerEntryID }}
               </router-link>
               <span v-else class="attr-hint">待结算（账本条目还没匹配上）</span>
@@ -178,10 +178,10 @@ function fmt(n: number | undefined) {
                 </el-table-column>
               </el-table>
             </div>
-            <p v-else class="trail-sub">钱包流水（credit_flows）未返回：本单只看到预扣与结算，看不到余额变动。</p>
+            <p v-else class="trail-sub">钱包流水暂无记录：本单只看到预扣与结算，看不到余额变动。</p>
           </template>
           <p v-else class="trail-sub">
-            接口未返回预扣信息（M8 待上线）。三种情况必须分开读：<b>未预扣</b>（请求在计费前失败）、
+            暂无预扣与退回明细。三种情况必须分开读：<b>未预扣</b>（请求在计费前失败）、
             <b>已退款</b>（失败或无 usage，整笔退回，是正常结果）、<b>成本待结算</b>（账本条目还没匹配上，不是 0）。
           </p>
         </div>
@@ -268,12 +268,12 @@ function fmt(n: number | undefined) {
 }
 .trail-eq.is-ok {
   background: var(--tone-ok-bg);
-  border-color: #b7ebc6;
+  border-color: var(--tone-ok-fg);
 }
 .trail-eq.is-bad {
   background: var(--tone-bad-bg);
-  border-color: #fecdca;
-  color: #b42318;
+  border-color: var(--tone-bad-fg);
+  color: var(--tone-bad-fg);
 }
 .trail-flows {
   margin-top: 8px;

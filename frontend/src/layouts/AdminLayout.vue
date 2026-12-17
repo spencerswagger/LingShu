@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { Moon, Sunny } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { applyTheme, getTheme, type Theme } from '@/utils/theme'
 import UserPanel from '@/components/UserPanel.vue'
 
 const route = useRoute()
-const router = useRouter()
 const auth = useAuthStore()
 
 // 主题切换（暗色默认；选择持久化）
@@ -27,6 +26,8 @@ const groups: { label: string; items: Item[] }[] = [
       { path: '/admin/dashboard', title: '统计' },
       { path: '/admin/topology', title: '拓扑' },
       { path: '/admin/ledger', title: '账本' },
+      { path: '/admin/reconcile', title: '对账' },
+      { path: '/admin/pnl', title: '盈亏' },
     ],
   },
   {
@@ -55,10 +56,24 @@ onMounted(() => {
   auth.fetchProfile()
 })
 
-const crumbBack = computed(() => {
-  const parent = activeMenu()
-  if (route.path !== parent && parent.startsWith('/admin/')) return parent
-  return ''
+// 面包屑：父级名称可点击返回，当前页为不可点击末级
+const extraParents = [{ path: '/admin/models', title: '模型' }, { path: '/admin/subscriptions', title: '订阅' }]
+const crumbParent = computed(() => {
+  const p = route.path
+  const all = [...groups.flatMap((g) => g.items), ...extraParents]
+  return (
+    all
+      .filter((m) => p === m.path || p.startsWith(m.path + '/'))
+      .sort((a, b) => b.path.length - a.path.length)[0] || null
+  )
+})
+const crumbCurrent = computed(() => String(route.meta.title || crumbParent.value?.title || ''))
+const crumbs = computed(() => {
+  const out: { label: string; to?: string }[] = [{ label: '首页', to: '/admin/dashboard' }]
+  const parent = crumbParent.value
+  if (parent && route.path !== parent.path) out.push({ label: parent.title, to: parent.path })
+  if (crumbCurrent.value) out.push({ label: crumbCurrent.value })
+  return out
 })
 </script>
 
@@ -66,9 +81,9 @@ const crumbBack = computed(() => {
   <div class="layout">
     <aside class="side">
       <div class="brand">
-        <img src="/brand/lockup.svg" alt="灵枢" />
+        <img class="brand-lockup" src="/brand/lockup.svg" alt="灵枢" />
       </div>
-      <nav class="nav">
+      <nav class="nav" aria-label="管理端导航">
         <template v-for="g in groups" :key="g.label">
           <div class="grp">{{ g.label }}</div>
           <router-link
@@ -77,20 +92,22 @@ const crumbBack = computed(() => {
             :to="m.path"
             class="it"
             :class="{ on: activeMenu() === m.path }"
+            :aria-current="activeMenu() === m.path ? 'page' : undefined"
           >{{ m.title }}</router-link>
         </template>
       </nav>
-      <div class="side-foot">v0.14 · 网关</div>
+      <div class="side-foot">灵枢 · v0.17.0</div>
     </aside>
 
     <div class="main">
       <header class="top">
-        <div class="crumb">
-          <span class="crumb-link" @click="router.push('/admin/dashboard')">首页</span>
-          <span class="sep">/</span>
-          <span v-if="crumbBack" class="crumb-link" @click="router.push(crumbBack)">{{ route.meta.title || '' }}</span>
-          <span v-else class="cur">{{ route.meta.title || '' }}</span>
-        </div>
+        <nav class="crumb" aria-label="面包屑">
+          <template v-for="(c, i) in crumbs" :key="c.label + i">
+            <span v-if="i > 0" class="sep" aria-hidden="true">/</span>
+            <router-link v-if="c.to" :to="c.to" class="crumb-link">{{ c.label }}</router-link>
+            <span v-else class="cur" aria-current="page">{{ c.label }}</span>
+          </template>
+        </nav>
         <div class="sp" />
         <button
           class="theme-toggle"
@@ -138,17 +155,13 @@ const crumbBack = computed(() => {
   height: auto;
   display: block;
 }
-/* 品牌图是白色字形，亮色主题下反相成深色，避免"看不见" */
-:global(html:not(.dark)) .brand img {
-  filter: brightness(0) opacity(0.85);
-}
 .nav {
   padding: 4px 10px;
   overflow: auto;
   flex: 1;
 }
 .grp {
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.6px;
   color: var(--ink-3);
   padding: 14px 8px 6px;
@@ -186,7 +199,7 @@ const crumbBack = computed(() => {
 .side-foot {
   padding: 12px 14px;
   border-top: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
@@ -217,10 +230,13 @@ const crumbBack = computed(() => {
   gap: 7px;
 }
 .crumb-link {
+  color: var(--ink-2);
   cursor: pointer;
+  border-radius: 4px;
 }
 .crumb-link:hover {
   color: var(--ink);
+  text-decoration: none;
 }
 .crumb .cur {
   color: var(--ink);

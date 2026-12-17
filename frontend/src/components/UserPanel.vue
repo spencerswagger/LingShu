@@ -143,24 +143,28 @@ function onLogout() {
   <el-popover
     placement="bottom-end"
     :width="360"
-    trigger="hover"
+    trigger="click"
     popper-class="user-popover"
     @show="onShow"
   >
     <template #reference>
-      <span class="user-trigger">
+      <button type="button" class="user-trigger" aria-label="打开账号面板">
         <span class="avatar">{{ avatarText }}</span>
         <span class="username">{{ auth.displayName() }}</span>
-        <el-icon class="arrow"><ArrowDown /></el-icon>
-      </span>
+        <el-icon class="arrow" aria-hidden="true"><ArrowDown /></el-icon>
+      </button>
     </template>
 
     <div class="panel">
       <div class="panel-head">
         <span class="panel-nick">{{ auth.displayName() }}</span>
         <el-tag size="small" effect="plain">{{ roleLabel }}</el-tag>
-        <el-icon class="edit-icon refresh-icon" title="刷新数据" @click="refreshNow"><Refresh /></el-icon>
-        <el-icon class="edit-icon" @click="openNameDialog"><Edit /></el-icon>
+        <button type="button" class="icon-action refresh-icon" aria-label="刷新数据" title="刷新数据" @click="refreshNow">
+          <el-icon><Refresh /></el-icon>
+        </button>
+        <button type="button" class="icon-action" aria-label="修改昵称" title="修改昵称" @click="openNameDialog">
+          <el-icon><Edit /></el-icon>
+        </button>
       </div>
       <div class="panel-sub">@{{ auth.username }}</div>
 
@@ -170,26 +174,27 @@ function onLogout() {
       </div>
 
       <div class="metric-grid">
-        <div
+        <button
           v-for="m in metrics"
           :key="m.label"
+          type="button"
           class="metric"
           :class="{ 'metric-wide': m.span, 'metric-clickable': !!m.click }"
           @click="m.click && m.click()"
         >
           <span class="metric-label">{{ m.label }}</span>
           <span class="metric-value">{{ m.value }}</span>
-        </div>
+        </button>
       </div>
 
       <div class="panel-actions">
-        <div class="action-row" @click="pwdVisible = true">
+        <button type="button" class="action-row" @click="pwdVisible = true">
           <span>修改密码</span>
-        </div>
-        <div class="action-row" @click="mfaVisible = true">
+        </button>
+        <button type="button" class="action-row" @click="mfaVisible = true">
           <span>多因素认证</span>
           <span class="action-side">{{ auth.totpEnabled ? '已开启' : '未开启' }}</span>
-        </div>
+        </button>
       </div>
 
       <div class="panel-foot">
@@ -213,13 +218,17 @@ function onLogout() {
 </template>
 
 <style scoped>
-/* 触发器：整块（头像+用户名+箭头）作为悬停入口 */
+/* 触发器：整块（头像+用户名+箭头）作为显式点击入口 */
 .user-trigger {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
+  border: none;
   border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -276,19 +285,8 @@ function onLogout() {
   color: var(--color-text);
 }
 
-.edit-icon {
-  font-size: 14px;
-  color: var(--color-text-tertiary);
-  cursor: pointer;
-  transition: color 0.15s;
-}
-
 .refresh-icon {
   margin-left: auto;
-}
-
-.edit-icon:hover {
-  color: var(--brand-primary);
 }
 
 .panel-sub {
@@ -325,6 +323,11 @@ function onLogout() {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  font: inherit;
+  color: inherit;
   background: var(--color-fill, #f6f7fa);
   border-radius: 8px;
   padding: 8px 10px;
@@ -366,7 +369,11 @@ function onLogout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   padding: 8px 4px;
+  border: none;
+  background: transparent;
+  font: inherit;
   font-size: 13px;
   color: var(--color-text);
   cursor: pointer;

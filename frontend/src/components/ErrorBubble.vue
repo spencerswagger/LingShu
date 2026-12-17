@@ -22,8 +22,31 @@ async function copyReqId() {
 <template>
   <div class="error-tip">
     <span>{{ message || '请求失败，请重试' }}</span>
-    <span v-if="requestId" class="req-id" title="点击复制" @click="copyReqId">
+    <button
+      v-if="requestId"
+      type="button"
+      class="req-id"
+      title="点击复制请求 ID"
+      :aria-label="`复制请求 ID ${requestId}`"
+      @click="copyReqId"
+    >
       reqId:{{ requestId }}
-    </span>
+    </button>
   </div>
 </template>
+
+<style scoped>
+.req-id {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed var(--color-border-strong);
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.req-id:hover {
+  color: var(--brand-primary);
+}
+</style>

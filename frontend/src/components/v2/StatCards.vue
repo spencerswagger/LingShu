@@ -49,7 +49,7 @@ defineProps<{ items: StatItem[]; columns?: number }>()
 }
 .stat-hint {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--color-text-tertiary);
 }

@@ -258,6 +258,7 @@ func decide(local, up Agg, prevStreak int16, ledgerOn bool, tolerance float64) (
 		// 账本侧留 0 并在 detail 里写原因 —— 「0」在计数列里含义是「账本侧没数据」，
 		// 而 skipped 状态说明「这不是偏差」。
 		detail["reason"] = "ledger_disabled"
+		detail["skip_reason"] = "ledger_disabled"
 		return upstream.WindowSkipped, 0, detail
 	}
 	denom := up.Tokens

@@ -8,6 +8,7 @@ import {
   updateAnnouncement,
   type AdminAnnouncement,
 } from '@/api/admin'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import ErrorBubble from '@/components/ErrorBubble.vue'
 
 const route = useRoute()
@@ -27,6 +28,8 @@ const form = reactive({
   expire_at: null as string | null,
   enabled: true,
 })
+const { markSaved } = useUnsavedGuard(() => JSON.stringify(form))
+if (!editId) markSaved()
 
 onMounted(async () => {
   if (!editId) return
@@ -45,6 +48,7 @@ onMounted(async () => {
     form.publish_at = row.PublishAt || null
     form.expire_at = row.ExpireAt || null
     form.enabled = row.Enabled
+    markSaved()
   } catch (e: any) {
     errInfo.value = { message: e?.message, requestId: e?.requestId }
   } finally {
@@ -73,6 +77,7 @@ async function onSubmit() {
       await createAnnouncement(payload)
     }
     ElMessage.success(editId ? '公告已更新' : '公告已创建')
+    markSaved()
     router.push('/admin/announcements')
   } catch (e: any) {
     errInfo.value = { message: e?.message, requestId: e?.requestId }

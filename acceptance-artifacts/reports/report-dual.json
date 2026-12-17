@@ -1,0 +1,871 @@
+{
+  "admin": {
+    "darkShell": {
+      "htmlClass": "dark",
+      "themeAttr": "dark",
+      "brandSrc": "/brand/lockup.svg",
+      "brandAlt": "灵枢",
+      "brandRect": [
+        112,
+        28
+      ],
+      "sideFoot": "灵枢 · v0.17.0",
+      "sideWidth": 197,
+      "sideBg": "rgb(12, 17, 28)",
+      "mainBg": "rgba(0, 0, 0, 0)",
+      "topBg": "rgba(10, 14, 23, 0.86)",
+      "bodyBg": "rgb(10, 14, 23)",
+      "themeBtnLabel": "切换到亮色",
+      "themeBtnCount": 1,
+      "navLabel": "管理端导航",
+      "navItems": [
+        {
+          "text": "统计",
+          "href": "/admin/dashboard"
+        },
+        {
+          "text": "拓扑",
+          "href": "/admin/topology"
+        },
+        {
+          "text": "账本",
+          "href": "/admin/ledger"
+        },
+        {
+          "text": "对账",
+          "href": "/admin/reconcile"
+        },
+        {
+          "text": "盈亏",
+          "href": "/admin/pnl"
+        },
+        {
+          "text": "用户",
+          "href": "/admin/users"
+        },
+        {
+          "text": "令牌",
+          "href": "/admin/tokens"
+        },
+        {
+          "text": "账单",
+          "href": "/admin/billings"
+        },
+        {
+          "text": "公告",
+          "href": "/admin/announcements"
+        },
+        {
+          "text": "系统",
+          "href": "/admin/system"
+        }
+      ],
+      "crumbItems": [
+        {
+          "tag": "a",
+          "text": "首页",
+          "href": "/admin/dashboard",
+          "cur": "page"
+        },
+        {
+          "tag": "span",
+          "text": "/",
+          "href": null,
+          "cur": null
+        },
+        {
+          "tag": "span",
+          "text": "统计",
+          "href": null,
+          "cur": "page"
+        }
+      ]
+    },
+    "lightShell": {
+      "htmlClass": "",
+      "themeAttr": "light",
+      "brandSrc": "/brand/lockup.svg",
+      "brandAlt": "灵枢",
+      "brandRect": [
+        112,
+        28
+      ],
+      "sideFoot": "灵枢 · v0.17.0",
+      "sideWidth": 197,
+      "sideBg": "rgb(238, 241, 246)",
+      "mainBg": "rgba(0, 0, 0, 0)",
+      "topBg": "rgba(255, 255, 255, 0.88)",
+      "bodyBg": "rgb(245, 247, 250)",
+      "themeBtnLabel": "切换到暗色",
+      "themeBtnCount": 1,
+      "navLabel": "管理端导航",
+      "navItems": [
+        {
+          "text": "统计",
+          "href": "/admin/dashboard"
+        },
+        {
+          "text": "拓扑",
+          "href": "/admin/topology"
+        },
+        {
+          "text": "账本",
+          "href": "/admin/ledger"
+        },
+        {
+          "text": "对账",
+          "href": "/admin/reconcile"
+        },
+        {
+          "text": "盈亏",
+          "href": "/admin/pnl"
+        },
+        {
+          "text": "用户",
+          "href": "/admin/users"
+        },
+        {
+          "text": "令牌",
+          "href": "/admin/tokens"
+        },
+        {
+          "text": "账单",
+          "href": "/admin/billings"
+        },
+        {
+          "text": "公告",
+          "href": "/admin/announcements"
+        },
+        {
+          "text": "系统",
+          "href": "/admin/system"
+        }
+      ],
+      "crumbItems": [
+        {
+          "tag": "a",
+          "text": "首页",
+          "href": "/admin/dashboard",
+          "cur": "page"
+        },
+        {
+          "tag": "span",
+          "text": "/",
+          "href": null,
+          "cur": null
+        },
+        {
+          "tag": "span",
+          "text": "统计",
+          "href": null,
+          "cur": "page"
+        }
+      ]
+    },
+    "lightDarkScanDashboard": [],
+    "lightDarkScanBillings": [],
+    "lightAfterReload": "",
+    "breadcrumbClicks": {
+      "/admin/users/12244732788211712": {
+        "before": [
+          {
+            "tag": "a",
+            "text": "首页",
+            "href": "/admin/dashboard",
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "cur": null
+          },
+          {
+            "tag": "a",
+            "text": "用户",
+            "href": "/admin/users",
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "用户详情",
+            "href": null,
+            "cur": "page"
+          }
+        ],
+        "parentLinkFound": true,
+        "afterPath": "/admin/users",
+        "expected": "/admin/users"
+      },
+      "/admin/models/create": {
+        "before": [
+          {
+            "tag": "a",
+            "text": "首页",
+            "href": "/admin/dashboard",
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "cur": null
+          },
+          {
+            "tag": "a",
+            "text": "模型",
+            "href": "/admin/models",
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "新建模型",
+            "href": null,
+            "cur": "page"
+          }
+        ],
+        "parentLinkFound": true,
+        "afterPath": "/admin/models",
+        "expected": "/admin/models"
+      },
+      "/admin/billings/B-TEST-0001": {
+        "before": [
+          {
+            "tag": "a",
+            "text": "首页",
+            "href": "/admin/dashboard",
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "cur": null
+          },
+          {
+            "tag": "a",
+            "text": "账单",
+            "href": "/admin/billings",
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "账单详情",
+            "href": null,
+            "cur": "page"
+          }
+        ],
+        "parentLinkFound": true,
+        "afterPath": "/admin/billings",
+        "expected": "/admin/billings"
+      }
+    },
+    "userPanel": {
+      "chipCount": 0
+    },
+    "bucket": {
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "type": "warning",
+          "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+        },
+        {
+          "type": "warning",
+          "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+        },
+        {
+          "type": "warning",
+          "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+        }
+      ],
+      "pageErrors": [],
+      "http": []
+    }
+  },
+  "dev": {
+    "darkShell": {
+      "htmlClass": "dark",
+      "themeAttr": "dark",
+      "brandSrc": "/brand/lockup.svg",
+      "brandAlt": "灵枢",
+      "brandRect": [
+        112,
+        28
+      ],
+      "sideFoot": "灵枢 · v0.17.0",
+      "sideWidth": 197,
+      "sideBg": "rgb(12, 17, 28)",
+      "mainBg": "rgba(0, 0, 0, 0)",
+      "topBg": "rgba(10, 14, 23, 0.86)",
+      "bodyBg": "rgb(10, 14, 23)",
+      "themeBtnLabel": "切换到亮色",
+      "themeBtnCount": 1,
+      "navLabel": "开发端导航",
+      "navItems": [
+        {
+          "text": "统计",
+          "href": "/dev/dashboard"
+        },
+        {
+          "text": "令牌",
+          "href": "/dev/tokens"
+        },
+        {
+          "text": "模型",
+          "href": "/dev/models"
+        },
+        {
+          "text": "账单",
+          "href": "/dev/billings"
+        }
+      ],
+      "crumbItems": [
+        {
+          "tag": "a",
+          "text": "首页",
+          "href": "/dev/dashboard",
+          "cur": "page"
+        },
+        {
+          "tag": "span",
+          "text": "/",
+          "href": null,
+          "cur": null
+        },
+        {
+          "tag": "span",
+          "text": "统计",
+          "href": null,
+          "cur": "page"
+        }
+      ]
+    },
+    "lightShell": {
+      "htmlClass": "",
+      "themeAttr": "light",
+      "brandSrc": "/brand/lockup.svg",
+      "brandAlt": "灵枢",
+      "brandRect": [
+        112,
+        28
+      ],
+      "sideFoot": "灵枢 · v0.17.0",
+      "sideWidth": 197,
+      "sideBg": "rgb(238, 241, 246)",
+      "mainBg": "rgba(0, 0, 0, 0)",
+      "topBg": "rgba(255, 255, 255, 0.88)",
+      "bodyBg": "rgb(245, 247, 250)",
+      "themeBtnLabel": "切换到暗色",
+      "themeBtnCount": 1,
+      "navLabel": "开发端导航",
+      "navItems": [
+        {
+          "text": "统计",
+          "href": "/dev/dashboard"
+        },
+        {
+          "text": "令牌",
+          "href": "/dev/tokens"
+        },
+        {
+          "text": "模型",
+          "href": "/dev/models"
+        },
+        {
+          "text": "账单",
+          "href": "/dev/billings"
+        }
+      ],
+      "crumbItems": [
+        {
+          "tag": "a",
+          "text": "首页",
+          "href": "/dev/dashboard",
+          "cur": "page"
+        },
+        {
+          "tag": "span",
+          "text": "/",
+          "href": null,
+          "cur": null
+        },
+        {
+          "tag": "span",
+          "text": "统计",
+          "href": null,
+          "cur": "page"
+        }
+      ]
+    },
+    "lightDarkScanDashboard": [],
+    "lightDarkScanBillings": [],
+    "menuClicks": [
+      {
+        "text": "统计",
+        "href": "/dev/dashboard",
+        "actualPath": "/dev/dashboard",
+        "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 统计 开 开发一号 统计范围：近 24 小时 近 24h 近 7 天 近 30 天 近 90 天 自定义 刷新 实时区每 30s 自动刷新 T 总 Token 滚动 24 小时 4"
+      },
+      {
+        "text": "令牌",
+        "href": "/dev/tokens",
+        "actualPath": "/dev/tokens",
+        "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 令牌 开 开发一号 令牌 共 3 个令牌 复制 Base URL 新建令牌 名称 标识 状态 最近使用 过期时间 操作 e2e-rotate-token sk-gw-*******"
+      },
+      {
+        "text": "模型",
+        "href": "/dev/models",
+        "actualPath": "/dev/models",
+        "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 模型 开 开发一号 模型 1 个模型 名称 / 描述 售价·输入 售价·输出 售价·缓存读 启用 group-a - 5 10 0 启用"
+      },
+      {
+        "text": "账单",
+        "href": "/dev/billings",
+        "actualPath": "/dev/billings",
+        "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 账单 开 开发一号 总积分 33 总 Token 4,550 缓存命中率 0.0% 平均 RPM — 平均 TPM — 定位 时间 请求 ID 模型 / 内部 渠道 Token 耗"
+      }
+    ],
+    "widths": {
+      "390": {
+        "pages": {
+          "dev-dashboard": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/dev-dashboard.png",
+            "overflow": {
+              "scrollWidth": 390,
+              "innerWidth": 390,
+              "bodyScrollWidth": 390
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [
+              {
+                "type": "warning",
+                "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+              }
+            ],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 首页 / 统计 开 开发一号 统计范围：近 24 小时 近 24h 近 7 天 近 30 天 近 90 天 自定义 刷新 实时区每 30s 自动刷新 T 总 Token 滚动 24 小时 4.55K 输入 3.70K · 输出 850 ▲ 0.0% ¥ 总消费积分 滚动 24 小时 33.00 日均 16.50 ▲ 0.0% ⚡ 吞吐"
+          },
+          "dev-tokens": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/dev-tokens.png",
+            "overflow": {
+              "scrollWidth": 390,
+              "innerWidth": 390,
+              "bodyScrollWidth": 390
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 首页 / 令牌 开 开发一号 令牌 共 3 个令牌 复制 Base URL 新建令牌 名称 标识 状态 最近使用 过期时间 操作 e2e-rotate-token sk-gw-****************************f000 启 从未使用 永不过期 e2e-rotate-token sk-gw-************"
+          },
+          "dev-models": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/dev-models.png",
+            "overflow": {
+              "scrollWidth": 390,
+              "innerWidth": 390,
+              "bodyScrollWidth": 390
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 首页 / 模型 开 开发一号 模型 1 个模型 名称 / 描述 售价·输入 售价·输出 售价·缓存读 启用 group-a - 5 10 0 启用"
+          },
+          "dev-billings": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/dev-billings.png",
+            "overflow": {
+              "scrollWidth": 390,
+              "innerWidth": 390,
+              "bodyScrollWidth": 390
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [
+              {
+                "type": "warning",
+                "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+              }
+            ],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 首页 / 账单 开 开发一号 总积分 33 总 Token 4,550 缓存命中率 0.0% 平均 RPM — 平均 TPM — 定位 2026-12-17 13:39:50 成功 claude-sonnet 不展示 输入 700 · 输出 150 7.5 积分 - 2026-12-17 13:40:50 未定价 group-a 不展"
+          },
+          "dev-announcements": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/dev-announcements.png",
+            "overflow": {
+              "scrollWidth": 390,
+              "innerWidth": 390,
+              "bodyScrollWidth": 390
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 首页 / 公告 开 开发一号 公告 共 0 条 刷新 暂无公告 有新公告时，管理员会在这里发布。"
+          }
+        }
+      },
+      "1024": {
+        "pages": {
+          "dev-dashboard": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/dev-dashboard.png",
+            "overflow": {
+              "scrollWidth": 1024,
+              "innerWidth": 1024,
+              "bodyScrollWidth": 1024
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [
+              {
+                "type": "warning",
+                "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+              }
+            ],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 统计 开 开发一号 统计范围：近 24 小时 近 24h 近 7 天 近 30 天 近 90 天 自定义 刷新 实时区每 30s 自动刷新 T 总 Token 滚动 24 小时 4.55K 输入 3.70K · 输出 850 ▲ 0.0% ¥ 总消费积分 滚动 24 小时 33.00 日均 16.5"
+          },
+          "dev-tokens": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/dev-tokens.png",
+            "overflow": {
+              "scrollWidth": 1024,
+              "innerWidth": 1024,
+              "bodyScrollWidth": 1024
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 令牌 开 开发一号 令牌 共 3 个令牌 复制 Base URL 新建令牌 名称 标识 状态 最近使用 过期时间 操作 e2e-rotate-token sk-gw-****************************f000 启 从未使用 永不过期 e2e-rotate-token sk-gw"
+          },
+          "dev-models": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/dev-models.png",
+            "overflow": {
+              "scrollWidth": 1024,
+              "innerWidth": 1024,
+              "bodyScrollWidth": 1024
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 模型 开 开发一号 模型 1 个模型 名称 / 描述 售价·输入 售价·输出 售价·缓存读 启用 group-a - 5 10 0 启用"
+          },
+          "dev-billings": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/dev-billings.png",
+            "overflow": {
+              "scrollWidth": 1024,
+              "innerWidth": 1024,
+              "bodyScrollWidth": 1024
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 账单 开 开发一号 总积分 33 总 Token 4,550 缓存命中率 0.0% 平均 RPM — 平均 TPM — 定位 时间 请求 ID 模型 / 内部 渠道 Token 耗时 状态 积分 2026-12-17 13:39:50 - claude-sonnet 不展示 输入 700 · 输出 "
+          },
+          "dev-announcements": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1024/dev-announcements.png",
+            "overflow": {
+              "scrollWidth": 1024,
+              "innerWidth": 1024,
+              "bodyScrollWidth": 1024
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 公告 开 开发一号 公告 共 0 条 刷新 暂无公告 有新公告时，管理员会在这里发布。"
+          }
+        }
+      },
+      "1440": {
+        "pages": {
+          "dev-dashboard": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/dev-dashboard.png",
+            "overflow": {
+              "scrollWidth": 1440,
+              "innerWidth": 1440,
+              "bodyScrollWidth": 1440
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [
+              {
+                "type": "warning",
+                "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+              }
+            ],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 统计 开 开发一号 统计范围：近 24 小时 近 24h 近 7 天 近 30 天 近 90 天 自定义 刷新 实时区每 30s 自动刷新 T 总 Token 滚动 24 小时 4.55K 输入 3.70K · 输出 850 ▲ 0.0% ¥ 总消费积分 滚动 24 小时 33.00 日均 16.5"
+          },
+          "dev-tokens": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/dev-tokens.png",
+            "overflow": {
+              "scrollWidth": 1440,
+              "innerWidth": 1440,
+              "bodyScrollWidth": 1440
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 令牌 开 开发一号 令牌 共 3 个令牌 复制 Base URL 新建令牌 名称 标识 状态 最近使用 过期时间 操作 e2e-rotate-token sk-gw-****************************f000 启 从未使用 永不过期 e2e-rotate-token sk-gw"
+          },
+          "dev-models": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/dev-models.png",
+            "overflow": {
+              "scrollWidth": 1440,
+              "innerWidth": 1440,
+              "bodyScrollWidth": 1440
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 模型 开 开发一号 模型 1 个模型 名称 / 描述 售价·输入 售价·输出 售价·缓存读 启用 group-a - 5 10 0 启用"
+          },
+          "dev-billings": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/dev-billings.png",
+            "overflow": {
+              "scrollWidth": 1440,
+              "innerWidth": 1440,
+              "bodyScrollWidth": 1440
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 账单 开 开发一号 总积分 33 总 Token 4,550 缓存命中率 0.0% 平均 RPM — 平均 TPM — 定位 时间 请求 ID 模型 / 内部 渠道 Token 耗时 状态 积分 2026-12-17 13:39:50 - claude-sonnet 不展示 输入 700 · 输出 "
+          },
+          "dev-announcements": {
+            "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/dev-announcements.png",
+            "overflow": {
+              "scrollWidth": 1440,
+              "innerWidth": 1440,
+              "bodyScrollWidth": 1440
+            },
+            "smallCount": 0,
+            "small": [],
+            "unnamed": [],
+            "badLang": [],
+            "newConsole": [],
+            "newHttp": [],
+            "newPageErrors": [],
+            "bodyHead": "统计 令牌 模型 账单 灵枢 · v0.17.0 首页 / 公告 开 开发一号 公告 共 0 条 刷新 暂无公告 有新公告时，管理员会在这里发布。"
+          }
+        }
+      }
+    },
+    "breadcrumbs": {
+      "/dev/tokens/12244821510586368": {
+        "crumbs": [
+          {
+            "tag": "a",
+            "text": "首页",
+            "href": "/dev/dashboard",
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "cur": null
+          },
+          {
+            "tag": "a",
+            "text": "令牌",
+            "href": "/dev/tokens",
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "令牌详情",
+            "href": null,
+            "cur": "page"
+          }
+        ],
+        "parentLinkFound": true,
+        "afterClick": "/dev/tokens",
+        "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/dev-breadcrumb-_dev_tokens_12244821510586368.png"
+      },
+      "/dev/billings/B-TEST-0001": {
+        "crumbs": [
+          {
+            "tag": "a",
+            "text": "首页",
+            "href": "/dev/dashboard",
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "cur": null
+          },
+          {
+            "tag": "a",
+            "text": "账单",
+            "href": "/dev/billings",
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "/",
+            "href": null,
+            "cur": null
+          },
+          {
+            "tag": "span",
+            "text": "账单详情",
+            "href": null,
+            "cur": "page"
+          }
+        ],
+        "parentLinkFound": true,
+        "afterClick": "/dev/billings",
+        "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/dev-breadcrumb-_dev_billings_B_TEST_0001.png"
+      }
+    },
+    "bucket": {
+      "console": [
+        {
+          "type": "warning",
+          "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+        },
+        {
+          "type": "warning",
+          "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+        },
+        {
+          "type": "warning",
+          "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+        },
+        {
+          "type": "warning",
+          "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+        },
+        {
+          "type": "warning",
+          "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+        },
+        {
+          "type": "warning",
+          "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+        },
+        {
+          "type": "warning",
+          "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+        }
+      ],
+      "pageErrors": [],
+      "http": []
+    }
+  },
+  "topologyDrawer390": {
+    "overflow": {
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "bodyScrollWidth": 390
+    },
+    "smallCount": 0,
+    "small": [],
+    "unnamed": [
+      {
+        "tag": "button",
+        "cls": "vue-flow__controls-button vue-flow__controls-zoomin",
+        "html": "<button type=\"button\" class=\"vue-flow__controls-button vue-flow__controls-zoomin\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path d=\"M32 18.13"
+      },
+      {
+        "tag": "button",
+        "cls": "vue-flow__controls-button vue-flow__controls-zoomout",
+        "html": "<button type=\"button\" class=\"vue-flow__controls-button vue-flow__controls-zoomout\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 5\"><path d=\"M0 0h32v4"
+      },
+      {
+        "tag": "button",
+        "cls": "vue-flow__controls-button vue-flow__controls-fitview",
+        "html": "<button type=\"button\" class=\"vue-flow__controls-button vue-flow__controls-fitview\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 30\"><path d=\"M3.692 4"
+      },
+      {
+        "tag": "button",
+        "cls": "vue-flow__controls-button vue-flow__controls-interactive",
+        "html": "<button type=\"button\" class=\"vue-flow__controls-button vue-flow__controls-interactive\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 25 32\"><path d=\"M21."
+      }
+    ],
+    "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/390/topology-group-drawer.png",
+    "drawerScroll": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  }
+}

@@ -1,0 +1,445 @@
+{
+  "steps": [
+    {
+      "name": "01-dashboard",
+      "url": "/admin/dashboard",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-01-dashboard.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 统计 A admin 统计范围：近 24 小时 近 24h 近 7 天 近 30 天 近 90 天 自定义 刷新 实时区每 30s 自动刷新 T 总 Token 滚动 24 小时 4.55K 输入 3.70K · 输出 850 ▲ 0.0% ¥ 总消费积分 滚动 24 小时 33.00 日均 16.50 ▲ 0.0% ⚡ 吞吐量 忙时口径 -- TPM 窗口内没有成功且带耗时的请求 总请求数 5 成功率 100.0% 平均耗时 0ms 缓存命中率 0.0% 输入输出比 4.35 : 1 请求中会话 0 请求中用户 0 成本/毛利不在本页：成本真源在盈亏页（账本实付 + 订阅摊销），这里不拿消费积分反推成本。 去盈亏页 用量趋势 四日对比 按小时 今天 昨天 前天 大前天 Token 积分 请求数 数据粒度：按小时 · 缺小",
+      "tags": [
+        "实时区每 30s 自动刷新",
+        "滚动 24 小时",
+        "滚动 24 小时",
+        "忙时口径",
+        "每 30s 自动刷新 · 只显示请求中的会话",
+        "管理员",
+        "管理员"
+      ],
+      "costStrip": "成本/毛利不在本页：成本真源在盈亏页（账本实付 + 订阅摊销），这里不拿消费积分反推成本。 去盈亏页"
+    },
+    {
+      "name": "02-pnl-from-dashboard",
+      "url": "/admin/pnl",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-02-pnl-from-dashboard.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 盈亏 A admin 盈亏 收入减成本；成本分账本实付与订阅摊销。 最近 24 小时 按供应商 看对账窗口 看账本流水 看未定价账单 看全部账单 刷新 收入（售价口径） 33.00 Σ credits_consumed 成本（账本 + 摊销） 2.50 账本实付 + 订阅摊销，不含「无成本口径」的账单 毛利 30.50 收入 − 成本 毛利率 92.42% 毛利 ÷ 收入 变动成本（账本实付） 2.00 账本实付，随流量变化 固定成本（订阅摊销） 0.50 订阅月费按窗口分摊 请求数 5 Token（三段合计） 4.55K 无成本口径请求 2 2 笔请求没有成本口径 → 只计收入不计成本，毛利虚高 收入 − 成本 = 毛利：成立 变动 + 固定 = 成本：成立 分币级容差 1e-4；不成立说明聚合数据有偏差，请先核查数据源",
+      "tags": [
+        "2",
+        "2",
+        "管理员",
+        "管理员"
+      ]
+    },
+    {
+      "name": "03-billings-unpriced",
+      "url": "/admin/billings?status=unpriced",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-03-billings-unpriced.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账单 A admin 总积分 0 总 Token 500 缓存命中率 0.0% 平均 RPM — 平均 TPM — 状态: 未定价 看盈亏 看账本流水 看对账窗口 定位 时间 请求 ID 用户 / 密钥 模型 / 内部 渠道 / 密钥（已下线） 归因 / 成本来源 Token 耗时 状态 积分 2026-12-17 13:40:50 - 开发一号 @dev01 · - group-a group/group-a - - openai / acct-main 无成本口径 输入 400 · 输出 100 首字 - 总 - 未定价 0 共 1 个请求 1",
+      "tags": [
+        "状态: 未定价",
+        "状态: 未定价",
+        "状态: 未定价",
+        "",
+        "无成本口径",
+        "无成本口径",
+        "管理员",
+        "管理员"
+      ],
+      "rows": [
+        " 2026-12-17 13:40:50 - 开发一号 @dev01 · - group-a group/group-a - - openai / acct-main 无成本口径 输入 400 · 输出 100 首字 - 总 - 未定价 0"
+      ],
+      "rowCount": 1,
+      "apiPaused": [
+        "/api/v1/admin/models",
+        "/api/v1/admin/billings?Page=1&Size=20&Status=unpriced",
+        "/api/v1/admin/billings/stats?Status=unpriced",
+        "/api/v1/admin/users?Q=&Page=1&Size=50"
+      ]
+    },
+    {
+      "name": "04-billings-cost-none",
+      "url": "/admin/billings?cost_source=none",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-04-billings-cost-none.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账单 A admin 总积分 5 总 Token 1,100 缓存命中率 0.0% 平均 RPM — 平均 TPM — 成本来源: 无成本口径 看盈亏 看账本流水 看对账窗口 定位 时间 请求 ID 用户 / 密钥 模型 / 内部 渠道 / 密钥（已下线） 归因 / 成本来源 Token 耗时 状态 积分 2026-12-17 13:40:50 - 开发一号 @dev01 · - group-a group/group-a - - openai / acct-main 无成本口径 输入 400 · 输出 100 首字 - 总 - 未定价 0 2026-12-17 13:41:50 - 开发一号 @dev01 · - gpt-4o model/gpt-4o - - openai / acct-main 无成本口径 输入 50",
+      "tags": [
+        "成本来源: 无成本口径",
+        "成本来源: 无成本口径",
+        "成本来源: 无成本口径",
+        "",
+        "无成本口径",
+        "无成本口径",
+        "无成本口径",
+        "无成本口径",
+        "管理员",
+        "管理员"
+      ],
+      "rows": [
+        " 2026-12-17 13:40:50 - 开发一号 @dev01 · - group-a group/group-a - - openai / acct-main 无成本口径 输入 400 · 输出 100 首字 - 总 - 未定价 0",
+        " 2026-12-17 13:41:50 - 开发一号 @dev01 · - gpt-4o model/gpt-4o - - openai / acct-main 无成本口径 输入 500 · 输出 100 首字 - 总 - 成功 5"
+      ],
+      "rowCount": 2,
+      "apiTail": [
+        "/api/v1/admin/models",
+        "/api/v1/admin/billings?Page=1&Size=20&CostSource=none",
+        "/api/v1/admin/billings/stats?CostSource=none",
+        "/api/v1/admin/users?Q=&Page=1&Size=50"
+      ]
+    },
+    {
+      "name": "06-billings-cost-ledger",
+      "url": "/admin/billings?cost_source=ledger",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-06-billings-cost-ledger.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账单 A admin 总积分 20 总 Token 2,350 缓存命中率 0.0% 平均 RPM — 平均 TPM — 成本来源: 账本实付 看盈亏 看账本流水 看对账窗口 定位 时间 请求 ID 用户 / 密钥 模型 / 内部 渠道 / 密钥（已下线） 归因 / 成本来源 Token 耗时 状态 积分 2026-12-17 13:39:50 - 开发一号 @dev01 · - claude-sonnet model/claude-sonnet - - anthropic / acct-claude 账本实付 输入 700 · 输出 150 首字 - 总 - 成功 7.5 2026-12-17 13:43:50 - 开发一号 @dev01 · - gpt-4o model/gpt-4o - - openai / acct",
+      "tags": [
+        "成本来源: 账本实付",
+        "成本来源: 账本实付",
+        "成本来源: 账本实付",
+        "",
+        "账本实付",
+        "账本实付",
+        "账本实付",
+        "账本实付",
+        "管理员",
+        "管理员"
+      ],
+      "rows": [
+        " 2026-12-17 13:39:50 - 开发一号 @dev01 · - claude-sonnet model/claude-sonnet - - anthropic / acct-claude 账本实付 输入 700 · 输出 150 首字 - 总 - 成功 7.5",
+        " 2026-12-17 13:43:50 - 开发一号 @dev01 · - gpt-4o model/gpt-4o - - openai / acct-main 账本实付 输入 1200 · 输出 300 首字 - 总 - 成功 12.5"
+      ],
+      "rowCount": 2,
+      "apiTail": [
+        "/api/v1/admin/billings?Page=1&Size=20&CostSource=none",
+        "/api/v1/admin/billings/stats?CostSource=none",
+        "/api/v1/admin/users?Q=&Page=1&Size=50",
+        "/api/v1/admin/billings?Page=1&Size=20&CostSource=ledger",
+        "/api/v1/admin/billings/stats?CostSource=ledger"
+      ],
+      "urlNow": "/admin/billings?cost_source=ledger"
+    },
+    {
+      "name": "07-billings-ledger-reload",
+      "url": "/admin/billings?cost_source=ledger",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-07-billings-ledger-reload.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账单 A admin 总积分 20 总 Token 2,350 缓存命中率 0.0% 平均 RPM — 平均 TPM — 成本来源: 账本实付 看盈亏 看账本流水 看对账窗口 定位 时间 请求 ID 用户 / 密钥 模型 / 内部 渠道 / 密钥（已下线） 归因 / 成本来源 Token 耗时 状态 积分 2026-12-17 13:39:50 - 开发一号 @dev01 · - claude-sonnet model/claude-sonnet - - anthropic / acct-claude 账本实付 输入 700 · 输出 150 首字 - 总 - 成功 7.5 2026-12-17 13:43:50 - 开发一号 @dev01 · - gpt-4o model/gpt-4o - - openai / acct",
+      "tags": [
+        "成本来源: 账本实付",
+        "成本来源: 账本实付",
+        "成本来源: 账本实付",
+        "",
+        "账本实付",
+        "账本实付",
+        "账本实付",
+        "账本实付",
+        "管理员",
+        "管理员"
+      ],
+      "rowCount": 2
+    },
+    {
+      "name": "08-billing-detail",
+      "url": "/admin/billings/B-TEST-0001",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-08-billing-detail.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账单 / 账单详情 A admin 时间 2026-12-17T13:43:50+08:00 模型 gpt-4o 渠道 - 模式 按售价 状态 成功 上游供应商 openai 上游账号 acct-main 上游协议 openai-chat 成本来源 账本实付 账本条目 LGR-20261217-0001 资金轨迹 暂无预扣与退回明细。三种情况必须分开读：未预扣（请求在计费前失败）、 已退款（失败或无 usage，整笔退回，是正常结果）、成本待结算（账本条目还没匹配上，不是 0）。 计费明细 计费计算公式 请求参数快照（未记录） 请求增量（0 条） 响应 / 上游返回 用量 决策轨迹",
+      "tags": [
+        "按售价",
+        "按售价",
+        "成功",
+        "成功",
+        "账本实付",
+        "账本实付",
+        "管理员",
+        "管理员"
+      ]
+    },
+    {
+      "name": "09-ledger-from-billing-detail",
+      "url": "/admin/ledger?ledger_id=LGR-20261217-0001",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-09-ledger-from-billing-detail.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账本 A admin 账本流水 上游账本镜像，变动成本的来源。 看盈亏 看对账窗口 看无成本口径账单 刷新 720 - 数据滞后 17 分钟 对账不可用 最近成功拉取 从未 最新入账时间 2026-12-17 13:46:50 blocked / error 窗口 1 / 1 去看对账 待补拉 offset 1.20K 本轮预算用尽 条目数 1.0 按当前筛选条件统计 成本合计（积分） 1.25 已换算为积分，不再做币种换算 输入 token 1.20K 输出 token 300 入账时间 供应商 账号 上游模型 输入 token 输出 token 成本（积分） 账本幂等键 2026-12-17 13:46:50 openai acct-main gpt-4o 1.20K 300 1.25 LGR-20261217-000",
+      "tags": [
+        "对账不可用",
+        "对账不可用",
+        "本轮预算用尽",
+        "本轮预算用尽",
+        "管理员",
+        "管理员"
+      ],
+      "rowCount": 1,
+      "rows": [
+        "2026-12-17 13:46:50 openai acct-main gpt-4o 1.20K 300 1.25 LGR-20261217-0001 复制"
+      ],
+      "ledgerInput": "LGR-20261217-0001",
+      "apiTail": [
+        "/api/v1/admin/billings/B-TEST-0001",
+        "/api/v1/admin/ledger/entries?From=2026-11-17T06:03:42.556Z&To=2026-12-17T06:03:42.556Z&LedgerID=LGR-20261217-0001&Limit=50&Offset=0",
+        "/api/v1/admin/ledger/summary?From=2026-11-17T06:03:42.556Z&To=2026-12-17T06:03:42.556Z&LedgerID=LGR-20261217-0001",
+        "/api/v1/admin/ledger/status"
+      ]
+    },
+    {
+      "name": "10-ledger-default",
+      "url": "/admin/ledger",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-10-ledger-default.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账本 A admin 账本流水 上游账本镜像，变动成本的来源。 看盈亏 看对账窗口 看无成本口径账单 刷新 最近 24 小时 - 数据滞后 17 分钟 对账不可用 最近成功拉取 从未 最新入账时间 2026-12-17 13:46:50 blocked / error 窗口 1 / 1 去看对账 待补拉 offset 1.20K 本轮预算用尽 条目数 2.0 按当前筛选条件统计 成本合计（积分） 2.00 已换算为积分，不再做币种换算 输入 token 2.10K 输出 token 500 入账时间 供应商 账号 上游模型 输入 token 输出 token 成本（积分） 账本幂等键 2026-12-17 13:36:50 anthropic acct-claude claude-sonnet 900 200 0.75 L",
+      "tags": [
+        "对账不可用",
+        "对账不可用",
+        "本轮预算用尽",
+        "本轮预算用尽",
+        "管理员",
+        "管理员"
+      ],
+      "rowCount": 2
+    },
+    {
+      "name": "11-ledger-exact-id",
+      "url": "/admin/ledger",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-11-ledger-exact-id.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账本 A admin 账本流水 上游账本镜像，变动成本的来源。 看盈亏 看对账窗口 看无成本口径账单 刷新 最近 24 小时 - 数据滞后 17 分钟 对账不可用 最近成功拉取 从未 最新入账时间 2026-12-17 13:46:50 blocked / error 窗口 1 / 1 去看对账 待补拉 offset 1.20K 本轮预算用尽 条目数 1.0 按当前筛选条件统计 成本合计（积分） 0.75 已换算为积分，不再做币种换算 输入 token 900 输出 token 200 入账时间 供应商 账号 上游模型 输入 token 输出 token 成本（积分） 账本幂等键 2026-12-17 13:36:50 anthropic acct-claude claude-sonnet 900 200 0.75 LGR",
+      "tags": [
+        "对账不可用",
+        "对账不可用",
+        "本轮预算用尽",
+        "本轮预算用尽",
+        "管理员",
+        "管理员"
+      ],
+      "rowCount": 1,
+      "rows": [
+        "2026-12-17 13:36:50 anthropic acct-claude claude-sonnet 900 200 0.75 LGR-20261217-0002 复制"
+      ],
+      "apiTail": [
+        "/api/v1/admin/ledger/summary?From=2026-12-16T06:03:44.800Z&To=2026-12-17T06:03:44.800Z",
+        "/api/v1/admin/ledger/status",
+        "/api/v1/admin/ledger/entries?From=2026-12-16T06:03:47.247Z&To=2026-12-17T06:03:47.247Z&LedgerID=LGR-20261217-0002&Limit=50&Offset=0",
+        "/api/v1/admin/ledger/summary?From=2026-12-16T06:03:47.247Z&To=2026-12-17T06:03:47.247Z&LedgerID=LGR-20261217-0002"
+      ]
+    },
+    {
+      "name": "12-reconcile-default",
+      "url": "/admin/reconcile",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-12-reconcile-default.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 对账 A admin 对账窗口 60 秒一窗，只比 token 与笔数。 请选择 最近 1 小时 500 窗 看盈亏 看账本流水 看未定价账单 刷新",
+      "tags": [
+        "管理员",
+        "管理员"
+      ],
+      "rowCount": 0,
+      "rows": []
+    },
+    {
+      "name": "13-reconcile-alarm-filter",
+      "url": "/admin/reconcile",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-13-reconcile-alarm-filter.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 对账 A admin 对账窗口 60 秒一窗，只比 token 与笔数。 alarm 偏差超阈 最近 1 小时 500 窗 看盈亏 看账本流水 看未定价账单 刷新",
+      "tags": [
+        "管理员",
+        "管理员"
+      ],
+      "rowCount": 0,
+      "rows": []
+    },
+    {
+      "name": "14-reconcile-to-unpriced",
+      "url": "/admin/billings?status=unpriced",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-14-reconcile-to-unpriced.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 账单 A admin 总积分 0 总 Token 500 缓存命中率 0.0% 平均 RPM — 平均 TPM — 状态: 未定价 看盈亏 看账本流水 看对账窗口 定位 时间 请求 ID 用户 / 密钥 模型 / 内部 渠道 / 密钥（已下线） 归因 / 成本来源 Token 耗时 状态 积分 2026-12-17 13:40:50 - 开发一号 @dev01 · - group-a group/group-a - - openai / acct-main 无成本口径 输入 400 · 输出 100 首字 - 总 - 未定价 0 共 1 个请求 1",
+      "tags": [
+        "状态: 未定价",
+        "状态: 未定价",
+        "状态: 未定价",
+        "",
+        "无成本口径",
+        "无成本口径",
+        "管理员",
+        "管理员"
+      ]
+    },
+    {
+      "name": "15-pnl-loop",
+      "url": "/admin/pnl",
+      "shot": "/workspace/LingShu-qgx0orhi/acceptance-artifacts/screenshots/1440/cost-15-pnl-loop.png",
+      "bodyHead": "运营 统计 拓扑 账本 对账 盈亏 系统 用户 令牌 账单 公告 系统 灵枢 · v0.17.0 首页 / 盈亏 A admin 盈亏 收入减成本；成本分账本实付与订阅摊销。 最近 24 小时 按供应商 看对账窗口 看账本流水 看未定价账单 看全部账单 刷新 收入（售价口径） 33.00 Σ credits_consumed 成本（账本 + 摊销） 2.50 账本实付 + 订阅摊销，不含「无成本口径」的账单 毛利 30.50 收入 − 成本 毛利率 92.42% 毛利 ÷ 收入 变动成本（账本实付） 2.00 账本实付，随流量变化 固定成本（订阅摊销） 0.50 订阅月费按窗口分摊 请求数 5 Token（三段合计） 4.55K 无成本口径请求 2 2 笔请求没有成本口径 → 只计收入不计成本，毛利虚高 收入 − 成本 = 毛利：成立 变动 + 固定 = 成本：成立 分币级容差 1e-4；不成立说明聚合数据有偏差，请先核查数据源",
+      "tags": [
+        "2",
+        "2",
+        "管理员",
+        "管理员"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/stats/dashboard?From=2026-12-16T14:03:22%2B08:00&To=2026-12-17T14:03:22%2B08:00&Granularity=hour&CompareDays=4&ModelSort=tokens&ModelLimit=50&Window=exact"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/announcements"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/stats/live?From=2026-12-16T14:03:22%2B08:00&To=2026-12-17T14:03:22%2B08:00&Window=60&SparkPoints=12&Limit=20"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/stats/dashboard?From=2026-12-16T14:03:23%2B08:00&To=2026-12-17T14:03:23%2B08:00&Granularity=hour&CompareDays=4&ModelSort=tokens&ModelLimit=50&Window=exact"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/announcements"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/stats/live?From=2026-12-16T14:03:23%2B08:00&To=2026-12-17T14:03:23%2B08:00&Window=60&SparkPoints=12&Limit=20"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ops/pnl?From=2026-12-16T06:03:26.285Z&To=2026-12-17T06:03:26.285Z&GroupBy=provider"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/models"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings?Page=1&Size=20&Status=unpriced"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings/stats?Status=unpriced"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/users?Q=&Page=1&Size=50"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ops/pnl?From=2026-12-16T06:03:30.277Z&To=2026-12-17T06:03:30.277Z&GroupBy=provider"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/models"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings?Page=1&Size=20&CostSource=none"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings/stats?CostSource=none"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/users?Q=&Page=1&Size=50"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings?Page=1&Size=20&CostSource=ledger"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings/stats?CostSource=ledger"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/models"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings?Page=1&Size=20&CostSource=ledger"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings/stats?CostSource=ledger"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/users?Q=&Page=1&Size=50"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings/B-TEST-0001"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ledger/entries?From=2026-11-17T06:03:42.556Z&To=2026-12-17T06:03:42.556Z&LedgerID=LGR-20261217-0001&Limit=50&Offset=0"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ledger/summary?From=2026-11-17T06:03:42.556Z&To=2026-12-17T06:03:42.556Z&LedgerID=LGR-20261217-0001"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ledger/status"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ledger/entries?From=2026-12-16T06:03:44.800Z&To=2026-12-17T06:03:44.800Z&Limit=50&Offset=0"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ledger/summary?From=2026-12-16T06:03:44.800Z&To=2026-12-17T06:03:44.800Z"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ledger/status"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ledger/entries?From=2026-12-16T06:03:47.247Z&To=2026-12-17T06:03:47.247Z&LedgerID=LGR-20261217-0002&Limit=50&Offset=0"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ledger/summary?From=2026-12-16T06:03:47.247Z&To=2026-12-17T06:03:47.247Z&LedgerID=LGR-20261217-0002"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ops/pnl?From=2026-12-17T05:03:49.570Z&To=2026-12-17T06:03:49.570Z&GroupBy=provider"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/models"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings?Page=1&Size=20&Status=unpriced"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/billings/stats?Status=unpriced"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/users?Q=&Page=1&Size=50"
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/admin/ops/pnl?From=2026-12-16T06:03:56.336Z&To=2026-12-17T06:03:56.336Z&GroupBy=provider"
+    }
+  ],
+  "bucket": {
+    "console": [
+      {
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "warning",
+        "text": "[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload."
+      },
+      {
+        "type": "warning",
+        "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+      },
+      {
+        "type": "warning",
+        "text": "ElementPlusError: [el-pagination] [API] small is about to be deprecated in version 3.0.0, please use size instead.\nFor more detail, please visit: https://element-plus.org/zh-CN/component/pagination.html\n\n    at debugWarn (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10638:37)\n    at watch.immediate (http://127.0.0.1:5174/node_modules/.vite/deps/element-plus.js?v=e49cd9c3:10682:14)\n    at callWithErrorHandling (http://127.0.0.1:5174/node_modules/.vite/deps/chunk-HERIHS"
+      }
+    ],
+    "pageErrors": [],
+    "http": []
+  }
+}

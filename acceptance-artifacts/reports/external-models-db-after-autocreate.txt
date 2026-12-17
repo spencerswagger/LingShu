@@ -1,0 +1,10 @@
+        id         | external_name | bound_internal_ref | enabled |                 sale_rates                  |          created_at           
+-------------------+---------------+--------------------+---------+---------------------------------------------+-------------------------------
+ 12244855351017472 | group-a       | group/group-a      | t       | {"input": 5, "output": 10, "cache_read": 0} | 2026-12-17 14:13:52.451774+08
+(1 row)
+
+      ref      | kind  | display_name |                     cost_rates                      
+---------------+-------+--------------+-----------------------------------------------------
+ group/group-a | group | Group A      | {"input": 1.23, "output": 2.34, "cache_read": 0.15}
+(1 row)
+
