@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { createUser } from '@/api/admin'
+import { useUnsavedGuard } from '@/composables/useUnsavedGuard'
 import ErrorBubble from '@/components/ErrorBubble.vue'
 
 const router = useRouter()
@@ -16,6 +17,8 @@ const form = reactive({
   role: 'DEVELOPER',
   pricing_mode: 'sale',
 })
+const { markSaved } = useUnsavedGuard(() => JSON.stringify(form))
+markSaved()
 
 async function onSubmit() {
   if (!form.username.trim()) return ElMessage.warning('请填写用户名')
@@ -32,6 +35,7 @@ async function onSubmit() {
       PricingMode: form.pricing_mode,
     })
     ElMessage.success('用户已创建')
+    markSaved()
     router.push('/admin/users')
   } catch (e: any) {
     errInfo.value = { message: e?.message, requestId: e?.requestId }
@@ -61,14 +65,12 @@ async function onSubmit() {
           </el-radio-group>
         </el-form-item>
         <el-form-item label="计价模式">
-          <!-- 口径 D-1（Spec P10）：V2 没有成本单价真源，`cost` 模式不可选。
-               历史 cost 用户在列表页有明确标注；新用户一律按售价创建。 -->
           <el-radio-group v-model="form.pricing_mode">
             <el-radio-button label="sale">按售价</el-radio-button>
             <el-radio-button label="cost" disabled>按成本（已停用）</el-radio-button>
           </el-radio-group>
           <div class="field-hint">
-            成本模式已停用：V2 无成本单价真源（口径 D-1），已有 cost 用户的新请求会被拒绝。
+            成本模式已停用：当前版本已无成本单价配置，已有按成本计价用户的新请求会被拒绝。
           </div>
         </el-form-item>
         <el-form-item>

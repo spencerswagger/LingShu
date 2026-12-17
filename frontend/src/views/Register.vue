@@ -108,30 +108,23 @@ onMounted(refreshCaptcha)
     <aside class="brand">
       <div class="brand-inner">
         <div class="brand-head">
-          <span class="brand-mark">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path
-                d="M12 2 4 6.5v11L12 22l8-4.5v-11L12 2Zm0 2.6 5.6 3.15v6.5L12 17.4l-5.6-3.15v-6.5L12 4.6Zm-2.2 5.05L12 7.65l2.2 2v2.7L12 14.35l-2.2-2v-2.7Z"
-                fill="#fff"
-              />
-            </svg>
-          </span>
-          <span class="brand-name">AI网关</span>
+          <img class="brand-lockup brand-logo" src="/brand/lockup.svg" alt="灵枢" />
+          <span class="brand-version">v0.17.0</span>
         </div>
 
         <div class="brand-body">
-          <h1 class="brand-title">统一 AI 调用平面</h1>
+          <h1 class="brand-title">统一 AI 网关控制台</h1>
           <p class="brand-desc">
-            渠道接入 · 模型定价 · 令牌鉴权 · 智能路由 · 全链路计费，一处掌控
+            多渠道聚合 · 模型资产 · 令牌鉴权 · 全链路计费，一处掌控
           </p>
           <ul class="brand-points">
             <li>OpenAI 兼容统一网关入口</li>
-            <li>语义标签智能路由与会话亲和</li>
-            <li>国密加密与安全合规默认内置</li>
+            <li>多渠道聚合与按成本择优路由</li>
+            <li>三段计费与账本、对账全链路可核</li>
           </ul>
         </div>
 
-        <div class="brand-foot">© 2026 AI Gateway · Internal Console</div>
+        <div class="brand-foot">© 2026 灵枢 · 内部控制台</div>
       </div>
     </aside>
 
@@ -160,12 +153,17 @@ onMounted(refreshCaptcha)
                 v-if="captcha.ImageDataURI"
                 class="captcha-img"
                 :src="captcha.ImageDataURI"
-                alt="验证码"
+                alt="验证码，点击或按回车刷新"
+                role="button"
+                tabindex="0"
+                aria-label="验证码图片，点击或按回车刷新"
                 title="点击刷新"
                 :class="{ 'is-loading': captchaLoading }"
                 @click="refreshCaptcha"
+                @keydown.enter.prevent="refreshCaptcha"
+                @keydown.space.prevent="refreshCaptcha"
               />
-              <span v-else class="captcha-placeholder" @click="refreshCaptcha">点击获取</span>
+              <button v-else type="button" class="captcha-placeholder" aria-label="获取验证码" @click="refreshCaptcha">点击获取</button>
             </div>
           </el-form-item>
           <el-form-item>
@@ -194,13 +192,14 @@ onMounted(refreshCaptcha)
 .brand {
   flex: 1.1;
   background:
-    radial-gradient(900px 520px at 8% 0%, rgba(99, 102, 241, 0.45) 0%, transparent 60%),
-    radial-gradient(700px 480px at 100% 100%, rgba(139, 92, 246, 0.30) 0%, transparent 55%),
-    linear-gradient(160deg, #171c3b 0%, #10142b 100%);
+    radial-gradient(900px 520px at 8% 0%, var(--tone-info-bg) 0%, transparent 60%),
+    radial-gradient(700px 480px at 100% 100%, var(--tone-violet-bg) 0%, transparent 55%),
+    linear-gradient(160deg, var(--panel-3) 0%, var(--bg-2) 100%);
+  border-right: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--ink);
 }
 
 .brand-inner {
@@ -215,23 +214,19 @@ onMounted(refreshCaptcha)
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
-.brand-mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--brand-gradient);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.5);
+.brand-logo {
+  width: 148px;
 }
 
-.brand-name {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 1px;
+.brand-version {
+  font-size: 12px;
+  color: var(--ink-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
 }
 
 .brand-body {
@@ -253,7 +248,7 @@ onMounted(refreshCaptcha)
 .brand-desc {
   font-size: 15px;
   line-height: 1.8;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--ink-2);
   margin: 0 0 32px;
 }
 
@@ -270,7 +265,7 @@ onMounted(refreshCaptcha)
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--ink-2);
 }
 
 .brand-points li::before {
@@ -279,13 +274,13 @@ onMounted(refreshCaptcha)
   height: 7px;
   border-radius: 50%;
   background: var(--brand-gradient);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28);
+  box-shadow: 0 0 0 3px var(--nav-active-bg);
   flex-shrink: 0;
 }
 
 .brand-foot {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--ink-3);
 }
 
 /* ===== 表单区 ===== */
@@ -338,7 +333,7 @@ onMounted(refreshCaptcha)
   width: 110px;
   height: 40px;
   border-radius: 8px;
-  border: 1px solid var(--color-border, #dcdfe6);
+  border: 1px solid var(--color-border);
   object-fit: cover;
   cursor: pointer;
   flex-shrink: 0;
@@ -355,10 +350,12 @@ onMounted(refreshCaptcha)
   width: 110px;
   height: 40px;
   border-radius: 8px;
-  border: 1px dashed var(--color-border, #dcdfe6);
+  border: 1px dashed var(--color-border);
+  background: var(--panel);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font: inherit;
   font-size: 12px;
   color: var(--color-text-secondary);
   cursor: pointer;

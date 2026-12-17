@@ -45,6 +45,13 @@ type BillingDetail struct {
 	// admin only（只读）
 	InternalModelID string `json:"InternalModelID,omitempty"`
 	ChannelName     string `json:"ChannelName,omitempty"`
+	// V2 归因 / 成本来源（admin only；历史行空串 = 未归因/无成本口径记录）。
+	UpstreamProvider string `json:"UpstreamProvider"`
+	UpstreamAccount  string `json:"UpstreamAccount"`
+	UpstreamProtocol string `json:"UpstreamProtocol"`
+	UpstreamModel    string `json:"UpstreamModel"`
+	LedgerEntryID    string `json:"LedgerEntryID"`
+	CostSource       string `json:"CostSource"`
 	// CallLog 可选：call_logs 按 billing_id 1:1 关联的调用日志（无记录/未装配时 null）。
 	CallLog *CallLogView `json:"CallLog,omitempty"`
 }

@@ -439,7 +439,7 @@ recordEmit(pack())
   font-weight: 600;
   margin: 8px 0 12px;
   padding-top: 8px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -555,14 +555,14 @@ recordEmit(pack())
 .divider {
   width: 1px;
   height: 20px;
-  background: #e8e8e8;
+  background: var(--line);
   margin: 0 12px;
 }
 .inline-actions {
   margin-top: 8px;
 }
 .override-block {
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 12px;

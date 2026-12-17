@@ -154,11 +154,13 @@ func TestHandleReconcileWindows_NullCountsStayNull(t *testing.T) {
 		WillReturnRows(sqlmock.NewRows([]string{
 			"window_start", "window_end", "status", "alarm_streak",
 			"local_count", "upstream_count", "local_tokens", "upstream_tokens",
-			"deviation_rate", "scroll_offset", "checked_at",
+			"deviation_rate", "scroll_offset", "checked_at", "detail",
 		}).
-			AddRow(start, start.Add(time.Minute), "blocked", int16(0), nil, nil, nil, nil, nil, int64(4000), start).
+			AddRow(start, start.Add(time.Minute), "blocked", int16(0), nil, nil, nil, nil, nil, int64(4000), start,
+				[]byte(`{"phase":"sync","fetched":1}`)).
 			AddRow(start.Add(time.Minute), start.Add(2*time.Minute), "alarm", int16(2),
-				int64(10), int64(9), int64(1000), int64(950), 0.05, int64(0), start))
+				int64(10), int64(9), int64(1000), int64(950), 0.05, int64(0), start,
+				[]byte(`{"deviation_rate":0.05}`)))
 
 	admin := NewAdmin(db, billing.NewSqlStore(db), testUserIDFrom)
 	admin.now = func() time.Time { return start }

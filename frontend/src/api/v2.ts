@@ -88,6 +88,24 @@ export async function v2Get<T>(
 }
 
 /**
+ * v2GetStrict：读一个**已上线**的 V2 端点。
+ * 与 v2Get 的区别：不把 404/405/501/403 归一成 pending，全部按 error 返回，
+ * 页面据此展示错误态（账本等已接通接口不再出现「接口未就绪」降级）。
+ */
+export async function v2GetStrict<T>(
+  path: string,
+  params: Record<string, unknown> | undefined,
+  normalize: (raw: Record<string, unknown>) => T,
+): Promise<V2Load<T>> {
+  try {
+    const res = await http.get<{ Data?: unknown }, { Data?: unknown }>(path, { params })
+    return { state: 'live', data: normalize(obj(res?.Data)) }
+  } catch (e) {
+    return { state: 'error', data: null, error: e as ApiError }
+  }
+}
+
+/**
  * v2Post：写一个 V2 端点（当前只有订阅录入 S2 用到）。
  * 与 v2Get 的区别：400/409/422 是**业务结果**（字段非法 / 重复订阅 / 汇率未配），
  * 必须把 code 与 message 原样交给页面做字段级定位与分支，不能进全局红条后就丢掉。
@@ -246,7 +264,10 @@ export function normalizeReconcile(raw: Record<string, unknown>): ReconcileView 
       DeviationRate: numOrNull(pick(w, 'DeviationRate', 'deviation_rate')),
       ScrollOffset: num(pick(w, 'ScrollOffset', 'scroll_offset')),
       CheckedAt: str(pick(w, 'CheckedAt', 'checked_at')),
-      SkipReason: str(pick(w, 'SkipReason', 'skip_reason')) || str(pick(obj(pick(w, 'Detail', 'detail')), 'skip_reason')),
+      SkipReason:
+        str(pick(w, 'SkipReason', 'skip_reason')) ||
+        str(pick(obj(pick(w, 'Detail', 'detail')), 'skip_reason')) ||
+        str(pick(obj(pick(w, 'Detail', 'detail')), 'reason')),
       Detail: obj(pick(w, 'Detail', 'detail')),
     }
   })
@@ -257,7 +278,7 @@ export function getReconcileWindows(params: { From?: string; To?: string; Limit?
   return v2Get('/admin/ops/reconcile-windows', params, normalizeReconcile)
 }
 
-// ===== 账本流水（GET /admin/ledger，待 Core 上线；九字段口径来自数据层契约 §6.1） =====
+// ===== 账本流水（GET /admin/ledger/entries、/summary、/status；九字段口径来自数据层契约 §6.1） =====
 export interface LedgerEntry {
   ID: string
   LedgerID: string
@@ -299,6 +320,36 @@ export function normalizeLedger(raw: Record<string, unknown>): LedgerView {
   }
 }
 
+// 汇总（L1 /admin/ledger/summary）：与 entries 同一组筛选口径，不含分页。
+export interface LedgerSummary {
+  Total: number
+  CostTotal: number
+  TokensIn: number
+  TokensOut: number
+}
+
+export function normalizeLedgerSummary(raw: Record<string, unknown>): LedgerSummary {
+  const items = arr(pick(raw, 'Items', 'items'))
+  const hasItems = items.length > 0
+  return {
+    Total: num(pick(raw, 'Total', 'total', 'Entries', 'entries', 'Count', 'count')) || items.length,
+    CostTotal:
+      pick(raw, 'CostTotal', 'cost_total') !== undefined
+        ? num(pick(raw, 'CostTotal', 'cost_total'))
+        : hasItems
+          ? Math.round(items.reduce((s, e) => s + num(pick(e, 'CostCredits', 'cost_credits')), 0) * 1e5) / 1e5
+          : 0,
+    TokensIn:
+      pick(raw, 'TokensIn', 'tokens_in') !== undefined
+        ? num(pick(raw, 'TokensIn', 'tokens_in'))
+        : items.reduce((s, e) => s + num(pick(e, 'TokensIn', 'tokens_in')), 0),
+    TokensOut:
+      pick(raw, 'TokensOut', 'tokens_out') !== undefined
+        ? num(pick(raw, 'TokensOut', 'tokens_out'))
+        : items.reduce((s, e) => s + num(pick(e, 'TokensOut', 'tokens_out')), 0),
+  }
+}
+
 // 新鲜度卡（L2）：滞后>180s 橙「账本不新鲜」，>15min 红「对账不可用」。
 export interface LedgerStatus {
   LastOccurredAt: string
@@ -324,11 +375,7 @@ export function normalizeLedgerStatus(raw: Record<string, unknown>): LedgerStatu
   }
 }
 
-export function getLedgerStatus() {
-  return v2Get('/admin/ledger/status', undefined, normalizeLedgerStatus)
-}
-
-export function getLedger(params: {
+export type LedgerQuery = {
   From?: string
   To?: string
   Provider?: string
@@ -336,10 +383,23 @@ export function getLedger(params: {
   Model?: string
   // ledger_id 精确查（Spec P05 关键交互）
   LedgerID?: string
-  Limit?: number
-  Offset?: number
-}) {
-  return v2Get('/admin/ledger/entries', params, normalizeLedger)
+}
+
+export function getLedgerStatus() {
+  return v2GetStrict('/admin/ledger/status', undefined, normalizeLedgerStatus)
+}
+
+export function getLedgerSummary(params: LedgerQuery) {
+  return v2GetStrict('/admin/ledger/summary', params, normalizeLedgerSummary)
+}
+
+export function getLedger(
+  params: LedgerQuery & {
+    Limit?: number
+    Offset?: number
+  },
+) {
+  return v2GetStrict('/admin/ledger/entries', params, normalizeLedger)
 }
 
 // ===== 预扣登记（GET /admin/credit-holds，待 Core；阶段二启用） =====

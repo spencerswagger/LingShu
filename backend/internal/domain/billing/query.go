@@ -25,8 +25,17 @@ type RecordFilter struct {
 	// 归并后只展示主行（优先成功行，其次最新一次），Attempts 记该请求共产生几条账单。
 	// 统计（Summarize）不受影响，仍按行聚合（金额口径不变）。
 	GroupByRequest bool
-	Page           int
-	Size           int
+	// CostSource 按成本来源过滤（ledger / amortized / none）；空串不过滤。
+	CostSource string
+	// 上游归因维度过滤（upstream_* 列，精确匹配）；空串不过滤。
+	UpstreamProvider string
+	UpstreamAccount  string
+	UpstreamProtocol string
+	UpstreamModel    string
+	// HasLedger 按是否已匹配账本条目过滤（ledger_entry_id 非空/为空）；nil 不过滤。
+	HasLedger *bool
+	Page      int
+	Size      int
 }
 
 // recordWhere 构建账单过滤 WHERE 子句与参数（ListRecords/Summarize 共用，避免两处漂移）。
@@ -76,6 +85,26 @@ func recordWhereOn(prefix string, f RecordFilter) (string, []any) {
 		where += fmt.Sprintf(` AND EXISTS (SELECT 1 FROM call_logs clr
 		            WHERE clr.billing_id = %[1]s AND clr.request_id = $%[2]d)`,
 			outerBillingID, len(args))
+	}
+	// 新增筛选只在非空时追加条件与参数：既有调用生成的 SQL 形状与参数位完全不变。
+	appendEq := func(col, val string) {
+		if val == "" {
+			return
+		}
+		args = append(args, val)
+		where += fmt.Sprintf(` AND %s%s = $%d`, prefix, col, len(args))
+	}
+	appendEq("cost_source", f.CostSource)
+	appendEq("upstream_provider", f.UpstreamProvider)
+	appendEq("upstream_account", f.UpstreamAccount)
+	appendEq("upstream_protocol", f.UpstreamProtocol)
+	appendEq("upstream_model", f.UpstreamModel)
+	if f.HasLedger != nil {
+		if *f.HasLedger {
+			where += fmt.Sprintf(` AND %sledger_entry_id IS NOT NULL`, prefix)
+		} else {
+			where += fmt.Sprintf(` AND %sledger_entry_id IS NULL`, prefix)
+		}
 	}
 	return where, args
 }

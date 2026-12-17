@@ -69,9 +69,13 @@ onBeforeUnmount(() => {
         <span
           class="cf-icon-wrap"
           role="button"
+          tabindex="0"
           :aria-label="`筛选${label}`"
+          :aria-expanded="visible"
           :title="active ? `${label}已设置筛选条件` : `筛选${label}`"
           @click="toggle"
+          @keydown.enter.prevent="toggle"
+          @keydown.space.prevent="toggle"
         >
           <el-icon class="cf-icon" :class="{ active }"><Filter /></el-icon>
         </span>

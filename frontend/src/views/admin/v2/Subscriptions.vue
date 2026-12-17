@@ -10,14 +10,14 @@
 //
 // 本轮范围：S1/S2/S4/S5/S6/S7 均未上线 → 列表空态 + 显式演示数据；表单全部校验与判定照标准实现，
 // 提交只给判定结果、不写库（Spec 已定「保存不写库」）。接口就绪后只需把 submit 里的提示换成 createSubscription 调用。
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import {
+  createSubscription,
   formatYmd,
   getSubscriptionFormOptions,
   getSubscriptions,
   priceToCredits,
-  staticAmortizeVerdict,
   type BlockReasonCode,
   type PriceCurrency,
   type PricingCycle,
@@ -26,29 +26,17 @@ import {
   type SubscriptionStatus,
   type SubscriptionView,
 } from '@/api/v2'
-import { mockFormOptions, mockSubscriptions } from '@/mock/subscriptions'
-import { MOCK_ENABLED } from '@/mock'
+import { mockSubscriptions } from '@/mock/subscriptions'
 import { useV2Load } from '@/composables/useV2Load'
 import V2Page from '@/components/v2/V2Page.vue'
-import type { V2Dep } from '@/components/v2/types'
 import { fmtCredits, fmtDate } from '@/utils/format'
 
-const { state, data, error, load, showDemo, exitDemo } = useV2Load<SubscriptionView>(getSubscriptions, mockSubscriptions)
+const { state, data, error, load } = useV2Load<SubscriptionView>(getSubscriptions, mockSubscriptions)
 
 onMounted(() => {
   void load()
   void loadOptions()
 })
-
-// 六个接口分页依赖，徽标逐条列出：让 reviewer 一眼看到「哪一条挡着」
-const deps = computed<V2Dep[]>(() => [
-  { path: 'GET /admin/subscriptions', state: state.value === 'live' ? 'ready' : 'pending' },
-  { path: 'POST /admin/subscriptions', state: 'pending' },
-  { path: 'GET /admin/subscriptions/{id}/allocations', state: 'pending' },
-  { path: 'POST /admin/subscriptions/{id}/roll-cycle', state: 'pending' },
-  { path: 'POST /admin/subscriptions/amortize/run', state: 'pending' },
-  { path: 'GET /admin/subscriptions/form-options', state: options.value ? 'ready' : 'pending' },
-])
 
 // ===== 派生状态 / 原因码文案（标准 §2.3、§5.2，逐条照抄，不给运营看代号） =====
 const STATUS_TEXT: Record<SubscriptionStatus, string> = {
@@ -74,12 +62,12 @@ const REASON_TEXT: Record<BlockReasonCode, { text: string; fix: string }> = {
   cycle_missing: { text: '缺账期起点', fix: '补账期起点' },
   // 账期起点在未来 = 未生效，不是异常（标准 §5.2 的处置就是「无需处理」）
   cycle_pending: { text: '账期起点还没到（未生效）', fix: '无需处理' },
-  cycle_expired: { text: '账期已结束，未结转', fix: '点「结转到本期」' },
+  cycle_expired: { text: '账期已结束，未结转', fix: '请联系管理员处理' },
   no_billing_rows: { text: '本期该账号没有账单', fix: '确认是否有流量' },
-  no_attribution: { text: '有账单但缺归因（upstream_account 为空）', fix: '找 Core 查归因写入' },
+  no_attribution: { text: '有账单但缺归因信息', fix: '联系管理员核查归因配置' },
   account_mismatch: { text: '账单账号与订阅账号不一致', fix: '核对账号拼写' },
   ledger_taken: { text: '可摊账单已被账本成本占用', fix: '正常（变动成本优先）' },
-  unknown: { text: '未知原因，看接口 Detail', fix: '报 Core' },
+  unknown: { text: '未知原因', fix: '稍后重试或联系管理员' },
 }
 // skip_reason 中文文案（P06 也用它，放这里会重复；各页各自持有一份小字典，避免为一个字符串建公共模块）
 const reasonText = (c: BlockReasonCode) => REASON_TEXT[c]?.text || c
@@ -140,7 +128,7 @@ function emptyDraft(): Draft {
 }
 
 const draft = reactive<Draft>(emptyDraft())
-// 账号手输开关：候选接口（S7）未就绪时也允许手输，但要显式提示「账号未在近期账单中出现」的风险
+// 账号手输开关：候选未加载时也允许手输，但要显式提示「账号未在近期账单中出现」的风险
 const manualAccount = ref(false)
 const options = ref<SubscriptionFormOptions | null>(null)
 
@@ -148,16 +136,8 @@ async function loadOptions() {
   const res = await getSubscriptionFormOptions()
   if (res.state === 'live') {
     options.value = res.data
-    return
   }
-  // 演示环境：候选也用 mock，否则表单里的 provider 下拉是空的，演示不了
-  if (MOCK_ENABLED) options.value = mockFormOptions()
 }
-
-// 演示态：表单候选也用 mock（否则演示时下拉是空的，R 也未知，折算积分与 provider 校验都演示不了）
-watch(state, (v) => {
-  if (v === 'demo' && !options.value) options.value = mockFormOptions()
-})
 
 const providers = computed(() => options.value?.Providers || [])
 const accounts = computed(() => options.value?.Accounts || [])
@@ -252,12 +232,8 @@ function openCreate() {
   Object.assign(draft, emptyDraft())
   manualAccount.value = false
   formError.value = ''
-  verdict.value = null
   dialog.value = true
 }
-
-// ===== 判定回显（标准 §5.3 / §8.1 的最后一条：保存成功也必须展示 WillAmortize 与 BlockReasons） =====
-const verdict = ref<{ will: boolean; reasons: BlockReasonCode[] } | null>(null)
 
 // 本地查重：真实 409 的 ExistingID 也走这一条（接口就绪后按 (Provider, Account) 反查即可），
 // 前端先把「重复录入一律 409、不做静默覆盖」这条讲清楚。
@@ -270,7 +246,7 @@ function findExisting(provider: string, account: string): Subscription | undefin
 async function submit() {
   formError.value = ''
   if (rateMissing.value) {
-    formError.value = 'USD 汇率未配置，暂不能按美元录入（422 rate_not_configured）。请先到「系统设置 → 计费参数」配 billing.cny_rate。'
+    formError.value = 'USD 汇率未配置，暂不能按美元录入。请先到「系统 → 计费」配置 USD/CNY 汇率。'
     return
   }
   const ok = await formRef.value?.validate().catch(() => false)
@@ -278,30 +254,39 @@ async function submit() {
 
   const dup = findExisting(draft.Provider, draft.Account)
   if (dup) {
-    // 标准 §8.3：弹窗「已存在（ID …），是否改为编辑？」
-    await ElMessageBox.confirm(
-      `该账号已有订阅（ID ${dup.ID}：${dup.Provider} / ${dup.Account}）。唯一键 (订阅方, 账号) 不允许重复录入，是否改为编辑这一条？`,
-      '重复订阅（409 duplicate_subscription）',
-      { confirmButtonText: '去编辑', cancelButtonText: '取消', type: 'warning' },
-    ).catch(() => 'cancel')
+    try {
+      await ElMessageBox.confirm(
+        `该账号已有订阅（${dup.Provider} / ${dup.Account}）。同一订阅方与账号不允许重复录入，请直接修改现有订阅。`,
+        '订阅已存在',
+        { confirmButtonText: '知道了', cancelButtonText: '取消', type: 'warning' },
+      )
+    } catch {
+      // 用户取消
+    }
     return
   }
 
-  const will = staticAmortizeVerdict(draft, credits.value)
-  verdict.value = will
   submitting.value = true
-  // S2（POST /admin/subscriptions）未上线：本轮只回判定结果，不落库。
-  // 接线点：`await createSubscription({ ...draft })` → state='live' 时用返回值覆盖 verdict（后端口径优先）。
-  await new Promise((r) => setTimeout(r, 200))
-  submitting.value = false
-  ElMessage.warning('录入接口（S2）待 Core 上线：本次只做前端校验与分摊判定，未写库')
-}
-
-// 处置动作：原因码 → 焦点/开关（标准 §8.1「给处置按钮」）
-function fixBy(reason: BlockReasonCode) {
-  if (reason === 'share_off') draft.ShareCost = true
-  else if (reason === 'cycle_missing' || reason === 'cycle_expired') draft.CycleStart = firstOfMonth()
-  else if (reason === 'price_zero') draft.Price = 1
+  try {
+    await createSubscription({
+      Provider: draft.Provider.trim(),
+      Account: draft.Account.trim(),
+      Price: draft.Price,
+      Currency: draft.Currency,
+      Cycle: draft.Cycle,
+      PayDay: draft.PayDay,
+      ShareCost: draft.ShareCost,
+      CycleStart: draft.CycleStart,
+      Note: draft.Note.trim(),
+    })
+    ElMessage.success('订阅已保存，下一轮分摊生效')
+    dialog.value = false
+    await load()
+  } catch (e: any) {
+    formError.value = e?.message || '订阅保存失败'
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -309,26 +294,22 @@ function fixBy(reason: BlockReasonCode) {
   <V2Page
     title="订阅账本"
     intro="录入账号的固定订阅费，用于月费分摊。"
-    source="Spec 2026-11-16《订阅录入标准》§2.1/§2.3/§3.1/§5.2/§8 · 数据层契约 §2.4"
-    :deps="deps"
     :state="state"
     :error="error"
-    pending-hint="S1/S2/S4/S5/S6/S7 六个接口待 Core 上线。页面结构、校验、分摊判定与原因码文案已按录入标准实现；接口就绪后只需把 submit 的提示换成真实调用。"
+    pending-hint="当前版本暂不支持在线维护订阅，请在代理侧管理台处理。"
     @reload="load()"
-    @demo="showDemo"
-    @exit-demo="exitDemo"
   >
     <template #actions>
       <el-button size="small" type="primary" @click="openCreate">新增订阅</el-button>
     </template>
 
-    <!-- 顶部固定条：本月 N 条未摊出 / 合计 M 积分，为 0 时隐藏（标准 §8.2） -->
+    <!-- 顶部固定条：本月 N 条未摊出 / 合计 M 积分，为 0 时隐藏 -->
     <div v-if="unallocated.count > 0" class="warn-bar">
       <span>
         本月有 <strong>{{ unallocated.count }}</strong> 条订阅未摊出，合计
         <strong>{{ creditText(unallocated.sum) }}</strong> 积分——这些固定成本还没进盈亏页。
       </span>
-      <el-button size="small" text type="primary" @click="dialog = false">查看未摊出</el-button>
+      <el-button size="small" text type="primary" @click="$router.push('/admin/pnl')">去盈亏页查看</el-button>
     </div>
 
     <template v-if="data">
@@ -383,21 +364,10 @@ function fixBy(reason: BlockReasonCode) {
                 </el-tooltip>
               </template>
             </el-table-column>
-            <el-table-column label="操作" width="230" fixed="right">
-              <template #default>
-                <!-- S4/S5/S6 未上线：按 Spec §5 规则 5「禁用 + 待接入提示」，不做点了没反应的按钮 -->
-                <el-tooltip content="接口 S4（本期分摊明细）待上线" placement="top">
-                  <span><el-button size="small" text type="primary" disabled>分摊明细</el-button></span>
-                </el-tooltip>
-                <el-tooltip content="接口 S5（账期结转）待上线" placement="top">
-                  <span><el-button size="small" text disabled>结转到本期</el-button></span>
-                </el-tooltip>
-              </template>
-            </el-table-column>
           </el-table>
         </div>
         <div class="table-foot">
-          <span class="sub">共 {{ data.Total }} 条。分摊生效 = 下一轮（≤5 分钟）后账单出现 cost_source=amortized 且 Σcost_credits = 折算积分；录入成功 ≠ 已摊出。</span>
+          <span class="sub">共 {{ data.Total }} 条。分摊将在下一轮（≤5 分钟内）生效：对应账单会标记为订阅摊销，并计入折算积分；保存订阅不等于立即摊出。</span>
         </div>
       </div>
     </template>
@@ -416,8 +386,8 @@ function fixBy(reason: BlockReasonCode) {
         type="info"
         :closable="false"
         show-icon
-        title="候选接口（S7）未接入，订阅方暂允许手输"
-        description="标准要求订阅方只能从网关镜像里选；接口就绪后本项改为纯下拉，手输入口会去掉。"
+        title="候选列表暂不可用，订阅方暂允许手动输入"
+        description="候选加载完成后将优先从网关镜像中选择。"
       />
 
       <el-form
@@ -440,7 +410,7 @@ function fixBy(reason: BlockReasonCode) {
           >
             <el-option v-for="p in providers" :key="p" :label="p" :value="p" />
           </el-select>
-          <span class="hint">不在网关镜像里 → 400 provider_not_found（去拓扑页同步）</span>
+          <span class="hint">若不在网关镜像中，请先到拓扑页同步</span>
         </el-form-item>
 
         <el-form-item label="账号" prop="Account">
@@ -459,7 +429,7 @@ function fixBy(reason: BlockReasonCode) {
         </el-form-item>
         <el-form-item v-if="accountUnverified" label=" " class="risk-row">
           <span class="risk">
-            账号未在近 30 天账单/账本中出现（account_unverified）：允许保存，但拼错会导致永远摊 0 笔。
+            账号未在近 30 天账单/账本中出现：允许保存，但拼写错误会导致无法分摊。
           </span>
         </el-form-item>
 
@@ -472,7 +442,7 @@ function fixBy(reason: BlockReasonCode) {
           <span class="credits">≈ {{ credits == null ? '—（缺 R 或汇率）' : fmtCredits(credits) }} 积分</span>
         </el-form-item>
         <el-form-item v-if="rateMissing" label=" " class="risk-row">
-          <span class="risk">USD 汇率（billing.cny_rate）未配置：422 rate_not_configured，去「系统设置 → 计费参数」配。</span>
+          <span class="risk">USD 汇率未配置，暂不能按美元录入；请先到「系统 → 计费」配置 USD/CNY 汇率。</span>
         </el-form-item>
 
         <el-form-item label="计费周期">
@@ -513,36 +483,9 @@ function fixBy(reason: BlockReasonCode) {
         </el-form-item>
       </el-form>
 
-      <!-- 判定回显：WillAmortize / BlockReasons / Warnings -->
-      <div v-if="verdict" class="verdict" :class="verdict.will ? 'is-ok' : 'is-block'">
-        <div class="verdict-head">
-          <strong>{{ verdict.will ? '会参与分摊（C1–C4 已满足）' : '不会参与分摊' }}</strong>
-          <el-tag :type="verdict.will ? 'success' : 'warning'" size="small" effect="plain">
-            WillAmortize = {{ verdict.will }}
-          </el-tag>
-        </div>
-        <ul v-if="verdict.reasons.length" class="verdict-list">
-          <li v-for="r in verdict.reasons" :key="r">
-            <code>{{ r }}</code> {{ reasonText(r) }}
-            <el-button size="small" text type="primary" @click="fixBy(r)">{{ REASON_TEXT[r].fix }}</el-button>
-          </li>
-        </ul>
-        <p class="verdict-note">
-          {{
-            verdict.will
-              ? '下一轮分摊 ≤5 分钟；该账号当期若无账单会进「未摊出」告警（C5/C6 属运行时事实，不在此承诺）。'
-              : '以上是静态条件（C1–C4）；改完再提交即可。'
-          }}
-        </p>
-        <p v-if="accountUnverified" class="verdict-note risk">
-          Warnings：account_unverified —— 账号未在近 30 天账单/账本中出现，确认拼写。
-        </p>
-      </div>
-
       <template #footer>
-        <span class="footer-hint">本轮只做前端校验与分摊判定，不写库（S2 待 Core）</span>
         <el-button size="small" @click="dialog = false">取消</el-button>
-        <el-button size="small" type="primary" :loading="submitting" @click="submit">校验并通过</el-button>
+        <el-button size="small" type="primary" :loading="submitting" @click="submit">保存订阅</el-button>
       </template>
     </el-dialog>
   </V2Page>
@@ -569,23 +512,23 @@ function fixBy(reason: BlockReasonCode) {
   gap: 10px;
   padding: 8px 12px;
   border-radius: var(--radius-s);
-  background: rgba(201,162,39,.08);
-  border: 1px solid #ffe0a3;
-  color: #8a5a00;
+  background: var(--tone-warn-bg);
+  border: 1px solid var(--tone-warn-fg);
+  color: var(--tone-warn-fg);
   font-size: 13px;
 }
 .sub {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 .unalloc {
-  color: #d97706;
+  color: var(--tone-warn-fg);
   font-weight: 600;
 }
 .reason-count {
   display: block;
-  font-size: 11px;
-  color: #d97706;
+  font-size: 12px;
+  color: var(--tone-warn-fg);
   cursor: help;
 }
 .tip-line {
@@ -597,7 +540,7 @@ function fixBy(reason: BlockReasonCode) {
   color: var(--color-text-tertiary);
 }
 .warn-text {
-  color: #d97706;
+  color: var(--tone-warn-fg);
 }
 .credits {
   margin-left: 10px;
@@ -612,7 +555,7 @@ function fixBy(reason: BlockReasonCode) {
 }
 .risk {
   font-size: 12px;
-  color: #d97706;
+  color: var(--tone-warn-fg);
 }
 .form-error,
 .form-tip {
@@ -626,15 +569,15 @@ function fixBy(reason: BlockReasonCode) {
   padding: 10px 12px;
   border-radius: var(--radius-s);
   border: 1px solid var(--color-border);
-  background: #0b101c;
+  background: var(--panel-2);
 }
 .verdict.is-ok {
-  border-color: #b7ebc6;
-  background: rgba(95,158,110,.1);
+  border-color: var(--tone-ok-fg);
+  background: var(--tone-ok-bg);
 }
 .verdict.is-block {
-  border-color: #ffd8a8;
-  background: rgba(201,162,39,.06);
+  border-color: var(--tone-warn-fg);
+  background: var(--tone-warn-bg);
 }
 .verdict-head {
   display: flex;
@@ -654,7 +597,7 @@ function fixBy(reason: BlockReasonCode) {
   color: var(--color-text-secondary);
 }
 .verdict-note.risk {
-  color: #d97706;
+  color: var(--tone-warn-fg);
 }
 .footer-hint {
   float: left;

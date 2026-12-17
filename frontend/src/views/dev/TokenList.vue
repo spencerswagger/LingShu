@@ -61,8 +61,17 @@ async function onToggle(row: DevToken) {
   }
 }
 
-// 轮换：作废旧令牌并换发新令牌
+// 轮换：作废旧令牌并换发新令牌（先确认影响）
 async function onRotate(row: DevToken) {
+  try {
+    await ElMessageBox.confirm(
+      `轮换「${row.DisplayName}」后将立即作废旧令牌并生成新密钥，所有使用旧密钥的客户端会立即调用失败，需要更新配置。是否继续？`,
+      '轮换令牌确认',
+      { confirmButtonText: '确认轮换', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
   try {
     const res = await rotateDevToken(row.ID)
     rotatePlain.value = res.Data.Plain
@@ -170,7 +179,7 @@ function copyBaseUrl() {
       <div class="page-title">令牌</div>
       <span class="page-count">共 {{ total }} 个令牌</span>
       <div class="page-header-spacer" />
-      <el-tooltip content="复制本网关 OpenAI 兼容 API 地址（/v1），开发者按此地址拼接令牌调用" placement="top">
+      <el-tooltip content="复制本网关 OpenAI 兼容 API 地址（/v1），开发者按此地址拼接令牌调用" placement="top" :trigger-keys="[]">
         <el-button :icon="Link" plain @click="copyBaseUrl">复制 Base URL</el-button>
       </el-tooltip>
       <el-button type="primary" :icon="Plus" @click="openCreate">新建令牌</el-button>
@@ -219,11 +228,15 @@ function copyBaseUrl() {
         <el-table-column label="操作" width="130" align="right" fixed="right">
           <template #default="{ row }">
             <div class="op-cell" @click.stop>
-              <el-tooltip content="查看密钥" placement="top">
-                <el-icon class="op-icon" @click="onViewSecret(row)"><Key /></el-icon>
+              <el-tooltip content="查看密钥" placement="top" :trigger-keys="[]">
+                <button type="button" class="icon-action" aria-label="查看密钥" title="查看密钥" @click="onViewSecret(row)">
+                  <el-icon><Key /></el-icon>
+                </button>
               </el-tooltip>
-              <el-tooltip content="轮换密钥" placement="top">
-                <el-icon class="op-icon" @click="onRotate(row)"><RefreshRight /></el-icon>
+              <el-tooltip content="轮换密钥" placement="top" :trigger-keys="[]">
+                <button type="button" class="icon-action" aria-label="轮换密钥" title="轮换密钥" @click="onRotate(row)">
+                  <el-icon><RefreshRight /></el-icon>
+                </button>
               </el-tooltip>
             </div>
           </template>
@@ -298,7 +311,6 @@ function copyBaseUrl() {
             </template>
           </el-input>
           <div class="plain-tip">密钥可随时反复查看/复制。如怀疑泄露，可轮换或删除后新建。</div>
-          <!-- Spec P11：查看密钥留审计（后端敏感读包装已记一条），页面明示 -->
           <div class="plain-tip is-audit">本次查看已记入审计日志（操作人、令牌、时间）。</div>
         </template>
         <el-empty v-else-if="!secretLoading" description="该令牌未备份密钥，可轮换后查看新密钥" :image-size="60" />
@@ -311,7 +323,7 @@ function copyBaseUrl() {
     <!-- 轮换新明文 -->
     <el-dialog v-model="rotateDialog" title="令牌已轮换" width="480px" :close-on-click-modal="false">
       <div class="plain-warning">
-        新令牌已生效，请复制保存。之后可在列表中随时查看/复制。
+        新令牌已生效，请立即复制保存；之后仍可在令牌列表中查看/复制。
       </div>
       <el-input :model-value="rotatePlain" readonly class="mono">
         <template #append>

@@ -1,34 +1,32 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { Bell, Moon, Sunny } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
+import { applyTheme, getTheme, type Theme } from '@/utils/theme'
 import UserPanel from '@/components/UserPanel.vue'
 import { listDevAnnouncements, type DevAnnouncement } from '@/api/dev'
-import {
-  Odometer,
-  Key,
-  Cpu,
-  Tickets,
-  Bell,
-} from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
-// 开发者端菜单（对齐已确认原型：统计 / 令牌 / 模型（只读）/ 账单）
-// 会话页在 V2 下线（Spec §1.2），菜单摘除，路由保留 redirect 兜底老书签。
-// 公告不占菜单：按 Spec P13「无公告 → 不显示入口」，改成顶栏铃铛（有公告才出现），
-// 否则会出现一个永远空着的菜单项，运营以为坏了。
+// 与管理端一致的主题切换（暗色默认；选择持久化）
+const theme = ref<Theme>(getTheme())
+function toggleTheme() {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+  applyTheme(theme.value)
+}
+
+// 开发者端菜单：统计 / 令牌 / 模型（只读）/ 账单；公告走顶栏铃铛入口
 const menus = [
-  { path: '/dev/dashboard', title: '统计', icon: Odometer },
-  { path: '/dev/tokens', title: '令牌', icon: Key },
-  { path: '/dev/models', title: '模型', icon: Cpu },
-  { path: '/dev/billings', title: '账单', icon: Tickets },
+  { path: '/dev/dashboard', title: '统计' },
+  { path: '/dev/tokens', title: '令牌' },
+  { path: '/dev/models', title: '模型' },
+  { path: '/dev/billings', title: '账单' },
 ]
 
-// ===== 顶栏公告铃铛（P13 开发者端阅读入口）=====
-// 只发一个 GET；失败静默——公告是辅助信息，不该因为接口抖动在顶栏弹红条。
+// ===== 顶栏公告铃铛（有公告才显示入口）=====
 const SEEN_KEY = 'lingshu.dev.announceSeenAt'
 const announcements = ref<DevAnnouncement[]>([])
 const seenAt = ref<number>(Number(localStorage.getItem(SEEN_KEY) || 0))
@@ -51,7 +49,6 @@ async function loadAnnouncements() {
 }
 
 function openAnnouncements() {
-  // 点开即视为已读（本地时间水位线；不落库，纯前端体验层）
   seenAt.value = Date.now()
   localStorage.setItem(SEEN_KEY, String(seenAt.value))
   router.push('/dev/announcements')
@@ -59,10 +56,9 @@ function openAnnouncements() {
 
 function activeMenu() {
   const p = route.path
-  if (p.startsWith('/dev/tokens')) return '/dev/tokens'
-  if (p.startsWith('/dev/models')) return '/dev/models'
-  // Auto 模型族已下线（老书签由路由 redirect 兜底到模型列表），无需再映射高亮
-  if (p.startsWith('/dev/billings')) return '/dev/billings'
+  for (const m of menus) {
+    if (p === m.path || p.startsWith(m.path + '/')) return m.path
+  }
   return p
 }
 
@@ -71,211 +67,267 @@ onMounted(() => {
   void loadAnnouncements()
 })
 
-// 子页（新建/编辑/详情）时，当前页标题可作为「返回父列表」的链接
-const crumbBack = computed(() => {
-  const parent = activeMenu()
-  if (route.path !== parent && parent.startsWith('/dev/')) return parent
-  return ''
+// 面包屑：父级名称可点击返回，当前页为不可点击末级
+const extraParents = [{ path: '/dev/announcements', title: '公告' }]
+const crumbParent = computed(() => {
+  const p = route.path
+  const all = [...menus, ...extraParents]
+  return (
+    all
+      .filter((m) => p === m.path || p.startsWith(m.path + '/'))
+      .sort((a, b) => b.path.length - a.path.length)[0] || null
+  )
+})
+const crumbCurrent = computed(() => String(route.meta.title || crumbParent.value?.title || ''))
+const crumbs = computed(() => {
+  const out: { label: string; to?: string }[] = [{ label: '首页', to: '/dev/dashboard' }]
+  const parent = crumbParent.value
+  if (parent && route.path !== parent.path) out.push({ label: parent.title, to: parent.path })
+  if (crumbCurrent.value) out.push({ label: crumbCurrent.value })
+  return out
 })
 </script>
 
 <template>
-  <el-container class="layout">
-    <el-aside width="160px" class="aside">
-      <div class="logo">
-        <span class="logo-text">
-          <span class="logo-title">AI网关</span>
-          <span class="logo-sub">AI Gateway</span>
-        </span>
+  <div class="layout">
+    <aside class="side">
+      <div class="brand">
+        <img class="brand-lockup" src="/brand/lockup.svg" alt="灵枢" />
       </div>
+      <nav class="nav" aria-label="开发端导航">
+        <router-link
+          v-for="m in menus"
+          :key="m.path"
+          :to="m.path"
+          class="it"
+          :class="{ on: activeMenu() === m.path }"
+          :aria-current="activeMenu() === m.path ? 'page' : undefined"
+        >{{ m.title }}</router-link>
+      </nav>
+      <div class="side-foot">灵枢 · v0.17.0</div>
+    </aside>
 
-      <div class="menu-wrap">
-        <el-menu :default-active="activeMenu()" router class="menu">
-          <el-menu-item v-for="m in menus" :key="m.path" :index="m.path">
-            <el-icon><component :is="m.icon" /></el-icon>
-            <span>{{ m.title }}</span>
-          </el-menu-item>
-        </el-menu>
-      </div>
-    </el-aside>
-
-    <el-container class="body">
-      <el-header class="header">
-        <div class="crumb">
-          <span class="crumb-home crumb-link" @click="router.push('/dev/dashboard')">首页</span>
-          <span class="crumb-sep">/</span>
-          <span v-if="crumbBack" class="crumb-cur crumb-link" @click="router.push(crumbBack)">{{ route.meta.title || '' }}</span>
-          <span v-else class="crumb-cur">{{ route.meta.title || '' }}</span>
-        </div>
-        <div class="user-box">
-          <el-badge
-            v-if="announcements.length"
-            :value="unread"
-            :hidden="unread === 0"
-            class="notice-badge"
-          >
-            <button class="notice-btn" title="公告" aria-label="公告" @click="openAnnouncements">
-              <el-icon><Bell /></el-icon>
-            </button>
-          </el-badge>
-          <UserPanel />
-        </div>
-      </el-header>
-      <el-main class="main">
+    <div class="main">
+      <header class="top">
+        <nav class="crumb" aria-label="面包屑">
+          <template v-for="(c, i) in crumbs" :key="c.label + i">
+            <span v-if="i > 0" class="sep" aria-hidden="true">/</span>
+            <router-link v-if="c.to" :to="c.to" class="crumb-link">{{ c.label }}</router-link>
+            <span v-else class="cur" aria-current="page">{{ c.label }}</span>
+          </template>
+        </nav>
+        <div class="sp" />
+        <el-badge v-if="announcements.length" :value="unread" :hidden="unread === 0" class="notice-badge">
+          <button class="theme-toggle notice-btn" type="button" title="公告" aria-label="公告" @click="openAnnouncements">
+            <el-icon><Bell /></el-icon>
+          </button>
+        </el-badge>
+        <button
+          class="theme-toggle"
+          type="button"
+          :title="theme === 'dark' ? '切换到亮色' : '切换到暗色'"
+          :aria-label="theme === 'dark' ? '切换到亮色' : '切换到暗色'"
+          @click="toggleTheme"
+        >
+          <el-icon><Sunny v-if="theme === 'dark'" /><Moon v-else /></el-icon>
+        </button>
+        <UserPanel />
+      </header>
+      <main class="body">
         <router-view />
-      </el-main>
-    </el-container>
-  </el-container>
+      </main>
+    </div>
+  </div>
 </template>
 
 <style scoped>
 .layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---------- 侧栏（与管理端一致） ---------- */
+.side {
+  width: 196px;
+  flex: none;
+  border-right: 1px solid var(--line);
+  background: var(--bg-2);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
   height: 100vh;
 }
-
-/* ===== 侧边栏 ===== */
-.aside {
-  background: linear-gradient(180deg, #171c3b 0%, #10142b 100%);
-  display: flex;
-  flex-direction: column;
-}
-
-.logo {
-  height: 48px;
+.brand {
   display: flex;
   align-items: center;
-  padding: 0 14px;
-  flex-shrink: 0;
+  padding: 16px 16px 14px;
 }
-
-.logo-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
+.brand img {
+  width: 112px;
+  height: auto;
+  display: block;
 }
-
-.logo-title {
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-}
-
-.logo-sub {
-  color: rgba(255, 255, 255, 0.45);
-  font-size: 10px;
-  letter-spacing: 0.6px;
-}
-
-.menu-wrap {
+.nav {
+  padding: 4px 10px;
+  overflow: auto;
   flex: 1;
-  overflow-y: auto;
-  padding: 6px 8px;
 }
-
-.menu {
-  background: transparent;
-  border-right: none;
-  --el-menu-bg-color: transparent;
-  --el-menu-text-color: rgba(255, 255, 255, 0.62);
-  --el-menu-hover-text-color: #fff;
-  --el-menu-active-color: #fff;
-  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.07);
-  --el-menu-item-height: 38px;
-  --el-menu-base-level-padding: 12px;
-}
-
-.menu :deep(.el-menu-item) {
-  border-radius: 8px;
-  margin-bottom: 2px;
-  font-size: 14px;
-  padding-right: 12px;
-}
-
-.menu :deep(.el-menu-item.is-active) {
-  background: linear-gradient(90deg, rgba(99, 102, 241, 0.95), rgba(139, 92, 246, 0.75));
-  color: #fff;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
-}
-
-.body {
-  background: var(--color-bg);
-}
-
-.header {
-  background: var(--color-surface);
+.it {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--color-border);
-  height: 64px;
-  padding: 0 24px;
+  height: 36px;
+  padding: 0 9px 0 12px;
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  margin-bottom: 2px;
+  border: 1px solid transparent;
+  position: relative;
+}
+.it:hover {
+  background: var(--nav-hover);
+  color: var(--ink);
+  text-decoration: none;
+}
+.it.on {
+  background: var(--nav-active-bg);
+  border-color: var(--nav-active-border);
+  color: var(--nav-active-text);
+}
+.it.on::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--acc-2);
+}
+.side-foot {
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-3);
 }
 
+/* ---------- 主区 ---------- */
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 22px;
+  border-bottom: 1px solid var(--line);
+  background: var(--top-bg);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
 .crumb {
   font-size: 13px;
-  color: var(--color-text-secondary);
+  color: var(--ink-3);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  flex-wrap: wrap;
 }
-
-.crumb-home {
-  color: var(--color-text-tertiary);
-}
-
 .crumb-link {
+  color: var(--ink-2);
   cursor: pointer;
-  border-radius: 6px;
-  padding: 2px 6px;
-  transition: background 0.15s, color 0.15s;
+  border-radius: 4px;
 }
-
 .crumb-link:hover {
-  background: var(--color-fill, #f6f7fa);
-  color: var(--brand-primary, #5a5ce8);
+  color: var(--ink);
+  text-decoration: none;
 }
-
-.crumb-sep {
-  color: var(--color-border-dark, #d0d3da);
+.crumb .cur {
+  color: var(--ink);
 }
-
-.crumb-cur {
-  color: var(--color-text);
-  font-weight: 600;
+.crumb .sep {
+  color: var(--ink-4);
 }
-
-.user-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.sp {
+  flex: 1;
 }
-
-/* 顶栏公告铃铛：只在有公告时出现（Spec P13「无公告不显示入口」） */
-.notice-badge {
-  line-height: 1;
-}
-.notice-btn {
+.theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-2);
   cursor: pointer;
-  padding: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.notice-btn:hover {
-  color: var(--color-primary);
-  border-color: var(--color-primary);
+.theme-toggle:hover {
+  background: var(--nav-hover);
+  color: var(--ink);
+  border-color: var(--line-2);
+}
+.notice-badge {
+  line-height: 1;
+}
+.body {
+  padding: 20px clamp(16px, 2.2vw, 40px) 40px;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
 }
 
-.main {
-  padding: 0;
-  overflow: auto;
+@media (max-width: 960px) {
+  .layout {
+    flex-direction: column;
+  }
+  .side {
+    width: 100%;
+    height: auto;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    padding: 10px 12px;
+  }
+  .brand img {
+    width: 84px;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .side-foot {
+    display: none;
+  }
+  .it {
+    height: 32px;
+    padding: 0 12px;
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+  .it.on::before {
+    display: none;
+  }
+  .top {
+    padding: 10px 12px;
+  }
+  .body {
+    padding: 16px 14px 32px;
+  }
 }
 </style>

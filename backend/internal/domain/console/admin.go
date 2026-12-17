@@ -39,6 +39,7 @@ type Admin struct {
 	callLogs       callLogReader                                                    // 调用日志只读查询（经 SetCallLogStore 注入；nil=未装配）
 	models         externalModelSource                                              // 对外模型只读枚举（经 SetModelSource 注入；nil=列表为空）
 	rProvider      costRProvider                                                    // 积分换算系数 R 来源（经 SetCostRProvider 注入；nil=未装配时成本曲线回退默认 10000）
+	magpieAvailable bool                                                             // 代理侧是否已接入（按 magpie.base_url 是否配置判断；经 SetMagpieAvailable 注入）
 }
 
 // externalModelSource 对外模型只读枚举（model.Service 满足）。
@@ -85,6 +86,10 @@ func (h *Admin) SetModelSource(s externalModelSource) { h.models = s }
 // SetCostRProvider 注入积分换算系数 R 的来源（billing.ConfigProvider 满足）。成本曲线按「÷R」把
 // Σ(token×费率) 换算为积分；nil=未装配时回退默认 10000（billing.r 默认值）。
 func (h *Admin) SetCostRProvider(p costRProvider) { h.rProvider = p }
+
+// SetMagpieAvailable 注入代理侧可用性（装配层按 magpie.base_url 是否配置传入）。
+// 前端首屏据此决定是否展示管理台入口，不再靠点击签发接口 503 探测。
+func (h *Admin) SetMagpieAvailable(v bool) { h.magpieAvailable = v }
 
 // attachCallLog 查 call_logs 并填充账单详情（未装配/无记录时为 nil）。
 func (h *Admin) attachCallLog(ctx context.Context, bid string) *CallLogView {
@@ -137,6 +142,13 @@ type billingListItem struct {
 	RequestID string `json:"RequestID,omitempty"`
 	// Attempts 该请求共产生的账单条数（列表已按 request_id 归并成一行；>1 表示发生过候选/上游重试）。
 	Attempts int `json:"Attempts,omitempty"`
+	// V2 归因 / 成本来源（admin 列表展示；由 fillAttribution 批量补齐）。
+	UpstreamProvider string `json:"UpstreamProvider"`
+	UpstreamAccount  string `json:"UpstreamAccount"`
+	UpstreamProtocol string `json:"UpstreamProtocol"`
+	UpstreamModel    string `json:"UpstreamModel"`
+	LedgerEntryID    string `json:"LedgerEntryID"`
+	CostSource       string `json:"CostSource"`
 }
 
 func toListItem(rec *billing.Record) billingListItem {
@@ -177,6 +189,36 @@ func buildBillingsFilter(q url.Values) (billing.RecordFilter, error) {
 		RequestID:   q.Get("RequestID"),
 		// 列表默认按 request_id 归并（一次请求一行）；Group=0 时退回逐条展示（用于展开子记录）。
 		GroupByRequest: q.Get("Group") != "0",
+		// 成本来源 / 上游归因过滤（Pnl 跳转 /admin/billings?cost_source=none 同口径）。
+		CostSource:       strings.ToLower(ledgerParam(q, "CostSource", "cost_source")),
+		UpstreamProvider: ledgerParam(q, "UpstreamProvider", "upstream_provider"),
+		UpstreamAccount:  ledgerParam(q, "UpstreamAccount", "upstream_account"),
+		UpstreamProtocol: ledgerParam(q, "UpstreamProtocol", "upstream_protocol"),
+		UpstreamModel:    ledgerParam(q, "UpstreamModel", "upstream_model"),
+	}
+	if f.CostSource != "" {
+		valid := false
+		for _, s := range billing.CostSources() {
+			if f.CostSource == s {
+				valid = true
+				break
+			}
+		}
+		if !valid {
+			return f, errors.New("CostSource 只支持 ledger/amortized/none")
+		}
+	}
+	if raw := ledgerParam(q, "HasLedger", "has_ledger"); raw != "" {
+		switch strings.ToLower(raw) {
+		case "true", "1", "yes":
+			v := true
+			f.HasLedger = &v
+		case "false", "0", "no":
+			v := false
+			f.HasLedger = &v
+		default:
+			return f, errors.New("HasLedger 只支持 true/false")
+		}
 	}
 	if v := q.Get("UserID"); v != "" {
 		id, err := strconv.ParseInt(v, 10, 64)
@@ -237,8 +279,89 @@ func (h *Admin) HandleListBillings(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(list) > 0 {
 		h.decorateList(r.Context(), list, records)
+		h.fillAttribution(r.Context(), list)
 	}
 	resp.OK(w, r, map[string]any{"List": list, "Total": total, "Page": f.Page, "Size": f.Size})
+}
+
+// fillAttribution 批量补齐账单列表的 V2 归因/成本来源列（一次查询，避免 N+1）。
+// 只用于管理端列表：开发者端 DTO 不返回成本侧字段。
+func (h *Admin) fillAttribution(ctx context.Context, list []billingListItem) {
+	if h.db == nil || len(list) == 0 {
+		return
+	}
+	seen := make(map[string]struct{}, len(list))
+	ids := make([]string, 0, len(list))
+	for i := range list {
+		bid := list[i].BillingID
+		if bid == "" {
+			continue
+		}
+		if _, ok := seen[bid]; ok {
+			continue
+		}
+		seen[bid] = struct{}{}
+		ids = append(ids, bid)
+	}
+	if len(ids) == 0 {
+		return
+	}
+	marks := make([]string, len(ids))
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		marks[i] = "$" + strconv.Itoa(i+1)
+		args[i] = id
+	}
+	rows, err := h.db.QueryContext(ctx,
+		`SELECT billing_id,
+		        COALESCE(upstream_provider,''), COALESCE(upstream_account,''),
+		        COALESCE(upstream_protocol,''), COALESCE(upstream_model,''),
+		        COALESCE(ledger_entry_id,''), COALESCE(cost_source,'')
+		   FROM billing_records
+		  WHERE billing_id IN (`+strings.Join(marks, ",")+`)`, args...)
+	if err != nil {
+		return
+	}
+	defer rows.Close()
+	type attr struct {
+		provider, account, protocol, model, ledgerID, costSource string
+	}
+	byID := make(map[string]attr, len(ids))
+	for rows.Next() {
+		var bid string
+		var a attr
+		if err := rows.Scan(&bid, &a.provider, &a.account, &a.protocol, &a.model, &a.ledgerID, &a.costSource); err != nil {
+			continue
+		}
+		byID[bid] = a
+	}
+	for i := range list {
+		if a, ok := byID[list[i].BillingID]; ok {
+			list[i].UpstreamProvider = a.provider
+			list[i].UpstreamAccount = a.account
+			list[i].UpstreamProtocol = a.protocol
+			list[i].UpstreamModel = a.model
+			list[i].LedgerEntryID = a.ledgerID
+			list[i].CostSource = a.costSource
+		}
+	}
+}
+
+// billingAttribution 查询单条账单的归因/成本来源（详情展示用；失败时返回空值不影响主流程）。
+func (h *Admin) billingAttribution(ctx context.Context, billingID string) (provider, account, protocol, model, ledgerID, costSource string) {
+	if h.db == nil || billingID == "" {
+		return
+	}
+	err := h.db.QueryRowContext(ctx,
+		`SELECT COALESCE(upstream_provider,''), COALESCE(upstream_account,''),
+		        COALESCE(upstream_protocol,''), COALESCE(upstream_model,''),
+		        COALESCE(ledger_entry_id,''), COALESCE(cost_source,'')
+		   FROM billing_records WHERE billing_id = $1`, billingID).
+		Scan(&provider, &account, &protocol, &model, &ledgerID, &costSource)
+	if err != nil {
+		return "", "", "", "", "", ""
+	}
+	return
 }
 
 // HandleBillingsStats GET /api/v1/admin/billings/stats 账单筛选聚合统计（总积分/token/耗时合计，
@@ -466,19 +589,26 @@ func (h *Admin) HandleGetBilling(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	steps, routeDiff := buildBreakdown(rec)
+	provider, account, protocol, model, ledgerID, costSource := h.billingAttribution(r.Context(), rec.BillingID)
 	detail := BillingDetail{
-		BillingID:       rec.BillingID,
-		CallTime:        rec.CallTime.Format(time.RFC3339),
-		Model:           rec.ExternalModel,
-		AutoModelName:   rec.AutoModelName,
-		PricingMode:     rec.PricingMode,
-		CreditsConsumed: decimalx.Round5(rec.CreditsConsumed),
-		Status:          rec.Status,
-		Steps:           steps,
-		RouteDiff:       routeDiff,
-		InternalModelID: rec.InternalModelID,
-		ChannelName:     h.channelNameByKeyID(r.Context(), rec.ChannelKeyID),
-		CallLog:         h.attachCallLog(r.Context(), rec.BillingID),
+		BillingID:        rec.BillingID,
+		CallTime:         rec.CallTime.Format(time.RFC3339),
+		Model:            rec.ExternalModel,
+		AutoModelName:    rec.AutoModelName,
+		PricingMode:      rec.PricingMode,
+		CreditsConsumed:  decimalx.Round5(rec.CreditsConsumed),
+		Status:           rec.Status,
+		Steps:            steps,
+		RouteDiff:        routeDiff,
+		InternalModelID:  rec.InternalModelID,
+		ChannelName:      h.channelNameByKeyID(r.Context(), rec.ChannelKeyID),
+		UpstreamProvider: provider,
+		UpstreamAccount:  account,
+		UpstreamProtocol: protocol,
+		UpstreamModel:    model,
+		LedgerEntryID:    ledgerID,
+		CostSource:       costSource,
+		CallLog:          h.attachCallLog(r.Context(), rec.BillingID),
 	}
 	resp.OK(w, r, detail)
 }
@@ -568,7 +698,8 @@ func (h *Admin) HandleGetSystemConfig(w http.ResponseWriter, r *http.Request) {
 	}
 	billingRaw, _ := json.Marshal(billingMap)
 	resp.OK(w, r, map[string]json.RawMessage{
-		"Billing": billingRaw,
+		"Billing":         billingRaw,
+		"MagpieAvailable": mustJSON(h.magpieAvailable),
 	})
 }
 

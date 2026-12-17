@@ -389,7 +389,7 @@ const C = {
 const axisCommon = {
   axisLine: { lineStyle: { color: C.grid } },
   axisTick: { show: false },
-  axisLabel: { color: C.sub, fontSize: 11 },
+  axisLabel: { color: C.sub, fontSize: 12 },
 }
 const tooltipCommon = {
   backgroundColor: 'rgba(255,255,255,0.96)',
@@ -415,7 +415,7 @@ const kpiWindow = computed(() => {
   const fromMs = Date.parse(k?.WindowFrom || '')
   const toMs = Date.parse(k?.WindowTo || '')
   if (!Number.isFinite(fromMs) || !Number.isFinite(toMs) || toMs <= fromMs) {
-    return { label: rangeText.value, tip: `窗口 = ${rangeText.value}（等待后端回传窗口）` }
+    return { label: rangeText.value, tip: `窗口 = ${rangeText.value}` }
   }
   const hours = Math.max(1, Math.round((toMs - fromMs) / 3600000))
   const span = hours >= 48 ? `${Math.round(hours / 24)} 天` : `${hours} 小时`
@@ -513,8 +513,6 @@ interface MiniStat {
   value: string
   tone?: 'ok' | 'info'
   tip?: string
-  // 后端尚未提供的指标：如实标「待后端」，不自己造数
-  pending?: boolean
 }
 
 const miniStats = computed<MiniStat[]>(() => {
@@ -553,13 +551,11 @@ const miniStats = computed<MiniStat[]>(() => {
       // 兼容期（响应里还没有 RangeUsers）UsersTotal 仍是范围口径、会偏大 → 先占位，
       // #69 合入后同一次响应带上 RangeUsers，本项自动切到真实值（开关式防御，不写死）。
       label: '请求中用户',
-      // 新口径且 UsersTotal 有值才显示数字；老口径（无 RangeUsers）或字段缺失/null → 「—」
       value: inflightUsers.value === null ? '—' : fmtInt(inflightUsers.value),
-      pending: !hasRangeUsers.value,
       tip: !hasRangeUsers.value
-        ? '当前响应里还没有 RangeUsers（#69 未合入），UsersTotal 仍是「所选范围内有请求的用户数」，会偏大；先占位，合入后自动显示真实值'
+        ? '当前范围统计暂不提供「请求中用户」口径，按 — 显示'
         : inflightUsers.value === null
-          ? '后端这次没返回 UsersTotal（字段缺失或为 null），按 — 显示，不猜数'
+          ? '本次统计没有返回请求中用户数，按 — 显示'
           : '有进行中会话的用户数（只算此刻 Inflight>0 的会话涉及的用户）。与下方「范围内活跃用户」是两套口径，不要互相换算',
     },
   ]
@@ -615,14 +611,14 @@ const trendOption = computed<EChartsCoreOption>(() => ({
     boundaryGap: false,
     data: HOUR_SLOTS,
     ...axisCommon,
-    axisLabel: { color: C.sub, fontSize: 11, interval: 3 },
+    axisLabel: { color: C.sub, fontSize: 12, interval: 3 },
   },
   yAxis: {
     type: 'value',
     name: trendMetricName.value,
-    nameTextStyle: { color: C.sub, fontSize: 11, align: 'left' },
+    nameTextStyle: { color: C.sub, fontSize: 12, align: 'left' },
     splitLine: { lineStyle: { color: C.grid } },
-    axisLabel: { color: C.sub, fontSize: 11, formatter: (v: number) => fmtCompact(v) },
+    axisLabel: { color: C.sub, fontSize: 12, formatter: (v: number) => fmtCompact(v) },
   },
   series: trendSeries.value.map((s, i) => {
     const byHour = new Map(s.points.map((p) => [p.HourOfDay, p]))
@@ -647,7 +643,7 @@ const trendNote = computed(() => {
   const parts: string[] = []
   parts.push(`数据粒度：${effectiveGranularity.value === 'hour' ? '按小时' : '按天'}`)
   if (effectiveGranularity.value === 'day') {
-    parts.push('四日对比仍是近 4 天 × 小时桶（Compare 接口口径），与筛选粒度解耦')
+    parts.push('四日对比按近 4 天 × 小时桶统计，与筛选粒度解耦')
   }
   parts.push('缺小时断线，不补 0')
   return parts.join(' · ')
@@ -946,7 +942,7 @@ const compositionOption = computed<EChartsCoreOption>(() => {
       trigger: 'item',
       formatter: (p: any) => `${p.name}<br/>${fmtInt(p.value)} (${p.percent}%)`,
     },
-    legend: { bottom: 0, icon: 'circle', itemWidth: 8, textStyle: { color: C.sub, fontSize: 11 } },
+    legend: { bottom: 0, icon: 'circle', itemWidth: 8, textStyle: { color: C.sub, fontSize: 12 } },
     series: [
       {
         type: 'pie',
@@ -983,13 +979,13 @@ function hbarOption(
     xAxis: {
       type: 'value',
       splitLine: { lineStyle: { color: C.grid } },
-      axisLabel: { color: C.sub, fontSize: 11, formatter: (v: number) => fmtCompact(v) },
+      axisLabel: { color: C.sub, fontSize: 12, formatter: (v: number) => fmtCompact(v) },
     },
     yAxis: {
       type: 'category',
       data: rows.map((i) => (i.SubLabel ? `${i.Label} · ${i.SubLabel}` : i.Label)),
       ...axisCommon,
-      axisLabel: { color: C.text, fontSize: 11, width: 120, overflow: 'truncate' },
+      axisLabel: { color: C.text, fontSize: 12, width: 120, overflow: 'truncate' },
     },
     series: [
       {
@@ -1066,18 +1062,15 @@ const modeLabel = (m: string) =>
         <div v-for="m in miniStats" :key="m.label" class="mini-card">
           <span class="mini-label">{{ m.label }}</span>
           <el-tooltip v-if="m.tip" :content="m.tip" placement="top" :show-after="150">
-            <span class="mini-value" :data-tone="m.tone" :data-pending="m.pending">
+            <span class="mini-value" :data-tone="m.tone">
               {{ m.value }}
-              <em v-if="m.pending" class="mini-pending">待后端合入</em>
             </span>
           </el-tooltip>
           <span v-else class="mini-value" :data-tone="m.tone">{{ m.value }}</span>
         </div>
       </div>
 
-      <!-- ②+' 成本与毛利（P01）：只有管理端看得到。
-           后端现状：/stats/dashboard 不返回 Revenue/Cost/MarginPct（M1 未改造），
-           所以这里**不推断、不用消费积分冒充成本**，改为如实说明并指路盈亏页。 -->
+      <!-- ②+' 成本与毛利：只有管理端看得到；不拿消费积分冒充成本，成本真源在盈亏页。 -->
       <div v-if="isAdmin" class="cost-strip">
         <template v-if="costBlock">
           <div class="cost-item">
@@ -1099,11 +1092,19 @@ const modeLabel = (m: string) =>
         </template>
         <template v-else>
           <span class="cost-note">
-            成本/毛利不在本页：统计接口当前只返回收入侧（消费积分），成本真源在盈亏页
-            （账本实付 + 订阅摊销）。这里不拿消费积分反推成本。
+            成本/毛利不在本页：成本真源在盈亏页（账本实付 + 订阅摊销），这里不拿消费积分反推成本。
           </span>
-          <el-button size="small" text type="primary" @click="$router.push('/admin/pnl')">去盈亏页</el-button>
         </template>
+        <div class="cost-actions">
+          <el-button
+            v-if="costBlock?.Uncosted"
+            size="small"
+            text
+            type="primary"
+            @click="$router.push('/admin/billings?cost_source=none')"
+          >看无成本口径账单</el-button>
+          <el-button size="small" text type="primary" @click="$router.push('/admin/pnl')">去盈亏页</el-button>
+        </div>
       </div>
 
       <!-- ③ 两张图：四日对比趋势 + 模型广场 -->
@@ -1523,7 +1524,7 @@ const modeLabel = (m: string) =>
 }
 .win-tag {
   margin-left: auto;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 9px;
   border-radius: 999px;
@@ -1619,6 +1620,12 @@ const modeLabel = (m: string) =>
   flex: 1;
   min-width: 240px;
 }
+.cost-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
 .mini-card {
   display: flex;
   align-items: center;
@@ -1646,22 +1653,6 @@ const modeLabel = (m: string) =>
 }
 .mini-value[data-tone='ok'] { color: var(--color-success); }
 .mini-value[data-tone='info'] { color: #0284c7; }
-/* 后端未提供的指标：值位显示 — + 「待后端」小标，不自己造数 */
-.mini-value[data-pending='true'] {
-  color: var(--color-text-tertiary);
-  font-weight: 600;
-}
-.mini-pending {
-  margin-left: 6px;
-  font-style: normal;
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--chip-bg);
-  color: var(--ink-2);
-}
 .unmatched-note {
   display: inline-block;
   color: var(--color-text-tertiary);
@@ -1704,7 +1695,7 @@ const modeLabel = (m: string) =>
 }
 .win-chip,
 .gran-chip {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 9px;
   border-radius: 999px;
@@ -1759,7 +1750,7 @@ const modeLabel = (m: string) =>
   white-space: nowrap;
 }
 .model-state {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
@@ -1791,7 +1782,7 @@ const modeLabel = (m: string) =>
   margin-left: 5px;
   font-style: normal;
   font-weight: 500;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 .copy-btn {
@@ -1802,7 +1793,7 @@ const modeLabel = (m: string) =>
   border-radius: 4px;
   background: var(--brand-primary-soft);
   color: var(--brand-primary);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1;
   cursor: pointer;
   vertical-align: 1px;
@@ -1814,20 +1805,20 @@ const modeLabel = (m: string) =>
   gap: 12px;
   flex-wrap: wrap;
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 .link-btn {
   border: none;
   background: transparent;
   padding: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--brand-primary);
   cursor: pointer;
   text-decoration: underline;
 }
 .trunc-note {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
   margin-top: 8px;
 }
@@ -1867,7 +1858,7 @@ const modeLabel = (m: string) =>
   flex-wrap: wrap;
 }
 .live-err {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-danger);
 }
 .live-card {
@@ -1916,7 +1907,7 @@ const modeLabel = (m: string) =>
   color: var(--tone-warn-fg);
 }
 .live-fade-note {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--color-text-tertiary);
   margin-bottom: 8px;
@@ -1939,7 +1930,7 @@ const modeLabel = (m: string) =>
 }
 .xcard-badge {
   margin-left: auto;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
@@ -1968,7 +1959,7 @@ const modeLabel = (m: string) =>
 }
 .xstat i {
   font-style: normal;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
   white-space: nowrap;
 }
@@ -1985,12 +1976,12 @@ const modeLabel = (m: string) =>
 }
 .xcard-spark { margin-left: 0; }
 .xcard-foot {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
 }
 /* 整组共享的表头说明（日序列区间等），避免每张卡重复同一行 */
 .grid-caption {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-tertiary);
   margin-bottom: 8px;
 }
@@ -2018,12 +2009,12 @@ const modeLabel = (m: string) =>
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   flex-shrink: 0;
 }
 .model-chip {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 1px 8px;
   border-radius: 999px;
@@ -2047,7 +2038,7 @@ const modeLabel = (m: string) =>
 }
 .pending-note {
   margin: 8px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--color-text-tertiary);
 }

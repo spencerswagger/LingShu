@@ -60,7 +60,7 @@ function copy(text: string) {
 
 <template>
   <div class="rp">
-    <div v-if="!p" class="rp-empty">未记录请求参数快照（该请求可能早于快照功能上线，或快照生成失败）</div>
+    <div v-if="!p" class="rp-empty">未记录请求参数快照（该请求可能早于快照记录，或快照生成失败）</div>
     <template v-else>
       <!-- 裁剪警示：over_budget 最严重，单独一条；omitted/dropped 列出具体字段名 -->
       <el-alert
@@ -251,7 +251,7 @@ function copy(text: string) {
   flex-shrink: 0;
   border-radius: 4px;
   padding: 1px 6px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .rp-clip-tag.is-omitted {
@@ -393,7 +393,7 @@ function copy(text: string) {
 }
 .rp-copy {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--brand-primary);
   cursor: pointer;
 }
