@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
     </div>
     <div class="fb-actions">
       <slot name="actions" />
-      <el-tooltip content="重置筛选" placement="top" :show-after="200">
+      <el-tooltip content="重置筛选" placement="top" :show-after="200" :trigger-keys="[]">
         <button
           type="button"
           class="icon-action op-icon"
@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
           <el-icon><Delete /></el-icon>
         </button>
       </el-tooltip>
-      <el-tooltip content="刷新" placement="top" :show-after="200">
+      <el-tooltip content="刷新" placement="top" :show-after="200" :trigger-keys="[]">
         <button type="button" class="icon-action op-icon" aria-label="刷新" title="刷新" @click="emit('refresh')">
           <el-icon :class="{ spinning: loading }"><Refresh /></el-icon>
         </button>

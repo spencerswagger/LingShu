@@ -264,7 +264,10 @@ export function normalizeReconcile(raw: Record<string, unknown>): ReconcileView 
       DeviationRate: numOrNull(pick(w, 'DeviationRate', 'deviation_rate')),
       ScrollOffset: num(pick(w, 'ScrollOffset', 'scroll_offset')),
       CheckedAt: str(pick(w, 'CheckedAt', 'checked_at')),
-      SkipReason: str(pick(w, 'SkipReason', 'skip_reason')) || str(pick(obj(pick(w, 'Detail', 'detail')), 'skip_reason')),
+      SkipReason:
+        str(pick(w, 'SkipReason', 'skip_reason')) ||
+        str(pick(obj(pick(w, 'Detail', 'detail')), 'skip_reason')) ||
+        str(pick(obj(pick(w, 'Detail', 'detail')), 'reason')),
       Detail: obj(pick(w, 'Detail', 'detail')),
     }
   })

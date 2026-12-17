@@ -2,7 +2,7 @@
 // 拓扑画布（V3 只读）：账号 → 供应商（卡内模型）→ 路由组/Auto（对外可调用）。
 // 右列就是可调用的路由组（客户端直接请求组名）；不再有单独的「对外模型」节点，
 // 组节点上显示售价（灵枢 external_models 绑定到组 ref 的定价）。
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { VueFlow, Handle, Position, type Node, type Edge } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import { Controls } from '@vue-flow/controls'
@@ -152,10 +152,39 @@ const graph = computed<{ nodes: Node[]; edges: Edge[] }>(() => {
 function pick(kind: string, ref: string, data: Record<string, unknown>) {
   emit('select', { kind, ref, data })
 }
+
+// VueFlow <Controls /> 默认按钮只有图标、没有可访问名称：挂载后补 aria-label/title。
+const wrapRef = ref<HTMLElement | null>(null)
+let controlsObserver: MutationObserver | null = null
+const CONTROL_LABELS: Record<string, string> = {
+  'vue-flow__controls-zoomin': '放大画布',
+  'vue-flow__controls-zoomout': '缩小画布',
+  'vue-flow__controls-fitview': '适应视图',
+  'vue-flow__controls-interactive': '锁定或解锁交互',
+}
+function tagControls() {
+  const root = wrapRef.value
+  if (!root) return
+  for (const [cls, label] of Object.entries(CONTROL_LABELS)) {
+    const btn = root.querySelector<HTMLElement>(`.${cls}`)
+    if (!btn) continue
+    if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label)
+    if (btn.getAttribute('title') !== label) btn.setAttribute('title', label)
+  }
+}
+onMounted(() => {
+  tagControls()
+  void nextTick(tagControls)
+  if (wrapRef.value) {
+    controlsObserver = new MutationObserver(() => tagControls())
+    controlsObserver.observe(wrapRef.value, { childList: true, subtree: true })
+  }
+})
+onBeforeUnmount(() => controlsObserver?.disconnect())
 </script>
 
 <template>
-  <div class="canvas-wrap">
+  <div ref="wrapRef" class="canvas-wrap">
     <VueFlow :nodes="graph.nodes" :edges="graph.edges" :min-zoom="0.2" :max-zoom="1.5"
       :elements-selectable="true" fit-view-on-init class="canvas">
       <Background pattern-color="currentColor" :gap="22" :size="1" />

@@ -23,6 +23,15 @@ const { state: topoState, data, error: topoError, load: loadTopology } = useV2Lo
 const gw = ref<GatewayView | null>(null)
 const gwState = ref<'loading' | 'live' | 'empty' | 'pending' | 'error'>('loading')
 const gwError = ref<{ message: string; requestId: string }>({ message: '', requestId: '' })
+// 网关错误可能包含内部候选地址（http://... / 主机:端口），页面只展示运营可读文案
+function sanitizeGatewayError(msg?: string): string {
+  const s = (msg || '').trim()
+  if (!s) return '网关视图加载失败，请稍后重试。'
+  if (/https?:\/\//i.test(s) || /全部候选/.test(s)) {
+    return '网关视图暂不可用，请检查代理侧服务与网络配置后重试。'
+  }
+  return s
+}
 async function loadGateway() {
   gwState.value = 'loading'
   gwError.value = { message: '', requestId: '' }
@@ -42,11 +51,17 @@ async function loadGateway() {
       gwState.value = 'pending'
       return
     }
-    gwError.value = { message: r.error?.message || '网关视图加载失败', requestId: r.error?.requestId || '' }
+    gwError.value = {
+      message: sanitizeGatewayError(r.error?.message),
+      requestId: r.error?.requestId || '',
+    }
     gwState.value = 'error'
   } catch (e: any) {
     gw.value = null
-    gwError.value = { message: e?.message || '网关视图加载失败', requestId: e?.requestId || '' }
+    gwError.value = {
+      message: sanitizeGatewayError(e?.message),
+      requestId: e?.requestId || '',
+    }
     gwState.value = 'error'
   }
 }
@@ -77,7 +92,7 @@ async function runSync() {
     const res = await syncTopology()
     if (res.state === 'live' && res.data) {
       const d = res.data
-      syncMsg.value = d.State === 'failed' ? `同步失败：${d.Message || '上游未返回原因'}（沿用上一轮快照）` : `拉取 ${d.Fetched} · 新增 ${d.Created} · 失效 ${d.Stale}`
+      syncMsg.value = d.State === 'failed' ? `同步失败：${sanitizeGatewayError(d.Message)}（沿用上一轮快照）` : `拉取 ${d.Fetched} · 新增 ${d.Created} · 失效 ${d.Stale}`
       await reloadAll()
     } else syncMsg.value = res.state === 'pending' ? '同步服务暂不可用，请稍后重试' : '同步失败，请稍后重试'
   } catch {

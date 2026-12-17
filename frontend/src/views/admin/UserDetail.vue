@@ -385,7 +385,7 @@ async function onResetTotp() {
                       <span class="pop-label">修改计价模式</span>
                       <div class="pop-actions">
                         <el-button v-if="user.PricingMode !== 'sale'" size="small" type="success" plain @click="saveAttr({ PricingMode: 'sale' }, '已切换为按售价')">按售价</el-button>
-                        <el-tooltip content="成本模式已停用：当前版本已无成本单价配置。已有的按成本计价用户的新请求会被拒绝。" placement="top">
+                        <el-tooltip content="成本模式已停用：当前版本已无成本单价配置。已有的按成本计价用户的新请求会被拒绝。" placement="top" :trigger-keys="[]">
                           <span>
                             <el-button v-if="user.PricingMode !== 'cost'" size="small" type="warning" plain disabled>按成本</el-button>
                           </span>
@@ -395,12 +395,12 @@ async function onResetTotp() {
                   </el-popover>
                 </el-descriptions-item>
                 <el-descriptions-item label="操作">
-                  <el-tooltip content="重置密码" placement="top">
+                  <el-tooltip content="重置密码" placement="top" :trigger-keys="[]">
                     <button type="button" class="icon-action" aria-label="重置密码" title="重置密码" @click="openReset">
                       <el-icon><Lock /></el-icon>
                     </button>
                   </el-tooltip>
-                  <el-tooltip content="强制解绑多因素认证（2FA）" placement="top">
+                  <el-tooltip content="强制解绑多因素认证（2FA）" placement="top" :trigger-keys="[]">
                     <button
                       type="button"
                       class="icon-action"
@@ -505,7 +505,7 @@ async function onResetTotp() {
                   <el-table-column label="操作" width="90" align="right" fixed="right">
                     <template #default="{ row }">
                       <div class="op-cell" @click.stop>
-                        <el-tooltip content="删除" placement="top">
+                        <el-tooltip content="删除" placement="top" :trigger-keys="[]">
                           <button type="button" class="icon-action danger" aria-label="删除令牌" title="删除令牌" @click="onDelToken(row)">
                             <el-icon><Delete /></el-icon>
                           </button>

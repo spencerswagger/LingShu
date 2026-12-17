@@ -405,7 +405,7 @@ function onRowClick(row: AdminUser, _column: unknown, event: Event) {
                 <div class="pop-actions">
                   <el-button v-if="row.PricingMode !== 'sale'" size="small" type="success" plain @click="saveAttr(row, { PricingMode: 'sale' }, '已切换为按售价')">按售价</el-button>
                   <!-- 口径 D-1：V2 无成本单价真源 → 成本模式停用。按钮保留但禁用，让「为什么切不了」可解释。 -->
-                  <el-tooltip content="成本模式已停用：当前版本已无成本单价配置。已有的按成本计价用户的新请求会被拒绝。" placement="top">
+                  <el-tooltip content="成本模式已停用：当前版本已无成本单价配置。已有的按成本计价用户的新请求会被拒绝。" placement="top" :trigger-keys="[]">
                     <span>
                       <el-button v-if="row.PricingMode !== 'cost'" size="small" type="warning" plain disabled>按成本</el-button>
                     </span>
@@ -418,7 +418,7 @@ function onRowClick(row: AdminUser, _column: unknown, event: Event) {
         <el-table-column label="操作" width="80" align="center">
           <template #default="{ row }">
             <div class="op-cell" @click.stop>
-              <el-tooltip content="重置密码" placement="top">
+              <el-tooltip content="重置密码" placement="top" :trigger-keys="[]">
                 <button type="button" class="icon-action" aria-label="重置密码" title="重置密码" @click="openReset(row)">
                   <el-icon><Lock /></el-icon>
                 </button>

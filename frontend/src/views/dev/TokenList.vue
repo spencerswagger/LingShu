@@ -179,7 +179,7 @@ function copyBaseUrl() {
       <div class="page-title">令牌</div>
       <span class="page-count">共 {{ total }} 个令牌</span>
       <div class="page-header-spacer" />
-      <el-tooltip content="复制本网关 OpenAI 兼容 API 地址（/v1），开发者按此地址拼接令牌调用" placement="top">
+      <el-tooltip content="复制本网关 OpenAI 兼容 API 地址（/v1），开发者按此地址拼接令牌调用" placement="top" :trigger-keys="[]">
         <el-button :icon="Link" plain @click="copyBaseUrl">复制 Base URL</el-button>
       </el-tooltip>
       <el-button type="primary" :icon="Plus" @click="openCreate">新建令牌</el-button>
@@ -228,12 +228,12 @@ function copyBaseUrl() {
         <el-table-column label="操作" width="130" align="right" fixed="right">
           <template #default="{ row }">
             <div class="op-cell" @click.stop>
-              <el-tooltip content="查看密钥" placement="top">
+              <el-tooltip content="查看密钥" placement="top" :trigger-keys="[]">
                 <button type="button" class="icon-action" aria-label="查看密钥" title="查看密钥" @click="onViewSecret(row)">
                   <el-icon><Key /></el-icon>
                 </button>
               </el-tooltip>
-              <el-tooltip content="轮换密钥" placement="top">
+              <el-tooltip content="轮换密钥" placement="top" :trigger-keys="[]">
                 <button type="button" class="icon-action" aria-label="轮换密钥" title="轮换密钥" @click="onRotate(row)">
                   <el-icon><RefreshRight /></el-icon>
                 </button>

@@ -47,28 +47,32 @@ const auth = useAuthStore()
 const isAdmin = computed(() => auth.role === 'ADMIN')
 const magpieBusy = ref(false)
 const magpieHint = ref('')
+const magpieUnavailable = ref(false)
+const magpieUrl = ref('')
 // 管理台里能直接看到上游渠道与**明文凭据**，所以入口要显式提示，而不是一个无说明的按钮。
 async function openMagpieConsole() {
-  // 先同步开一个空白页占住「用户手势」，否则 await 之后再 window.open 会被浏览器拦成弹窗。
-  const tab = window.open('about:blank', '_blank')
+  if (magpieBusy.value || magpieUnavailable.value) return
+  // 先判断可用性再动作：未接入（503）时不打开空白页签，也不继续露出可点击按钮
   magpieBusy.value = true
   magpieHint.value = ''
   try {
     const res = await requestMagpieConsole()
     const url = res.Data.Url
+    magpieUrl.value = url
+    const tab = window.open(url, '_blank')
     if (tab) {
       tab.opener = null
-      tab.location.replace(url)
     } else {
-      window.location.href = url
+      magpieHint.value = '浏览器拦截了新窗口，请允许弹窗后重试，或点击下方链接打开。'
     }
   } catch (e) {
-    if (tab) tab.close()
     const err = e as { status?: number; message?: string }
-    magpieHint.value =
-      err.status === 503
-        ? '代理侧管理台暂未接入，请先在代理侧完成部署与接入。'
-        : err.message || '打开管理台失败'
+    if (err.status === 503) {
+      magpieUnavailable.value = true
+      magpieHint.value = '代理侧管理台暂未接入，请先在代理侧完成部署与接入。'
+    } else {
+      magpieHint.value = err.message || '打开管理台失败'
+    }
   } finally {
     magpieBusy.value = false
   }
@@ -345,9 +349,23 @@ async function saveFallback() {
               description="只给管理员开。不要把它的页面链接转给别人——链接本身带着访问门票的会话。"
             />
             <div class="form-row magpie-row">
-              <el-button type="primary" :loading="magpieBusy" @click="openMagpieConsole">
+              <el-button
+                v-if="!magpieUnavailable"
+                type="primary"
+                :loading="magpieBusy"
+                @click="openMagpieConsole"
+              >
                 打开代理侧管理台
               </el-button>
+              <el-link
+                v-if="magpieUrl"
+                :href="magpieUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                type="primary"
+              >
+                打开代理侧管理台
+              </el-link>
               <span v-if="magpieHint" class="dirty-hint">{{ magpieHint }}</span>
             </div>
           </div>

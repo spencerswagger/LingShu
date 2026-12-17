@@ -273,12 +273,12 @@ async function onSyncPrices() {
         <el-table-column v-if="!isSelf" label="操作" width="130" align="right" fixed="right">
           <template #default="{ row }">
             <div class="op-cell" @click.stop>
-              <el-tooltip content="编辑" placement="top">
+              <el-tooltip content="编辑" placement="top" :trigger-keys="[]">
                 <button type="button" class="icon-action" aria-label="编辑模型" title="编辑模型" @click="router.push(`/admin/models/${row.ID}/edit`)">
                   <el-icon><Edit /></el-icon>
                 </button>
               </el-tooltip>
-              <el-tooltip content="删除" placement="top">
+              <el-tooltip content="删除" placement="top" :trigger-keys="[]">
                 <button type="button" class="icon-action danger" aria-label="删除模型" title="删除模型" @click="onDelete(row)">
                   <el-icon><Delete /></el-icon>
                 </button>
