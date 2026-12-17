@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灵枢 · 体验修复方案｜P0 打通主链路，P1 补齐信任与一致性</title>
+<style>
+:root{
+  --ink:#142033;
+  --ink-2:#34445c;
+  --muted:#68758a;
+  --paper:#f2eee5;
+  --card:#fffdf8;
+  --soft:#f8f4eb;
+  --line:#ded7c8;
+  --line-strong:#bfb6a4;
+  --navy:#101b2d;
+  --navy-2:#1a2b45;
+  --p0:#c9482a;
+  --p0-ink:#8c2b15;
+  --p0-bg:#fbeae3;
+  --p0-line:#efc3b5;
+  --p1:#0f7778;
+  --p1-ink:#0b5758;
+  --p1-bg:#e3f2f0;
+  --p1-line:#b6ddda;
+  --ok:#2c7354;
+  --ok-ink:#1d573d;
+  --ok-bg:#e6f3eb;
+  --ok-line:#b9dcc7;
+  --amber:#aa711b;
+  --amber-bg:#faf0dc;
+  --amber-line:#ead2a4;
+  --blue:#335f93;
+  --blue-bg:#e9f0f8;
+  --radius:20px;
+  --shadow:0 16px 44px rgba(20,32,51,.08), 0 2px 6px rgba(20,32,51,.04);
+  --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif SC",Georgia,serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.7;
+  background-color:var(--paper);
+  background-image:radial-gradient(rgba(20,32,51,.065) 1px, transparent 1px);
+  background-size:22px 22px;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit}
+a{color:inherit}
+::selection{background:#f4d3c6;color:#4a170a}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;gap:18px;
+  padding:10px 28px;
+  background:rgba(242,238,229,.9);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(190,182,164,.55);
+}
+.brand-mini{display:flex;align-items:center;gap:10px;flex:0 0 auto;text-decoration:none}
+.brand-mini svg{width:28px;height:28px}
+.brand-mini b{font-size:14px;letter-spacing:.04em}
+.brand-mini span{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.topnav{display:flex;align-items:center;gap:4px;margin-left:8px;overflow-x:auto;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{
+  text-decoration:none;color:var(--ink-2);font-size:13px;font-weight:600;
+  padding:7px 11px;border-radius:999px;white-space:nowrap;transition:.18s;
+}
+.topnav a:hover{background:rgba(20,32,51,.07)}
+.topnav a.active{background:var(--ink);color:#fff}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.print-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line-strong);background:var(--card);color:var(--ink);
+  padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:.18s;
+}
+.print-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.print-btn svg{width:14px;height:14px}
+
+/* ---------- page & shared ---------- */
+.page{max-width:1220px;margin:0 auto;padding:26px 26px 72px}
+.hero{
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.72fr);gap:34px;
+  padding:46px 48px 38px;
+  color:#fff;border-radius:28px;
+  background:
+    radial-gradient(700px 380px at 84% 6%, rgba(232,145,72,.24), transparent 62%),
+    radial-gradient(540px 300px at 8% 100%, rgba(57,128,132,.28), transparent 65%),
+    linear-gradient(135deg,#0e192a 0%,#17263d 58%,#1b2c45 100%);
+  box-shadow:0 28px 64px rgba(16,27,45,.26);
+}
+.hero-grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:linear-gradient(90deg,#000,transparent 82%);
+}
+.hero-net{position:absolute;right:-36px;top:-24px;width:560px;height:420px;opacity:.7;pointer-events:none}
+.hero-copy{position:relative;z-index:1}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:#e8bc8b;margin-bottom:16px;
+}
+.eyebrow::before{content:"";width:24px;height:1px;background:#e8bc8b}
+.hero h1{
+  margin:0 0 16px;
+  font-family:var(--serif);
+  font-size:clamp(34px,4.4vw,56px);
+  line-height:1.18;letter-spacing:-.015em;font-weight:700;
+}
+.hero h1 em{font-style:normal;color:#f0b075}
+.hero-sub{margin:0;max-width:640px;color:rgba(255,255,255,.76);font-size:15.5px;line-height:1.75}
+.hero-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.hero-stat{
+  display:flex;align-items:baseline;gap:8px;
+  padding:9px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;
+  background:rgba(255,255,255,.055);backdrop-filter:blur(4px);
+}
+.hero-stat b{font-size:22px;line-height:1;font-family:var(--serif);font-weight:700}
+.hero-stat span{font-size:12px;color:rgba(255,255,255,.66)}
+.hero-stat.p0 b{color:#ffad82}
+.hero-stat.p1 b{color:#82d4d0}
+.hero-stat.gate b{color:#f0d08e}
+.verdict{
+  position:relative;z-index:1;align-self:stretch;
+  display:flex;flex-direction:column;justify-content:space-between;gap:18px;
+  padding:22px 22px 20px;border-radius:20px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
+  backdrop-filter:blur(8px);
+}
+.verdict-label{font-size:11px;letter-spacing:.15em;color:#d7b286;font-weight:700;text-transform:uppercase}
+.verdict h2{margin:8px 0 0;font-family:var(--serif);font-size:23px;line-height:1.42;font-weight:700}
+.verdict p{margin:10px 0 0;font-size:13px;line-height:1.7;color:rgba(255,255,255,.7)}
+.verdict-list{display:flex;flex-direction:column;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.verdict-list li{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:rgba(255,255,255,.86)}
+.verdict-list i{
+  flex:0 0 auto;width:19px;height:19px;margin-top:2px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(255,255,255,.13);color:#f0b075;font-style:normal;font-size:11px;font-weight:700;
+}
+.verdict-seal{
+  display:flex;align-items:center;gap:10px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);
+  font-size:12px;color:rgba(255,255,255,.64);
+}
+.verdict-seal b{color:#fff;font-weight:600}
+
+.section{margin-top:56px}
+.sec-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:22px}
+.sec-num{
+  flex:0 0 auto;width:50px;height:50px;border-radius:15px;
+  display:grid;place-items:center;
+  font-family:var(--serif);font-size:19px;font-weight:700;
+  background:var(--ink);color:#f5d5b1;
+  box-shadow:6px 6px 0 rgba(20,32,51,.1);
+}
+.sec-head h2{margin:1px 0 5px;font-family:var(--serif);font-size:clamp(25px,2.6vw,33px);line-height:1.25;letter-spacing:-.01em}
+.sec-head p{margin:0;color:var(--muted);font-size:14px;max-width:820px}
+.kicker{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--p0);text-transform:uppercase;margin-bottom:3px}
+
+/* ---------- summary ---------- */
+.brief-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px}
+.brief-card{
+  min-width:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;box-shadow:var(--shadow);
+}
+.brief-lead{font-family:var(--serif);font-size:23px;line-height:1.55;margin:0 0 10px;font-weight:700}
+.brief-card p{margin:0;color:var(--ink-2);font-size:14px}
+.brief-pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.pillar{padding:14px;border-radius:13px;border:1px solid var(--line);background:var(--soft)}
+.pillar b{display:block;font-size:13.5px;margin-bottom:4px}
+.pillar span{display:block;font-size:12px;color:var(--muted);line-height:1.55}
+.pillar i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;font-style:normal;font-size:12px;font-weight:700;margin-bottom:8px}
+.pillar.a i{background:var(--p0-bg);color:var(--p0)}
+.pillar.b i{background:var(--amber-bg);color:var(--amber)}
+.pillar.c i{background:var(--p1-bg);color:var(--p1)}
+.scope-card{display:flex;flex-direction:column;gap:14px}
+.scope-row{display:flex;gap:12px;align-items:flex-start;padding-bottom:13px;border-bottom:1px dashed var(--line)}
+.scope-row:last-child{border-bottom:0;padding-bottom:0}
+.scope-key{flex:0 0 86px;font-size:11.5px;font-weight:700;letter-spacing:.09em;color:var(--muted);padding-top:2px}
+.scope-val{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  font-size:12px;font-weight:600;line-height:1.45;border:1px solid transparent;white-space:nowrap;
+}
+.pill.p0{background:var(--p0-bg);color:var(--p0-ink);border-color:var(--p0-line)}
+.pill.p1{background:var(--p1-bg);color:var(--p1-ink);border-color:var(--p1-line)}
+.pill.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
+.pill.muted{background:#f0ede5;color:var(--muted);border-color:var(--line)}
+.pill.blue{background:var(--blue-bg);color:#264c78;border-color:#c7d9ec}
+.pill.amber{background:var(--amber-bg);color:#7d5210;border-color:var(--amber-line)}
+.scope-note{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+.scope-val .scope-note{flex-basis:100%;width:100%;margin-top:2px}
+.scope-val .pill{white-space:normal}
+.gate-line{
+  display:flex;gap:10px;align-items:flex-start;margin-top:auto;padding:12px 14px;border-radius:12px;
+  background:linear-gradient(135deg,#edf6ef,#f9f6ea);border:1px solid var(--ok-line);font-size:12.5px;color:var(--ok-ink);
+}
+.gate-line b{font-weight:700}
+.gate-line svg{flex:0 0 auto;width:18px;height:18px;margin-top:2px}
+/* ---------- tags & labels ---------- */
+.tag{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:800;letter-spacing:.05em;white-space:nowrap;
+}
+.tag.p0{background:var(--p0);color:#fff;box-shadow:0 4px 12px rgba(201,72,42,.22)}
+.tag.p1{background:var(--p1);color:#fff;box-shadow:0 4px 12px rgba(15,119,120,.2)}
+.tag.soft-p0{background:var(--p0-bg);color:var(--p0-ink);border:1px solid var(--p0-line)}
+.tag.soft-p1{background:var(--p1-bg);color:var(--p1-ink);border:1px solid var(--p1-line)}
+.tag.ok{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-line)}
+.tag.gray{background:#efebe2;color:var(--ink-2);border:1px solid var(--line)}
+
+/* ---------- P0 ---------- */
+.p0-stack{display:flex;flex-direction:column;gap:24px}
+.p0-card{
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;
+  padding:28px 30px 26px;box-shadow:var(--shadow);overflow:hidden;
+}
+.p0-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#d75a36,#b53c20)}
+.p0-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.p0-head-main{flex:1;min-width:240px}
+.p0-head h3{margin:0;font-family:var(--serif);font-size:clamp(21px,2.2vw,27px);line-height:1.35;letter-spacing:-.01em}
+.p0-head .sub{margin:5px 0 0;color:var(--muted);font-size:13px}
+.impact-pill{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+  padding:5px 11px;border-radius:999px;background:var(--p0-bg);color:var(--p0-ink);
+  border:1px solid var(--p0-line);font-size:11.5px;font-weight:700;white-space:nowrap;
+}
+.impact-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--p0)}
+.p0-grid{display:grid;grid-template-columns:1fr 1.1fr 1.05fr;gap:14px;margin-top:20px}
+.info-block{
+  padding:15px 16px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);
+  display:flex;flex-direction:column;gap:7px;min-width:0;
+}
+.info-block.now{background:#fbf5f1;border-color:#ead8ce}
+.info-block.fix{background:#f5f7fa;border-color:#d5deea}
+.info-block.accept{background:#f2f8f4;border-color:#cfe4d6}
+.info-label{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.08em}
+.info-label i{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:6px;font-style:normal;font-size:11px}
+.info-block.now .info-label{color:var(--p0-ink)}
+.info-block.now .info-label i{background:#f2d3c7;color:var(--p0-ink)}
+.info-block.fix .info-label{color:#274b77}
+.info-block.fix .info-label i{background:#d5e1ef;color:#274b77}
+.info-block.accept .info-label{color:var(--ok-ink)}
+.info-block.accept .info-label i{background:#cfe6d8;color:var(--ok-ink)}
+.info-block p{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+.info-block ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.info-block li{position:relative;padding-left:14px;font-size:13.3px;line-height:1.62;color:var(--ink-2)}
+.info-block li::before{content:"";position:absolute;left:2px;top:.66em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5}
+.info-block.accept li::before{content:"✓";left:0;top:0;width:auto;height:auto;background:none;color:var(--ok);font-size:11px;font-weight:800;opacity:1}
+.info-block.accept li{padding-left:16px;color:var(--ok-ink)}
+
+.visual{
+  margin-top:16px;padding:15px 16px;border-radius:16px;border:1px dashed var(--line-strong);
+  background:linear-gradient(180deg,#f9f5ec,#f6f1e6);
+}
+.visual-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.visual-title{font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.visual-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.visual-legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot.red{background:var(--p0)}
+.dot.green{background:var(--ok)}
+
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ba-panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;min-width:0}
+.ba-panel.after{border-color:#c5ddcf;background:#fcfffc}
+.ba-label{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.08em;margin-bottom:9px}
+.ba-label.before{color:var(--p0-ink)}
+.ba-label.after{color:var(--ok-ink)}
+.ba-label i{font-style:normal;padding:1px 6px;border-radius:5px;font-size:10px;letter-spacing:.06em}
+.ba-label.before i{background:var(--p0-bg);border:1px solid var(--p0-line)}
+.ba-label.after i{background:var(--ok-bg);border:1px solid var(--ok-line)}
+.flow-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flow-row + .flow-row{margin-top:7px}
+.node{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;
+  background:#f3efe5;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink-2);line-height:1.4;
+}
+.node b{font-weight:800;color:var(--ink)}
+.node.strong{background:var(--ink);color:#fff;border-color:var(--ink)}
+.node.strong b{color:#fff}
+.node.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+.node.bad{background:var(--p0-bg);border-color:var(--p0-line);color:var(--p0-ink);text-decoration:line-through;text-decoration-thickness:1px}
+.node.ghost{background:transparent;border-style:dashed;color:var(--muted)}
+.node.link{background:var(--blue-bg);border-color:#c7d9ec;color:#264c78}
+.arrow{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.arrow.good{color:var(--ok)}
+.arrow.bad{color:var(--p0)}
+.arrow em{font-style:normal;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--p0-bg);border:1px solid var(--p0-line);font-size:10px}
+.flow-note{margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted)}
+.flow-note.warn{color:var(--p0-ink)}
+.flow-note.good{color:var(--ok-ink)}
+.menu-strip{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 9px;margin-bottom:9px;
+  background:var(--ink);color:#fff;border-radius:9px;font-size:11.5px;
+}
+.menu-strip b{font-size:10.5px;letter-spacing:.08em;color:#e9bf91;margin-right:1px}
+.menu-strip span{padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.1);white-space:nowrap}
+.menu-strip span.new{background:#f0b075;color:#3d2410;font-weight:700}
+
+/* P0-2 decision flow */
+.decision-flow{display:grid;grid-template-columns:minmax(160px,.85fr) 1.5fr;gap:14px;align-items:center}
+.d-start{
+  padding:14px;border-radius:13px;background:var(--ink);color:#fff;text-align:center;font-size:12px;line-height:1.55;
+}
+.d-start small{display:block;font-size:10.5px;letter-spacing:.1em;color:#f0b075;margin-bottom:5px;font-weight:700}
+.d-start b{display:block;font-size:15px}
+.d-branches{display:flex;flex-direction:column;gap:8px}
+.d-branch{
+  display:grid;grid-template-columns:44px 22px 1fr;align-items:center;gap:4px;
+  padding:8px 9px;border-radius:11px;background:var(--card);border:1px solid var(--line);
+}
+.d-branch .bl{font-size:11px;font-weight:800;text-align:center;padding:3px 0;border-radius:6px}
+.d-branch.yes .bl{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-line)}
+.d-branch.no .bl{background:#f0ede5;color:var(--ink-2);border:1px solid var(--line)}
+.d-branch .b-arrow{text-align:center;color:var(--muted);font-weight:800;font-size:12px}
+.d-branch .b-text{font-size:12px;color:var(--ink-2);line-height:1.45}
+.d-branch .b-text b{color:var(--ink)}
+.d-result{
+  grid-column:1 / -1;margin-top:2px;padding:8px 12px;border-radius:9px;
+  background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok-ink);font-size:12px;font-weight:600;
+  display:flex;gap:7px;align-items:center;
+}
+
+/* P0-3 tabs mock */
+.tab-mock{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tab-item{
+  position:relative;padding:10px 8px 9px;border-radius:10px;background:var(--card);border:1px solid var(--line);
+  font-size:11.5px;line-height:1.45;text-align:center;min-width:0;
+}
+.tab-item b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:3px}
+.tab-item span{display:block;font-size:10.5px;font-weight:700}
+.tab-item.editable{border-color:var(--ok-line);background:#f8fcf9}
+.tab-item.editable span{color:var(--ok-ink)}
+.tab-item.broken{border-color:var(--p0-line);background:#fdf5f1}
+.tab-item.broken span{color:var(--p0-ink)}
+.tab-item.readonly{background:#f2efe8}
+.tab-item.readonly span{color:var(--muted)}
+.tab-item.bad::after{
+  content:"保存失败";position:absolute;right:-3px;top:-8px;padding:1px 5px;border-radius:5px;
+  background:var(--p0);color:#fff;font-size:9px;font-weight:800;letter-spacing:.02em;white-space:nowrap;
+}
+.tab-after{
+  display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;
+}
+.after-block{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:11.5px;line-height:1.45}
+.after-block b{display:flex;align-items:center;gap:5px;font-size:12px;margin-bottom:3px}
+.after-block span{color:var(--muted);display:block}
+.after-block.ok{border-color:var(--ok-line);background:#f8fcf9}
+.after-block.ok b{color:var(--ok-ink)}
+.after-block.link{border-color:#c7d9ec;background:var(--blue-bg)}
+.after-block.link b{color:#264c78}
+.after-block.link span{color:#46678e}
+
+/* P0-4 pipeline */
+.pipe{display:flex;flex-direction:column;gap:8px}
+.pipe-row{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;
+  background:var(--card);border:1px solid var(--line);
+}
+.pipe-row.badrow{border-color:#ecd4cb;background:#fdf7f3}
+.pipe-row.afterrow{border-color:var(--ok-line);background:#fbfffc}
+.pipe-tag{
+  flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:5px;
+  margin-right:2px;
+}
+.pipe-tag.b{background:var(--p0-bg);color:var(--p0-ink);border:1px solid var(--p0-line)}
+.pipe-tag.a{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-line)}
+.pipe-note{
+  display:flex;align-items:flex-start;gap:8px;padding:8px 11px;border-radius:10px;
+  background:#f2f6fb;border:1px solid #cfdded;color:#274b77;font-size:11.5px;line-height:1.55;
+}
+.pipe-note b{white-space:nowrap}
+.filter-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;
+  background:#e9f2fb;border:1px solid #bfd4e9;color:#264c78;font-size:11px;font-weight:700;
+}
+.filter-chip::after{content:"×";font-size:11px;opacity:.6}
+/* ---------- P1 ---------- */
+.p1-stack{display:flex;flex-direction:column;gap:16px}
+.p1-row{
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;
+  padding:22px 24px;box-shadow:0 10px 30px rgba(20,32,51,.055);overflow:hidden;
+}
+.p1-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#229495,#0e6e6f)}
+.p1-head{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:14px}
+.p1-head h3{margin:0;font-family:var(--serif);font-size:clamp(19px,2vw,23px);line-height:1.4;letter-spacing:-.005em}
+.p1-why{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.p1-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:18px;align-items:stretch}
+.table-shell{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fffdf9}
+.issue-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.issue-table th{
+  width:92px;padding:12px 12px;text-align:left;vertical-align:top;
+  font-size:11.5px;font-weight:800;letter-spacing:.05em;background:var(--soft);border-right:1px solid var(--line);
+}
+.issue-table tr + tr th,.issue-table tr + tr td{border-top:1px solid var(--line)}
+.issue-table td{padding:11px 13px;vertical-align:top;font-size:13.2px;line-height:1.67;color:var(--ink-2);word-break:break-word}
+.issue-table th.problem{color:var(--p0-ink)}
+.issue-table th.fix{color:#274b77}
+.issue-table th.accept{color:var(--ok-ink)}
+.issue-table ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.issue-table li{position:relative;padding-left:14px}
+.issue-table li::before{content:"";position:absolute;left:2px;top:.67em;width:5px;height:5px;border-radius:50%;background:#8ba0b9}
+.issue-table td.accept-cell li{padding-left:17px;color:var(--ok-ink)}
+.issue-table td.accept-cell li::before{content:"✓";left:0;top:0;width:auto;height:auto;border-radius:0;background:none;color:var(--ok);font-size:11px;font-weight:800}
+.issue-table b{color:var(--ink);font-weight:700}
+.issue-table .muted{color:var(--muted);font-size:12px}
+.p1-visual{
+  border:1px dashed var(--line-strong);border-radius:14px;padding:13px;
+  background:linear-gradient(180deg,#f9f5ed,#f5f0e6);
+  display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0;
+}
+.p1-visual .v-cap{font-size:10.5px;font-weight:800;letter-spacing:.09em;color:var(--muted);text-transform:uppercase}
+.mini-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:10px}
+.mini-title{font-size:11px;font-weight:800;color:var(--ink-2);margin-bottom:7px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mini-title .tag{font-size:9.5px;padding:2px 6px}
+.mini-note{font-size:11px;color:var(--muted);line-height:1.5;margin:6px 0 0}
+.mini-note.good{color:var(--ok-ink)}
+.mini-note.bad{color:var(--p0-ink)}
+.mini-note b{color:inherit}
+.mini-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mini-row + .mini-row{margin-top:6px}
+
+/* P1-1 topology */
+.drawer-block{display:flex;flex-direction:column;gap:2px;padding:7px 8px;border-radius:8px;font-size:11px;line-height:1.4;min-width:0}
+.drawer-block b{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11.5px}
+.drawer-block span{font-size:10px;color:inherit;opacity:.72}
+.drawer-block.ok{background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok-ink)}
+.drawer-block.miss{background:var(--p0-bg);border:1px dashed var(--p0-line);color:var(--p0-ink)}
+.drawer-block.miss b::after{content:"不可达";font-size:9px;padding:1px 4px;border-radius:4px;background:var(--p0);color:#fff;opacity:1}
+.drawer-block.fixed{background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok-ink)}
+.drawer-block.fixed b::after{content:"可编辑";font-size:9px;padding:1px 4px;border-radius:4px;background:var(--ok);color:#fff}
+.state-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.state-box{padding:7px 8px;border-radius:8px;font-size:10.5px;line-height:1.45;text-align:center;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.state-box.good{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-ink)}
+.state-box.bad{border-color:var(--p0-line);background:var(--p0-bg);color:var(--p0-ink)}
+.state-box b{display:block;font-size:11px;margin-bottom:1px}
+
+/* P1-2 risk */
+.risk-box{padding:7px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:11px;font-weight:600;line-height:1.45;color:var(--ink-2)}
+.risk-box.danger{border-color:var(--p0-line);background:var(--p0-bg);color:var(--p0-ink)}
+.risk-box.confirm{border-color:var(--amber-line);background:var(--amber-bg);color:#7d5210;text-align:center}
+.risk-box.safe{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-ink)}
+.risk-arrow{text-align:center;font-size:12px;color:var(--muted);font-weight:800;line-height:1}
+.risk-vertical{display:flex;flex-direction:column;gap:4px}
+
+/* P1-3 breadcrumbs */
+.crumb-mock{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.crumb-mock .sep{color:var(--line-strong)}
+.crumb-mock .fake{color:var(--p0-ink);text-decoration:underline wavy #d99178;text-underline-offset:3px}
+.crumb-mock .real{color:#274b77;text-decoration:underline dotted #8ca7c4;text-underline-offset:3px}
+.crumb-mock .cur{background:var(--ink);color:#fff;padding:1px 7px;border-radius:5px}
+.crumb-mock .home{color:var(--muted)}
+
+/* P1-4 brand */
+.brand-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.brand-chip{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px;font-size:10.5px;line-height:1.45}
+.brand-chip b{display:flex;align-items:center;gap:5px;font-size:11.5px;margin-bottom:2px}
+.brand-chip .swatch{width:10px;height:10px;border-radius:3px;display:inline-block}
+.brand-chip span{color:var(--muted);display:block}
+.brand-chip.admin{border-left:3px solid #335f93}
+.brand-chip.dev{border-left:3px solid #7464c9}
+.brand-unified{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;
+  background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;
+}
+.brand-unified .mark{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#f0b075,#8ed2cf);display:grid;place-items:center;color:#122036;font-size:11px;font-weight:900}
+.brand-unified .themes{margin-left:auto;display:flex;gap:4px}
+.brand-unified .themes span{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.12);font-size:9.5px;font-weight:600}
+
+/* P1-5 responsive */
+.devices{display:flex;align-items:flex-end;gap:8px;justify-content:center;padding:3px 0}
+.device{border:1.5px solid var(--ink-2);border-radius:5px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;padding-bottom:3px}
+.device::before{content:"";width:70%;height:4px;border-radius:2px;background:#d9d2c4;margin-bottom:4px}
+.device.d1{width:80px;height:47px}
+.device.d2{width:52px;height:58px}
+.device.d3{width:27px;height:49px;border-radius:6px}
+.device small{position:absolute;bottom:-16px;font-size:9px;color:var(--muted);font-weight:700}
+.device .tick{position:absolute;right:-4px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--ok);color:#fff;font-size:9px;display:grid;place-items:center;font-weight:800}
+.key-strip{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:13px;flex-wrap:wrap}
+.keycap{padding:3px 7px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;background:var(--card);font-size:10px;font-weight:700;color:var(--ink-2)}
+.key-text{font-size:10.5px;color:var(--muted)}
+
+/* P1-6 language */
+.speech{padding:8px 10px;border-radius:10px;font-size:11px;line-height:1.55;position:relative}
+.speech.tech{background:#f2efe8;border:1px solid var(--line);color:var(--muted);text-decoration:line-through;text-decoration-color:#c58b7b}
+.speech.biz{background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok-ink);font-weight:600}
+.speech.biz small{display:block;font-weight:500;color:#3d6f56;margin-top:2px}
+.tech-fold{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:1px dashed var(--line-strong);border-radius:6px;background:var(--card);font-size:10.5px;color:var(--muted);font-weight:600;width:fit-content}
+
+/* ---------- roadmap ---------- */
+.roadmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+.roadmap::before{
+  content:"";position:absolute;left:24px;right:24px;top:25px;height:2px;
+  background:repeating-linear-gradient(90deg,var(--line-strong) 0 8px,transparent 8px 14px);z-index:0;
+}
+.phase{
+  position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:17px 16px 16px;display:flex;flex-direction:column;min-height:250px;box-shadow:0 8px 22px rgba(20,32,51,.04);
+}
+.phase.final{border-color:#e2c58f;background:linear-gradient(180deg,#fffdf8,#fbf5e8)}
+.phase-top{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.phase-num{
+  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--ink);color:#f3c794;font-family:var(--serif);font-size:17px;font-weight:700;
+  box-shadow:0 0 0 4px var(--paper);
+}
+.phase.final .phase-num{background:var(--amber);color:#fff}
+.phase-tag{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.phase h4{margin:0 0 6px;font-size:16.5px;line-height:1.4;font-family:var(--serif)}
+.phase p{margin:0;font-size:12px;line-height:1.65;color:var(--muted)}
+.phase-items{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+.phase-items .pill{font-size:10.5px;padding:3px 7px;white-space:normal}
+.phase-exit{margin-top:auto;padding-top:11px;border-top:1px dashed var(--line);font-size:11px;line-height:1.55;color:var(--ink-2)}
+.phase-exit b{color:var(--ink)}
+.deps{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dep{display:flex;flex-direction:column;gap:6px;padding:10px 11px;border-radius:12px;background:var(--soft);border:1px solid var(--line);min-width:0}
+.dep-chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dep-chain .pill{font-size:10.5px;padding:3px 7px}
+.dep-why{font-size:11px;line-height:1.55;color:var(--muted)}
+/* ---------- matrix ---------- */
+.matrix-wrap{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(250px,.58fr);gap:16px;align-items:stretch}
+.matrix-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.matrix-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.matrix-top h3{margin:0 0 3px;font-family:var(--serif);font-size:19px}
+.matrix-top p{margin:0;font-size:11.5px;color:var(--muted)}
+.matrix-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.matrix-legend span{display:inline-flex;align-items:center;gap:5px}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.legend-dot.p0{background:var(--p0)}
+.legend-dot.p1{background:var(--p1)}
+.matrix-stage{display:grid;grid-template-columns:26px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 26px}
+.axis-y{
+  grid-row:1;grid-column:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:4px 0 6px;font-size:10px;color:var(--muted);font-weight:700;line-height:1.25;text-align:center;
+}
+.axis-y .y-title{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.08em;color:var(--ink-2);font-size:10.5px}
+.matrix-plot{
+  position:relative;height:440px;border-left:1.5px solid var(--ink-2);border-bottom:1.5px solid var(--ink-2);
+  border-radius:0 0 4px 4px;
+  background:
+    linear-gradient(to right,transparent calc(50% - .75px),var(--line-strong) calc(50% - .75px),var(--line-strong) calc(50% + .75px),transparent calc(50% + .75px)),
+    linear-gradient(to top,transparent calc(50% - .75px),var(--line-strong) calc(50% - .75px),var(--line-strong) calc(50% + .75px),transparent calc(50% + .75px)),
+    linear-gradient(to top right,#fbf7ef,#fffdf8);
+  overflow:hidden;
+}
+.quadrant{position:absolute;inset:0;pointer-events:none;font-size:10px;font-weight:800;letter-spacing:.06em;color:rgba(104,117,138,.8);padding:10px 12px;display:flex}
+.q-tr{justify-content:flex-end;background:linear-gradient(225deg,rgba(201,72,42,.08),transparent 52%);color:rgba(140,43,21,.72)}
+.q-tl{background:linear-gradient(315deg,rgba(15,119,120,.06),transparent 50%);color:rgba(11,87,88,.72)}
+.q-br{align-items:flex-end;justify-content:flex-end;background:linear-gradient(45deg,rgba(15,119,120,.045),transparent 45%);color:rgba(11,87,88,.62)}
+.q-bl{align-items:flex-end;background:linear-gradient(135deg,rgba(170,113,27,.055),transparent 48%);color:rgba(125,82,16,.66)}
+.bubble{
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);
+  width:62px;height:62px;border-radius:50%;border:2px solid #fff;padding:0;cursor:pointer;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:#fff;font-weight:800;line-height:1.1;text-align:center;
+  box-shadow:0 6px 16px rgba(20,32,51,.2);transition:transform .18s,box-shadow .18s;
+}
+.bubble span{font-size:12px;letter-spacing:.02em}
+.bubble small{font-size:9px;font-weight:600;opacity:.85;display:block;white-space:nowrap}
+.bubble.p0{background:radial-gradient(circle at 32% 28%,#dc6a47,#b93d20)}
+.bubble.p1{background:radial-gradient(circle at 32% 28%,#249697,#0c6a6b)}
+.bubble:hover{transform:translate(-50%,-50%) scale(1.09);z-index:5}
+.bubble.active{box-shadow:0 0 0 4px rgba(255,255,255,.92),0 0 0 7px rgba(20,32,51,.55),0 10px 22px rgba(20,32,51,.26);z-index:4}
+.bubble:focus-visible{outline:3px solid #f0b075;outline-offset:3px;z-index:6}
+.axis-x{
+  grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:space-between;padding-top:5px;
+  font-size:10px;color:var(--muted);font-weight:700;
+}
+.axis-x .x-title{color:var(--ink-2);letter-spacing:.05em}
+.matrix-info{
+  background:linear-gradient(160deg,#122036,#1a2c46);color:#fff;border-radius:20px;padding:22px 21px;
+  display:flex;flex-direction:column;gap:11px;min-height:100%;box-shadow:0 16px 36px rgba(16,27,45,.2);
+}
+.matrix-info .mi-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:#e2b17d;text-transform:uppercase}
+.matrix-info h4{margin:0;font-family:var(--serif);font-size:24px;line-height:1.35}
+.matrix-info .mi-desc{margin:0;font-size:13px;line-height:1.7;color:rgba(255,255,255,.76)}
+.mi-meta{display:flex;flex-direction:column;gap:9px;margin-top:4px;padding-top:12px;border-top:1px solid rgba(255,255,255,.13)}
+.mi-meta div{display:grid;grid-template-columns:62px 1fr;gap:8px;font-size:12px;line-height:1.6}
+.mi-meta dt{color:rgba(255,255,255,.5);font-weight:600}
+.mi-meta dd{margin:0;color:rgba(255,255,255,.88)}
+.matrix-tip{margin-top:auto;display:flex;align-items:center;gap:7px;font-size:11px;color:rgba(255,255,255,.5);padding-top:8px}
+.matrix-tip svg{width:15px;height:15px;flex:0 0 auto}
+
+/* ---------- gate ---------- */
+.gate-card{
+  position:relative;overflow:hidden;border-radius:26px;padding:34px 36px;color:#fff;
+  background:
+    radial-gradient(520px 260px at 92% 16%,rgba(240,176,117,.2),transparent 65%),
+    linear-gradient(135deg,#0e192a,#182b45);
+  box-shadow:0 24px 54px rgba(16,27,45,.24);
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:30px;align-items:center;
+}
+.gate-card .eyebrow{margin-bottom:10px}
+.gate-card h2{margin:0 0 8px;font-family:var(--serif);font-size:clamp(25px,3vw,36px);line-height:1.3}
+.gate-card p.lead{margin:0;color:rgba(255,255,255,.7);font-size:13.5px;max-width:620px}
+.gate-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.gate-check{
+  display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border-radius:10px;
+  background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.12);font-size:12px;line-height:1.55;color:rgba(255,255,255,.86);
+}
+.gate-check svg{flex:0 0 auto;width:16px;height:16px;margin-top:1px}
+.gate-seal{
+  justify-self:end;width:220px;height:220px;border-radius:50%;border:2px solid rgba(240,176,117,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;
+  background:radial-gradient(circle,rgba(240,176,117,.14),transparent 70%);
+  position:relative;
+}
+.gate-seal::before{content:"";position:absolute;inset:9px;border:1px dashed rgba(240,176,117,.35);border-radius:50%}
+.gate-seal .seal-small{font-size:10px;letter-spacing:.16em;color:#e2b17d;font-weight:800}
+.gate-seal b{font-family:var(--serif);font-size:24px;line-height:1.35}
+.gate-seal span{font-size:11.5px;color:rgba(255,255,255,.6);max-width:160px;line-height:1.55}
+.footer{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-top:36px;padding-top:18px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--muted);
+}
+.footer b{color:var(--ink-2)}
+
+/* ---------- reveal ---------- */
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:1040px){
+  .hero{grid-template-columns:1fr;padding:38px 34px 32px}
+  .hero-net{display:none}
+  .verdict{max-width:none}
+  .verdict h2{font-size:22px}
+  .brief-grid{grid-template-columns:minmax(0,1fr)}
+  .p0-grid{grid-template-columns:1fr 1fr}
+  .p0-grid .info-block.now{grid-column:1 / -1}
+  .p1-grid{grid-template-columns:1fr}
+  .roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .roadmap::before{display:none}
+  .deps{grid-template-columns:1fr}
+  .matrix-wrap{grid-template-columns:1fr}
+  .matrix-info{min-height:auto}
+  .gate-card{grid-template-columns:1fr;padding:28px 26px}
+  .gate-seal{justify-self:start;width:190px;height:190px}
+}
+@media (max-width:760px){
+  body{font-size:14px}
+  .topbar{flex-wrap:wrap;padding:8px 14px;gap:6px 10px}
+  .brand-mini span span{display:none}
+  .brand-mini b br{display:none}
+  .topnav{order:3;flex:1 0 100%;margin-left:0;padding-bottom:2px}
+  .topnav a{padding:6px 9px;font-size:12px}
+  .print-btn{font-size:11.5px;padding:6px 10px}
+  .page{padding:16px 14px 48px}
+  .hero{padding:28px 21px 24px;border-radius:22px;gap:24px}
+  .hero h1{font-size:34px}
+  .hero-sub{font-size:14px}
+  .hero-stat{padding:8px 11px}
+  .hero-stat b{font-size:19px}
+  .hero-stat span{font-size:11px}
+  .verdict{padding:18px}
+  .section{margin-top:40px}
+  .sec-head{gap:12px}
+  .sec-num{width:42px;height:42px;border-radius:13px;font-size:16px;box-shadow:4px 4px 0 rgba(20,32,51,.1)}
+  .sec-head h2{font-size:26px}
+  .brief-card{padding:20px 18px}
+  .brief-pillars{grid-template-columns:1fr}
+  .p0-card{padding:22px 17px 19px;border-radius:20px}
+  .p0-card::before{width:4px}
+  .p0-grid{grid-template-columns:1fr}
+  .impact-pill{margin-left:0}
+  .ba-grid{grid-template-columns:1fr}
+  .decision-flow{grid-template-columns:1fr}
+  .tab-mock{grid-template-columns:1fr 1fr}
+  .tab-after{grid-template-columns:1fr}
+  .p1-row{padding:20px 16px;border-radius:20px}
+  .p1-row::before{width:4px}
+  .p1-why{margin-left:0;flex-basis:100%}
+  .issue-table,.issue-table tbody,.issue-table tr,.issue-table th,.issue-table td{display:block;width:100%}
+  .issue-table th{border-right:0;padding:7px 12px;border-top:1px solid var(--line)}
+  .issue-table tr:first-child th{border-top:0}
+  .issue-table td{padding:4px 12px 12px}
+  .issue-table tr + tr th,.issue-table tr + tr td{border-top:0}
+  .issue-table tr + tr th{border-top:1px solid var(--line)}
+  .roadmap{grid-template-columns:1fr}
+  .phase{min-height:auto}
+  .phase-exit{margin-top:14px}
+  .matrix-card{padding:14px}
+  .matrix-plot{height:400px}
+  .bubble{width:52px;height:52px}
+  .bubble span{font-size:10.5px}
+  .bubble small{font-size:8px}
+  .axis-y{font-size:9px}
+  .gate-card{padding:24px 18px;border-radius:22px}
+  .gate-checks{grid-template-columns:1fr}
+  .gate-seal{width:170px;height:170px}
+  .gate-seal b{font-size:20px}
+  .footer{flex-direction:column;align-items:flex-start;gap:6px}
+}
+@media (max-width:420px){
+  .p0-head h3{font-size:21px}
+  .p1-head h3{font-size:19px}
+  .matrix-plot{height:380px}
+}
+
+/* ---------- print ---------- */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff;font-size:10.5pt}
+  .topbar{display:none!important}
+  .page{max-width:none;padding:0}
+  .hero{box-shadow:none;border-radius:18px}
+  .section{margin-top:24px}
+  .brief-card,.p0-card,.p1-row,.phase,.matrix-card,.matrix-info,.gate-card,.deps{box-shadow:none}
+  .brief-card,.phase,.p1-row,.matrix-card,.gate-card,.deps{break-inside:avoid}
+  .js .reveal{opacity:1!important;transform:none!important}
+  .matrix-info{background:#122036!important}
+  .gate-card,.hero{break-inside:avoid}
+  .footer{margin-top:20px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand-mini" href="#top" aria-label="回到顶部">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101b2d"/><path d="M8 17c3-7 7-7 8 0s5 7 8 0" fill="none" stroke="#f0b075" stroke-width="2.2" stroke-linecap="round"/><circle cx="8" cy="17" r="2.2" fill="#8ed2cf"/><circle cx="24" cy="17" r="2.2" fill="#f0b075"/></svg>
+    <span><b>灵枢</b><br><span>LINGSHU · UX PLAN</span></span>
+  </a>
+  <nav class="topnav" aria-label="页面导航">
+    <a href="#brief">结论与范围</a>
+    <a href="#p0">P0 核心链路</a>
+    <a href="#p1">P1 体验加固</a>
+    <a href="#roadmap">修复顺序</a>
+    <a href="#matrix">优先级矩阵</a>
+    <a href="#gate">验收闸门</a>
+  </nav>
+  <div class="top-actions">
+    <button class="print-btn" type="button" onclick="window.print()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>
+      打印 / 导出 PDF
+    </button>
+  </div>
+</header>
+
+<main class="page" id="top">
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <svg class="hero-net" viewBox="0 0 560 420" fill="none" aria-hidden="true">
+      <g stroke="#f0b075" stroke-opacity=".28" stroke-width="1">
+        <path d="M78 294 L196 206 L318 258 L452 144"/>
+        <path d="M196 206 L242 92 L372 72 L452 144"/>
+        <path d="M318 258 L392 330 L488 286"/>
+        <path d="M242 92 L318 258"/>
+      </g>
+      <g fill="#f0b075">
+        <circle cx="78" cy="294" r="5"/><circle cx="196" cy="206" r="8"/><circle cx="318" cy="258" r="6"/><circle cx="452" cy="144" r="9"/>
+      </g>
+      <g fill="#8ed2cf">
+        <circle cx="242" cy="92" r="5"/><circle cx="372" cy="72" r="4"/><circle cx="392" cy="330" r="5"/><circle cx="488" cy="286" r="4"/>
+      </g>
+      <circle cx="196" cy="206" r="22" stroke="#f0b075" stroke-opacity=".25"/>
+      <circle cx="452" cy="144" r="26" stroke="#8ed2cf" stroke-opacity=".22"/>
+    </svg>
+    <div class="hero-copy">
+      <div class="eyebrow">产品评审 · 修复方案 · 2026.12</div>
+      <h1 id="hero-title">让入口说真话，<br><em>让成本链路走得通</em></h1>
+      <p class="hero-sub">灵枢管理端与开发端的 UI/UX 修复方案。先打通已经存在却被挡住的核心能力，再补齐操作安全感与双端一致性。</p>
+      <div class="hero-stats" aria-label="方案规模">
+        <div class="hero-stat p0"><b>4</b><span>项 P0 · 必须先修</span></div>
+        <div class="hero-stat p1"><b>6</b><span>项 P1 · 本轮同修</span></div>
+        <div class="hero-stat gate"><b>1</b><span>道关键页面 UI/UX 验收</span></div>
+      </div>
+    </div>
+    <aside class="verdict" aria-label="决策摘要">
+      <div>
+        <div class="verdict-label">One-page verdict</div>
+        <h2>这一轮不是加功能，<br>而是把已有能力接通、说清、守住。</h2>
+        <ul class="verdict-list">
+          <li><i>1</i><span>盈亏 / 对账恢复可达，不再被账单页“截走”</span></li>
+          <li><i>2</i><span>账本按数据就绪度开放；系统设置只保留真能改的项</span></li>
+          <li><i>3</i><span>成本查询一条路走到底；高风险操作有确认、体验双端统一</span></li>
+        </ul>
+      </div>
+      <div class="verdict-seal">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8ed2cf" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+        <span>成功标准：<b>关键页面通过 UI/UX 验收</b></span>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ================= 01 BRIEF ================= -->
+  <section class="section" id="brief">
+    <div class="sec-head">
+      <div class="sec-num">01</div>
+      <div>
+        <div class="kicker">One-page brief</div>
+        <h2>结论与本次修复范围</h2>
+        <p>本轮只处理已确认的 P0 与 P1；目标是让核心流程可走通、页面承诺可信、操作风险可控。</p>
+      </div>
+    </div>
+    <div class="brief-grid">
+      <div class="brief-card">
+        <p class="brief-lead">当前最该做的，不是继续铺新页面，而是把已经存在的入口、配置与跳转对齐。</p>
+        <p>盈亏、对账、账本、系统设置和账单筛选之间相互关联；任何一处“名不副实”，都会让运营在成本核对时回到人工问人。</p>
+        <div class="brief-pillars">
+          <div class="pillar a"><i>1</i><b>走得通</b><span>盈亏 / 对账恢复可达，成本查询从统计一路到账单与对账。</span></div>
+          <div class="pillar b"><i>2</i><b>说得真</b><span>可改、只读、未开放分清楚；账本要么有真数据，要么先收口。</span></div>
+          <div class="pillar c"><i>3</i><b>用得稳</b><span>拓扑可用、高风险有确认、双端同品牌，同主题、同标准。</span></div>
+        </div>
+      </div>
+      <div class="brief-card scope-card">
+        <div class="scope-row">
+          <div class="scope-key">本轮纳入</div>
+          <div class="scope-val">
+            <span class="pill p0">P0 · 4 项</span>
+            <span class="pill p1">P1 · 6 项</span>
+            <span class="pill ok">关键页面 UI/UX 验收</span>
+          </div>
+        </div>
+        <div class="scope-row">
+          <div class="scope-key">不在范围</div>
+          <div class="scope-val">
+            <span class="pill muted">模型管理 · 由 magpie 承接</span>
+            <span class="pill muted">订阅配置 · 由 magpie 承接</span>
+            <span class="pill muted">P2 体验打磨</span>
+          </div>
+        </div>
+        <div class="scope-row">
+          <div class="scope-key">核心主线</div>
+          <div class="scope-val"><span class="pill blue">统计 → 盈亏 → 无成本账单 → 账单详情 → 对账</span><span class="pill muted">账本按就绪度接入</span></div>
+        </div>
+        <div class="gate-line">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span><b>发布口径：</b>验证不按“功能做完了没有”，而按“关键页面能不能通过 UI/UX 验收”判断。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 P0 ================= -->
+  <section class="section reveal" id="p0">
+    <div class="sec-head">
+      <div class="sec-num">02</div>
+      <div>
+        <div class="kicker">P0 · Must fix first</div>
+        <h2>先打通核心链路</h2>
+        <p>4 项都会直接阻断运营查看成本、毛利或修改配置。P0 全部完成后，再进入 P1。</p>
+      </div>
+    </div>
+    <div class="p0-stack">
+
+      <!-- P0-1 -->
+      <article class="p0-card" id="p0-1">
+        <div class="p0-head">
+          <span class="tag p0">P0 · 01</span>
+          <div class="p0-head-main">
+            <h3>盈亏 / 对账：页面还在，入口被“改道”</h3>
+            <p class="sub">可达性 · 运营看不到成本与毛利</p>
+          </div>
+          <span class="impact-pill">核心流程被阻断</span>
+        </div>
+        <div class="p0-grid">
+          <div class="info-block now">
+            <div class="info-label"><i>!</i>问题现状</div>
+            <p>盈亏和对账页面已经存在，但入口被指向了账单列表。统计页点“去盈亏页”、账本点“看对账窗口”，最后看到的都是账单列表；运营菜单里也没有这两个页面。</p>
+          </div>
+          <div class="info-block fix">
+            <div class="info-label"><i>→</i>处理方向</div>
+            <ul>
+              <li>恢复盈亏、对账为正式可达页面，不再被改道到账单列表。</li>
+              <li>在运营菜单中提供固定入口；所有相关跳转改为指向对应页面。</li>
+              <li>旧链接与老书签也直接落到正确页面，避免历史入口失效。</li>
+            </ul>
+          </div>
+          <div class="info-block accept">
+            <div class="info-label"><i>✓</i>验收标准</div>
+            <ul>
+              <li>从菜单可以进入盈亏、对账。</li>
+              <li>统计“去盈亏页”落在盈亏；账本“看对账窗口”落在对账。</li>
+              <li>页面标题与入口名称一致，不再出现二次跳转。</li>
+              <li>直接打开旧链接，也能到正确页面。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="visual-top">
+            <span class="visual-title">前后对比</span>
+            <div class="visual-legend"><span><i class="dot red"></i>被改道</span><span><i class="dot green"></i>按名称落点</span></div>
+          </div>
+          <div class="ba-grid">
+            <div class="ba-panel">
+              <div class="ba-label before"><i>BEFORE</i>入口名与落点不一致</div>
+              <div class="menu-strip"><b>运营菜单</b><span>统计</span><span>拓扑</span><span>账本</span></div>
+              <div class="flow-row">
+                <span class="node">统计 · 去盈亏页</span>
+                <span class="arrow bad"><em>✕</em>→</span>
+                <span class="node bad">账单列表</span>
+              </div>
+              <div class="flow-row">
+                <span class="node">账本 · 看对账窗口</span>
+                <span class="arrow bad"><em>✕</em>→</span>
+                <span class="node bad">账单列表</span>
+              </div>
+              <p class="flow-note warn">运营只能兜圈子，无法查看成本与毛利。</p>
+            </div>
+            <div class="ba-panel after">
+              <div class="ba-label after"><i>AFTER</i>每个入口都到达同名页面</div>
+              <div class="menu-strip"><b>运营菜单</b><span>统计</span><span>拓扑</span><span class="new">盈亏</span><span class="new">对账</span><span>账本*</span></div>
+              <div class="flow-row">
+                <span class="node">统计 · 去盈亏页</span>
+                <span class="arrow good">→</span>
+                <span class="node ok"><b>盈亏</b></span>
+              </div>
+              <div class="flow-row">
+                <span class="node">账本 · 看对账窗口</span>
+                <span class="arrow good">→</span>
+                <span class="node ok"><b>对账</b></span>
+              </div>
+              <p class="flow-note good">* 账本是否展示，取决于 P0-2 的数据就绪结论。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- P0-2 -->
+      <article class="p0-card" id="p0-2">
+        <div class="p0-head">
+          <span class="tag p0">P0 · 02</span>
+          <div class="p0-head-main">
+            <h3>账本：菜单已经开门，但数据还没到</h3>
+            <p class="sub">可信度 · 空页与演示数据容易误导运营</p>
+          </div>
+          <span class="impact-pill">入口名不副实</span>
+        </div>
+        <div class="p0-grid">
+          <div class="info-block now">
+            <div class="info-label"><i>!</i>问题现状</div>
+            <p>账本在运营菜单中可见，但对应的数据服务尚未提供。点进去只有“未就绪”提示或演示数据，运营容易把它当成系统故障，甚至误把演示数据当成真实账本。</p>
+          </div>
+          <div class="info-block fix">
+            <div class="info-label"><i>→</i>处理方向</div>
+            <ul>
+              <li>先做一次决策：账本数据服务能否随本次一起就绪？</li>
+              <li><b>能就绪：</b>接入真实数据后，再开放菜单与所有账本跳转。</li>
+              <li><b>不能就绪：</b>先撤下账本菜单，相关链接禁用并说明，不保留可点击入口。</li>
+              <li>对账始终保留独立入口，不依赖账本作为中转。</li>
+            </ul>
+          </div>
+          <div class="info-block accept">
+            <div class="info-label"><i>✓</i>验收标准</div>
+            <ul>
+              <li>上线版本不存在“点进去永远空着 / 只有演示”的菜单项。</li>
+              <li>账本未开放时，相关位置只显示清晰说明，没有死链。</li>
+              <li>数据就绪后，菜单、真实数据一次切换完成，演示入口不对运营暴露。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="visual-top">
+            <span class="visual-title">一条决策，两种上线路径</span>
+            <div class="visual-legend"><span>判定规则：没有真实数据，就不给可点击入口</span></div>
+          </div>
+          <div class="decision-flow">
+            <div class="d-start">
+              <small>阶段 0 · 决策门</small>
+              账本数据服务<b>本次能就绪吗？</b>
+            </div>
+            <div class="d-branches">
+              <div class="d-branch yes">
+                <span class="bl">能</span><span class="b-arrow">→</span>
+                <span class="b-text"><b>接入真实数据</b>，验证后开放账本菜单与各处跳转。</span>
+              </div>
+              <div class="d-branch no">
+                <span class="bl">不能</span><span class="b-arrow">→</span>
+                <span class="b-text"><b>先撤下菜单</b>，账本链接改为不可点击的说明；对账入口独立保留。</span>
+              </div>
+            </div>
+            <div class="d-result">
+              <span>✓</span><span>共同验收：上线后没有“点进去永远空着”的入口，也没有任何死链。</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- P0-3 -->
+      <article class="p0-card" id="p0-3">
+        <div class="p0-head">
+          <span class="tag p0">P0 · 03</span>
+          <div class="p0-head-main">
+            <h3>系统设置：有些开关“看起来能改”，保存却一定失败</h3>
+            <p class="sub">可信度 · 假配置、假引导、未保存修改被冲掉</p>
+          </div>
+          <span class="impact-pill">配置结果不可信</span>
+        </div>
+        <div class="p0-grid">
+          <div class="info-block now">
+            <div class="info-label"><i>!</i>问题现状</div>
+            <p>计费参数能正常保存；但路由成本、会话过期仍显示为可编辑，点保存必然报“已停用”。上游配置只读且没有数据，页面提示还引导去一个不存在的开关。保存一个页签，会顺带冲掉其他页签未保存的修改。</p>
+          </div>
+          <div class="info-block fix">
+            <div class="info-label"><i>→</i>处理方向</div>
+            <ul>
+              <li>只保留真实可改的配置：计费参数是可编辑区；已迁移或未开放项改为只读说明或移除。</li>
+              <li>上游配置明确指向 magpie，不在本页做不可用的表单。</li>
+              <li>保存、切换、离开只影响当前区域；有未保存内容先提醒。</li>
+            </ul>
+          </div>
+          <div class="info-block accept">
+            <div class="info-label"><i>✓</i>验收标准</div>
+            <ul>
+              <li>页面上每个可编辑项都能保存成功，不再出现“功能已停用”报错。</li>
+              <li>每项设置的归属一眼分清：可修改 / 由 magpie 管理 / 暂未开放。</li>
+              <li>保存或丢弃当前区域，不影响其他区域未保存内容。</li>
+              <li>页面提示只指向真实存在的入口。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="visual-top">
+            <span class="visual-title">页面示意 · 只让真实可改的项“长得能改”</span>
+            <div class="visual-legend"><span><i class="dot green"></i>可保存</span><span><i class="dot red"></i>保存必失败</span></div>
+          </div>
+          <div class="ba-grid">
+            <div class="ba-panel">
+              <div class="ba-label before"><i>BEFORE</i>四个页签都像能改</div>
+              <div class="tab-mock">
+                <div class="tab-item editable"><b>计费参数</b><span>可修改</span></div>
+                <div class="tab-item broken bad"><b>路由成本</b><span>可修改</span></div>
+                <div class="tab-item broken bad"><b>会话过期</b><span>可修改</span></div>
+                <div class="tab-item readonly"><b>上游配置</b><span>只读 · 无数据</span></div>
+              </div>
+              <p class="flow-note warn">提示：去“上游（V2）”开启 → 页面里没有这个开关。</p>
+              <p class="flow-note warn">保存任一页签，可能冲掉其他页签未保存的修改。</p>
+            </div>
+            <div class="ba-panel after">
+              <div class="ba-label after"><i>AFTER</i>可改、只读、外部管理分清</div>
+              <div class="tab-after">
+                <div class="after-block ok"><b>✓ 计费参数</b><span>唯一可编辑区 · 保存成功</span></div>
+                <div class="after-block"><b>只读说明</b><span>路由 / 会话 · 已迁移或未开放</span></div>
+                <div class="after-block link"><b>上游配置 ↗</b><span>前往 magpie 配置</span></div>
+              </div>
+              <p class="flow-note good">保存只影响当前区域；有未保存修改时，切换或离开会先提醒。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- P0-4 -->
+      <article class="p0-card" id="p0-4">
+        <div class="p0-head">
+          <span class="tag p0">P0 · 04</span>
+          <div class="p0-head-main">
+            <h3>成本链路：从统计走到对账，中间有三处断点</h3>
+            <p class="sub">闭环 · 成本与毛利核对仍要靠人工拼接</p>
+          </div>
+          <span class="impact-pill">3 处断点</span>
+        </div>
+        <div class="p0-grid">
+          <div class="info-block now">
+            <div class="info-label"><i>!</i>问题现状</div>
+            <p>运营核对成本的路径是：统计 → 盈亏 → 无成本账单 → 账单详情 → 对账。现在每一段都可能落错或断掉：统计被送到账单列表；盈亏带过去的筛选条件没有生效；账单详情的账本条目进入未开放账本，再点对账又回到账单。</p>
+          </div>
+          <div class="info-block fix">
+            <div class="info-label"><i>→</i>处理方向</div>
+            <ul>
+              <li>把成本查询定义为一条标准路径，每一跳都落到对应页面并保留来源。</li>
+              <li>账单页识别“成本来源 = 无口径”，显示已生效的筛选标签，可一键清除。</li>
+              <li>账本跳转按 P0-2 的开放状态处理：开放时直达对应条目；未开放时禁用并说明。</li>
+              <li>盈亏页可直接进入对账窗口，不把账本作为唯一中转。</li>
+            </ul>
+          </div>
+          <div class="info-block accept">
+            <div class="info-label"><i>✓</i>验收标准</div>
+            <ul>
+              <li>从统计成本区出发，3 次以内到达目标账单列表。</li>
+              <li>筛选标签与账单数量正确，可一键清除筛选。</li>
+              <li>账本开放时：账单详情 → 账本条目 → 对账连续可达。</li>
+              <li>账本未开放时无死链，对账仍独立可达；全程无循环跳转。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="visual-top">
+            <span class="visual-title">主链路前后对比</span>
+            <div class="visual-legend"><span><i class="dot red"></i>断点 / 落错页</span><span><i class="dot green"></i>连续可达</span></div>
+          </div>
+          <div class="pipe">
+            <div class="pipe-row badrow">
+              <span class="pipe-tag b">断点 1</span>
+              <span class="node">统计 · 去盈亏页</span><span class="arrow bad"><em>✕</em>→</span><span class="node bad">账单列表</span>
+              <span class="arrow">｜</span>
+              <span class="pipe-tag b">断点 2</span>
+              <span class="node">盈亏 · 查看未定价账单</span><span class="arrow bad"><em>✕</em>→</span><span class="node bad">账单列表（仍是全部账单）</span>
+            </div>
+            <div class="pipe-row badrow">
+              <span class="pipe-tag b">断点 3</span>
+              <span class="node">账单详情 · 账本条目</span><span class="arrow bad"><em>✕</em>→</span><span class="node bad">账本（未开放）</span><span class="arrow bad"><em>✕</em>→</span><span class="node bad">对账 → 又回账单</span>
+            </div>
+            <div class="pipe-row afterrow">
+              <span class="pipe-tag a">打通后</span>
+              <span class="node">统计 · 成本区</span><span class="arrow good">→</span>
+              <span class="node ok"><b>盈亏</b></span><span class="arrow good">→</span>
+              <span class="node">账单 <span class="filter-chip">成本来源：无口径</span></span><span class="arrow good">→</span>
+              <span class="node">账单详情</span><span class="arrow good">→</span>
+              <span class="node ok"><b>对账</b></span>
+            </div>
+            <div class="pipe-note">
+              <b>账本怎么接：</b><span>账本开放时，账单详情可直达对应账本条目，再进入对账；未开放时该链接禁用并说明，主路径仍可从账单详情或盈亏直达对账。</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+  <!-- ================= 03 P1 ================= -->
+  <section class="section reveal" id="p1">
+    <div class="sec-head">
+      <div class="sec-num">03</div>
+      <div>
+        <div class="kicker">P1 · Harden the experience</div>
+        <h2>再补齐操作安全感与双端一致性</h2>
+        <p>6 项均确认纳入本轮。每一项都给出处理方向与可检查的验收口径，不再留下“以后再说”。</p>
+      </div>
+    </div>
+    <div class="p1-stack">
+
+      <!-- P1-1 -->
+      <article class="p1-row" id="p1-1">
+        <div class="p1-head">
+          <span class="tag p1">P1 · 01</span>
+          <h3>拓扑页：组成本价“点不到”，失败时又像“没数据”</h3>
+          <span class="p1-why">定价与故障判断 · 少量页面</span>
+        </div>
+        <div class="p1-grid">
+          <div class="table-shell">
+            <table class="issue-table">
+              <tbody>
+                <tr>
+                  <th scope="row" class="problem">问题</th>
+                  <td>点路由组时只看得到售价，成本价区块永远不出现；给未绑定模型的组保存售价，会直接新建并启用一个对外模型，没有确认；数据取不到时页面显示“还没有拓扑数据”，分不清是真的空还是故障。</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="fix">处理方向</th>
+                  <td>
+                    <ul>
+                      <li>售价与成本拆成两个独立区块，路由组两块都能看、都能改。</li>
+                      <li>保存售价时若需要新建对外模型，先确认模型名、启用状态与绑定关系。</li>
+                      <li>空数据、加载中、加载失败分开提示；失败给出原因与重试入口。</li>
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="accept">验收口径</th>
+                  <td class="accept-cell">
+                    <ul>
+                      <li>任意路由组都能查看并保存成本价。</li>
+                      <li>未绑定组保存售价必先确认，取消后不产生任何数据。</li>
+                      <li>加载失败显示原因与重试，不再伪装成“暂无数据”。</li>
+                    </ul>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p1-visual">
+            <div class="mini-card">
+              <div class="mini-title">路由组抽屉 <span class="tag soft-p1">修复后</span></div>
+              <div class="mini-row">
+                <div class="drawer-block fixed" style="flex:1"><b>售价</b><span>可修改 · 可保存</span></div>
+                <div class="drawer-block fixed" style="flex:1"><b>成本价</b><span>可修改 · 可保存</span></div>
+              </div>
+              <p class="mini-note">未绑定组保存售价时，先弹出新建确认。</p>
+            </div>
+            <div class="state-pair">
+              <div class="state-box bad"><b>“还没有拓扑数据”</b>故障和空数据混在一起</div>
+              <div class="state-box good"><b>加载失败 · 重试</b>空数据另有专属说明</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- P1-2 -->
+      <article class="p1-row" id="p1-2">
+        <div class="p1-head">
+          <span class="tag p1">P1 · 02</span>
+          <h3>高风险动作：点一下就生效，误操作没有回头路</h3>
+          <span class="p1-why">数据与权限安全 · 多页面</span>
+        </div>
+        <div class="p1-grid">
+          <div class="table-shell">
+            <table class="issue-table">
+              <tbody>
+                <tr>
+                  <th scope="row" class="problem">问题</th>
+                  <td>用户角色升降级、启用 / 禁用只靠鼠标悬停后单击立即生效；开发端轮换令牌没有确认，旧令牌马上失效；新建或编辑用户、模型、公告时离开页面不提醒，修改直接丢失。</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="fix">处理方向</th>
+                  <td>
+                    <ul>
+                      <li>高风险动作统一“二次确认 + 影响说明”，确认前不执行。</li>
+                      <li>令牌轮换明确提示旧密钥将立即失效；完成后只展示一次新密钥。</li>
+                      <li>表单有改动时，切换菜单、返回或关闭页面都先提醒。</li>
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="accept">验收口径</th>
+                  <td class="accept-cell">
+                    <ul>
+                      <li>角色、状态、令牌轮换、自动建模型均需确认；取消后状态完全不变。</li>
+                      <li>确认框用业务语言写清“会发生什么”。</li>
+                      <li>未保存表单离开必提醒；触屏与键盘也能完成确认。</li>
+                    </ul>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p1-visual">
+            <div class="mini-card">
+              <div class="mini-title">先确认，再生效</div>
+              <div class="risk-vertical">
+                <div class="mini-row">
+                  <span class="risk-box danger">点击“设为管理员”</span>
+                  <span class="risk-arrow">→</span>
+                  <span class="risk-box confirm">确认：角色将变为管理员</span>
+                  <span class="risk-arrow">→</span>
+                  <span class="risk-box safe">确认生效 / 取消不变</span>
+                </div>
+              </div>
+              <div class="risk-vertical" style="margin-top:7px">
+                <div class="mini-row">
+                  <span class="risk-box danger">离开有改动的表单</span>
+                  <span class="risk-arrow">→</span>
+                  <span class="risk-box confirm">留下继续编辑 / 放弃修改</span>
+                </div>
+              </div>
+              <p class="mini-note bad"><b>红线：</b>未经确认，不改变角色、状态或令牌。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- P1-3 -->
+      <article class="p1-row" id="p1-3">
+        <div class="p1-head">
+          <span class="tag p1">P1 · 03</span>
+          <h3>面包屑：写着当前页，点的却是返回</h3>
+          <span class="p1-why">全站导航 · 所有详情与编辑页</span>
+        </div>
+        <div class="p1-grid">
+          <div class="table-shell">
+            <table class="issue-table">
+              <tbody>
+                <tr>
+                  <th scope="row" class="problem">问题</th>
+                  <td>进入详情或编辑页后，顶部显示“首页 / 编辑模型”或“首页 / 用户详情”。第二项看起来是当前页，点击却回到列表，用户容易迷路。</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="fix">处理方向</th>
+                  <td>
+                    <ul>
+                      <li>统一三级结构：首页 / 模块 / 当前页。</li>
+                      <li>模块名可点击返回列表；当前页只作标识，不可点击。</li>
+                      <li>管理端和开发端共用同一规则。</li>
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="accept">验收口径</th>
+                  <td class="accept-cell">
+                    <ul>
+                      <li>所有详情、编辑、新建页都显示“首页 / 模块 / 当前页”。</li>
+                      <li>点击模块回到对应列表。</li>
+                      <li>当前页无链接行为，位置感与页面一致。</li>
+                    </ul>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p1-visual">
+            <div class="mini-card">
+              <div class="mini-title">编辑模型页顶部</div>
+              <div class="crumb-mock"><span class="home">首页</span><span class="sep">/</span><span class="fake">编辑模型</span></div>
+              <p class="mini-note bad">“编辑模型”看起来是当前位置，点击却回列表。</p>
+            </div>
+            <div class="mini-card">
+              <div class="mini-title">修复后</div>
+              <div class="crumb-mock"><span class="home">首页</span><span class="sep">/</span><span class="real">模型</span><span class="sep">/</span><span class="cur">编辑模型</span></div>
+              <p class="mini-note good">“模型”回列表；“编辑模型”是当前位置。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+      <!-- P1-4 -->
+      <article class="p1-row" id="p1-4">
+        <div class="p1-head">
+          <span class="tag p1">P1 · 04</span>
+          <h3>管理端与开发端：看起来像两个不同产品</h3>
+          <span class="p1-why">品牌与信任 · 全站</span>
+        </div>
+        <div class="p1-grid">
+          <div class="table-shell">
+            <table class="issue-table">
+              <tbody>
+                <tr>
+                  <th scope="row" class="problem">问题</th>
+                  <td>两端 Logo 名称、主色、导航样式不统一；管理端有明暗主题切换，开发端没有；部分面板在亮色主题下仍是深色底，文字难读；注册页还在宣传已下线的能力，侧栏版本号也落后于实际版本。</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="fix">处理方向</th>
+                  <td>
+                    <ul>
+                      <li>统一品牌名、标识、主色与导航规范，开发端沿用同一套壳层。</li>
+                      <li>开发端补齐明暗主题切换；所有页面与面板跟随主题，不出现亮色下的深色孤岛。</li>
+                      <li>更新注册页卖点与界面版本号，删除已下线能力描述。</li>
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="accept">验收口径</th>
+                  <td class="accept-cell">
+                    <ul>
+                      <li>两端品牌、导航语言、主题切换保持一致。</li>
+                      <li>明暗两种主题下，关键页面文字清晰、层级正常，无突兀深色块。</li>
+                      <li>对外文案与版本号与当前版本一致，不再出现已下线能力。</li>
+                      <li>关键页面通过 UI/UX 验收。</li>
+                    </ul>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p1-visual">
+            <div class="brand-pair">
+              <div class="brand-chip admin">
+                <b><span class="swatch" style="background:#335f93"></span>管理端</b>
+                <span>灵枢 · 蓝色系</span><span>有主题切换</span>
+              </div>
+              <div class="brand-chip dev">
+                <b><span class="swatch" style="background:#7464c9"></span>开发端</b>
+                <span>AI网关 · 紫色系</span><span>无主题切换</span>
+              </div>
+            </div>
+            <div class="brand-unified">
+              <span class="mark">灵</span><span>统一品牌与壳层</span>
+              <span class="themes"><span>☀ 亮色</span><span>☾ 暗色</span></span>
+            </div>
+            <p class="mini-note good">同一品牌、同一套导航语言；两种主题都能读、都能用。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- P1-5 -->
+      <article class="p1-row" id="p1-5">
+        <div class="p1-head">
+          <span class="tag p1">P1 · 05</span>
+          <h3>小屏与无障碍：鼠标用户能用，其他人不一定</h3>
+          <span class="p1-why">可达性 · 全站多页面</span>
+        </div>
+        <div class="p1-grid">
+          <div class="table-shell">
+            <table class="issue-table">
+              <tbody>
+                <tr>
+                  <th scope="row" class="problem">问题</th>
+                  <td>开发端侧栏固定宽度，手机和窄屏下主内容被挤压；多个弹窗宽度固定，小屏会溢出；不少辅助文字只有 9–11px；一批只有图标的操作没有文字标签、键盘焦点或按钮语义，悬停菜单在触屏上也难触发。</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="fix">处理方向</th>
+                  <td>
+                    <ul>
+                      <li>开发端窄屏改为抽屉或顶部导航；弹窗按屏幕宽度自适应。</li>
+                      <li>正文与关键标签不小于 12px；信息不靠颜色单独表达。</li>
+                      <li>图标操作改为可聚焦按钮并补文字标签；触屏场景改为点击触发。</li>
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="accept">验收口径</th>
+                  <td class="accept-cell">
+                    <ul>
+                      <li>1440 / 1024 / 390 三档宽度无横向溢出，核心操作能完成。</li>
+                      <li>键盘可到达并触发全部关键操作，焦点清晰可见。</li>
+                      <li>关键文字可读；触屏能打开原本依赖悬停的菜单。</li>
+                    </ul>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p1-visual">
+            <div class="devices" aria-hidden="true">
+              <div class="device d1"><span class="tick">✓</span><small>1440</small></div>
+              <div class="device d2"><span class="tick">✓</span><small>1024</small></div>
+              <div class="device d3"><span class="tick">✓</span><small>390</small></div>
+            </div>
+            <div class="key-strip">
+              <span class="keycap">Tab</span><span class="keycap">Enter</span><span class="key-text">键盘可到达并触发</span>
+            </div>
+            <p class="mini-note good" style="text-align:center;margin-top:2px">三档宽度、键盘、触屏都能完成核心操作。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- P1-6 -->
+      <article class="p1-row" id="p1-6">
+        <div class="p1-head">
+          <span class="tag p1">P1 · 06</span>
+          <h3>运营页面说了太多“研发的话”</h3>
+          <span class="p1-why">可理解性 · 运营页面</span>
+        </div>
+        <div class="p1-grid">
+          <div class="table-shell">
+            <table class="issue-table">
+              <tbody>
+                <tr>
+                  <th scope="row" class="problem">问题</th>
+                  <td>部分运营页直接展示接口地址、规范编号、“待后端上线”等研发信息；运营看不出当前能不能用、下一步该做什么。</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="fix">处理方向</th>
+                  <td>
+                    <ul>
+                      <li>默认只展示业务语言，例如“功能未开放”“数据来自账本”“下一步：前往对账”。</li>
+                      <li>接口、规范编号等诊断信息收进可展开的“技术详情”，默认不占主界面。</li>
+                      <li>不可用状态统一说明三件事：现状、原因、下一步。</li>
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row" class="accept">验收口径</th>
+                  <td class="accept-cell">
+                    <ul>
+                      <li>默认页面不出现接口路径、规范编号或内部代号。</li>
+                      <li>不可用状态同时说明“为什么”和“接下来做什么”。</li>
+                      <li>需要排障时，可展开查看技术详情。</li>
+                    </ul>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p1-visual">
+            <div class="mini-card">
+              <div class="mini-title">运营看到的页面</div>
+              <div class="speech tech">接口未就绪：GET /admin/… · Spec P05 · 待 Core 上线</div>
+              <div class="speech biz" style="margin-top:7px">该功能暂未开放<small>原因：数据服务准备中 · 下一步：先使用对账窗口</small></div>
+              <span class="tech-fold" style="margin-top:8px">▸ 技术详情（供研发排障）</span>
+            </div>
+            <p class="mini-note good">默认说人话；需要排障时再展开技术细节。</p>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+  <!-- ================= 04 ROADMAP ================= -->
+  <section class="section reveal" id="roadmap">
+    <div class="sec-head">
+      <div class="sec-num">04</div>
+      <div>
+        <div class="kicker">Sequence &amp; dependencies</div>
+        <h2>修复顺序与依赖关系</h2>
+        <p>先把阻断项打通，再加固交互，最后统一体验并过验收。部分工作可并行，但不能跳过阶段 0 的账本决策。</p>
+      </div>
+    </div>
+    <div class="roadmap">
+      <div class="phase">
+        <div class="phase-top"><span class="phase-num">0</span><span class="phase-tag">决策门</span></div>
+        <h4>先定账本怎么处理</h4>
+        <p>确认账本数据服务能否随本次就绪，决定“接入开放”还是“先撤下入口”，避免后续返工。</p>
+        <div class="phase-items"><span class="pill p0">P0-2 先决策</span></div>
+        <div class="phase-exit"><b>出口：</b>账本路径确定；直接决定 P0-4 的账本分支与账单详情链接。</div>
+      </div>
+      <div class="phase">
+        <div class="phase-top"><span class="phase-num">1</span><span class="phase-tag">主链路</span></div>
+        <h4>打通核心链路</h4>
+        <p>恢复盈亏 / 对账入口，收口系统设置，把统计 → 盈亏 → 筛选账单 → 详情 → 对账走通。</p>
+        <div class="phase-items">
+          <span class="pill p0">P0-1 入口可达</span>
+          <span class="pill p0">P0-4 链路闭环</span>
+          <span class="pill p0">P0-3 设置说真话</span>
+        </div>
+        <div class="phase-exit"><b>出口：</b>核心流程可走通；每个可见配置项都能真实保存。</div>
+      </div>
+      <div class="phase">
+        <div class="phase-top"><span class="phase-num">2</span><span class="phase-tag">交互加固</span></div>
+        <h4>补齐操作护栏</h4>
+        <p>修复拓扑页抽屉与错误态；高风险动作加确认；统一面包屑层级与返回逻辑。</p>
+        <div class="phase-items">
+          <span class="pill p1">P1-1 拓扑</span>
+          <span class="pill p1">P1-2 确认与保护</span>
+          <span class="pill p1">P1-3 面包屑</span>
+        </div>
+        <div class="phase-exit"><b>出口：</b>关键动作有护栏，导航位置感一致；可与阶段 1 部分并行。</div>
+      </div>
+      <div class="phase final">
+        <div class="phase-top"><span class="phase-num">3</span><span class="phase-tag">统一 · 验收</span></div>
+        <h4>统一体验并过闸门</h4>
+        <p>双端品牌与主题一致，小屏与无障碍可用，运营页面说业务语言；关键页面整体验收。</p>
+        <div class="phase-items">
+          <span class="pill p1">P1-4 品牌与主题</span>
+          <span class="pill p1">P1-5 小屏与无障碍</span>
+          <span class="pill p1">P1-6 运营语言</span>
+          <span class="pill ok">关键页面 UI/UX 验收</span>
+        </div>
+        <div class="phase-exit"><b>出口：</b>验收清单全部通过，方可发布。</div>
+      </div>
+    </div>
+    <div class="deps" aria-label="关键依赖">
+      <div class="dep">
+        <div class="dep-chain"><span class="pill p0">P0-1 恢复入口</span><span class="arrow good">→</span><span class="pill p0">P0-4 链路闭环</span></div>
+        <div class="dep-why">先把盈亏、对账从“被改道”改回正确页面，成本链路的每一跳才有真实落点。</div>
+      </div>
+      <div class="dep">
+        <div class="dep-chain"><span class="pill amber">阶段 0 账本结论</span><span class="arrow good">→</span><span class="pill p0">P0-2 / P0-4</span></div>
+        <div class="dep-why">同一结论同时决定：账本菜单是否展示、账单详情链接是否可点、P0-4 链路图是否包含账本节点。</div>
+      </div>
+      <div class="dep">
+        <div class="dep-chain"><span class="pill p0">P0-1 最终菜单</span><span class="arrow good">→</span><span class="pill p1">P1-3 面包屑</span><span class="arrow good">→</span><span class="pill ok">UI/UX 验收</span></div>
+        <div class="dep-why">面包屑的模块名称与层级以最终菜单为准；全部 P0、P1 完成后，统一进入关键页面验收。</div>
+      </div>
+    </div>
+  </section>
+  <!-- ================= 05 MATRIX ================= -->
+  <section class="section reveal" id="matrix">
+    <div class="sec-head">
+      <div class="sec-num">05</div>
+      <div>
+        <div class="kicker">Impact / priority matrix</div>
+        <h2>影响 / 优先级矩阵</h2>
+        <p>横轴看受影响的页面范围，纵轴看用户受阻程度。P0 全部位于“流程中断”区；P1 按影响面分布在本轮不同位置。</p>
+      </div>
+    </div>
+    <div class="matrix-wrap">
+      <div class="matrix-card">
+        <div class="matrix-top">
+          <div>
+            <h3>10 项修复落点</h3>
+            <p>点击圆点查看：为什么排在这里、影响什么、在哪一阶段处理。</p>
+          </div>
+          <div class="matrix-legend">
+            <span><i class="legend-dot p0"></i>P0 必须先修</span>
+            <span><i class="legend-dot p1"></i>P1 本轮同修</span>
+          </div>
+        </div>
+        <div class="matrix-stage">
+          <div class="axis-y" aria-hidden="true">
+            <span>流程中断</span>
+            <span class="y-title">用户受阻程度 ↑</span>
+            <span>体验受损</span>
+          </div>
+          <div class="matrix-plot" id="matrixPlot" role="group" aria-label="影响优先级矩阵，点击圆点查看说明">
+            <div class="quadrant q-tr" aria-hidden="true"><span>立即修 · P0 核心链路</span></div>
+            <div class="quadrant q-tl" aria-hidden="true"><span>同轮加固 · P1 关键操作</span></div>
+            <div class="quadrant q-br" aria-hidden="true"><span style="align-self:flex-end">同轮收口 · P1 全站体验</span></div>
+            <div class="quadrant q-bl" aria-hidden="true"><span style="align-self:flex-end">本轮补齐 · P1 局部体验</span></div>
+            <button class="bubble p0" type="button" style="--x:77%;--y:16%" data-key="p0-4" aria-pressed="false" aria-label="P0-4 成本链路"><span>P0-4</span><small>成本链路</small></button>
+            <button class="bubble p0" type="button" style="--x:90%;--y:27%" data-key="p0-1" aria-pressed="false" aria-label="P0-1 盈亏对账"><span>P0-1</span><small>盈亏对账</small></button>
+            <button class="bubble p0" type="button" style="--x:68%;--y:27%" data-key="p0-2" aria-pressed="false" aria-label="P0-2 账本"><span>P0-2</span><small>账本</small></button>
+            <button class="bubble p0 active" type="button" style="--x:80%;--y:42%" data-key="p0-3" aria-pressed="true" aria-label="P0-3 系统设置"><span>P0-3</span><small>系统设置</small></button>
+            <button class="bubble p1" type="button" style="--x:24%;--y:20%" data-key="p1-1" aria-pressed="false" aria-label="P1-1 拓扑"><span>P1-1</span><small>拓扑</small></button>
+            <button class="bubble p1" type="button" style="--x:40%;--y:36%" data-key="p1-2" aria-pressed="false" aria-label="P1-2 风险确认"><span>P1-2</span><small>风险确认</small></button>
+            <button class="bubble p1" type="button" style="--x:57%;--y:64%" data-key="p1-3" aria-pressed="false" aria-label="P1-3 面包屑"><span>P1-3</span><small>面包屑</small></button>
+            <button class="bubble p1" type="button" style="--x:83%;--y:64%" data-key="p1-4" aria-pressed="false" aria-label="P1-4 双端品牌"><span>P1-4</span><small>双端品牌</small></button>
+            <button class="bubble p1" type="button" style="--x:77%;--y:81%" data-key="p1-5" aria-pressed="false" aria-label="P1-5 小屏与无障碍"><span>P1-5</span><small>小屏可达</small></button>
+            <button class="bubble p1" type="button" style="--x:36%;--y:72%" data-key="p1-6" aria-pressed="false" aria-label="P1-6 运营语言"><span>P1-6</span><small>运营语言</small></button>
+          </div>
+          <div class="axis-x" aria-hidden="true">
+            <span>少数页面</span>
+            <span class="x-title">影响范围 →</span>
+            <span>多页面 / 全站</span>
+          </div>
+        </div>
+      </div>
+      <aside class="matrix-info" aria-live="polite" id="matrixInfo">
+        <div class="mi-kicker">Selected focus</div>
+        <div id="miTag"><span class="tag soft-p0">P0 · 03</span></div>
+        <h4 id="miTitle">系统设置真假难辨</h4>
+        <p class="mi-desc" id="miDesc">多个页签看起来都能改，但只有计费参数能保存；其余项保存必报错，还会冲掉其他页签的修改。用户无法信任配置结果。</p>
+        <dl class="mi-meta">
+          <div><dt>为什么在这里</dt><dd id="miWhy">配置保存必然失败，且会误删未保存修改，属于流程中断。</dd></div>
+          <div><dt>影响范围</dt><dd id="miScope">系统设置页；所有依赖配置正确的运营人员。</dd></div>
+          <div><dt>处理阶段</dt><dd id="miStage">阶段 1 · 打通核心链路（P0-3）</dd></div>
+          <div><dt>验收出口</dt><dd id="miExit">每个可编辑项都能真实保存；未保存修改不被误清空。</dd></div>
+        </dl>
+        <div class="matrix-tip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg>
+          <span>圆点越靠右上：影响面越大、用户越走不下去。</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 06 GATE ================= -->
+  <section class="section reveal" id="gate">
+    <div class="gate-card">
+      <div>
+        <div class="eyebrow">Release gate · 最后一道门</div>
+        <h2>关键页面通过 UI/UX 验收，才算完成</h2>
+        <p class="lead">功能“做完了”不等于“能用了”。以下六项必须同时满足；任一项不通过，回到对应项修复后重新验收。</p>
+        <div class="gate-checks">
+          <div class="gate-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8ed2cf" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span><b>入口真实：</b>可见菜单与按钮不落空页，不出现“假成功”。</span>
+          </div>
+          <div class="gate-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8ed2cf" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span><b>链路闭环：</b>统计 → 盈亏 → 筛选账单 → 详情 → 对账，全程可达。</span>
+          </div>
+          <div class="gate-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8ed2cf" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span><b>设置可信：</b>可改 / 只读 / magpie 管理 / 未开放，一眼分清。</span>
+          </div>
+          <div class="gate-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8ed2cf" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span><b>风险可控：</b>角色、状态、令牌轮换、自动建模型均需确认。</span>
+          </div>
+          <div class="gate-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8ed2cf" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span><b>双端一致：</b>品牌、导航、明暗主题统一，无突兀深色孤岛。</span>
+          </div>
+          <div class="gate-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#8ed2cf" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span><b>体验达标：</b>三档宽度、键盘与触屏均能完成核心操作。</span>
+          </div>
+        </div>
+      </div>
+      <div class="gate-seal" aria-label="关键页面 UI/UX 验收标识">
+        <span class="seal-small">UI / UX GATE</span>
+        <b>关键页面<br>UI/UX 验收</b>
+        <span>未通过 · 不发布</span>
+      </div>
+    </div>
+    <div class="footer">
+      <span><b>灵枢 · 体验修复方案</b> · P0 4 项 + P1 6 项</span>
+      <span>依据当前仓库代码评审与确认范围整理 · 2026.12</span>
+    </div>
+  </section>
+</main>
+<script>
+document.documentElement.classList.add('js');
+
+(function () {
+  var items = {
+    'p0-1': {
+      type: 'p0', tag: 'P0 · 01', title: '盈亏 / 对账被改道',
+      desc: '页面已经存在，但入口全部落到账单列表；菜单里也没有盈亏和对账。运营看不到成本与毛利。',
+      why: '核心成本入口不可达，直接阻断运营流程。', scope: '统计页、运营菜单、账本入口以及盈亏/对账两个页面。',
+      stage: '阶段 1 · 打通核心链路（P0-1）', exit: '所有入口都按名称落到对应页面，不再被改道。'
+    },
+    'p0-2': {
+      type: 'p0', tag: 'P0 · 02', title: '账本入口名不副实',
+      desc: '菜单已经可见，但数据服务未就绪，点进去只有未就绪提示或演示数据，容易误导运营。',
+      why: '没有真实数据的可见入口会让用户误判系统状态，属于可信度阻断。', scope: '账本菜单、账单详情中的账本链接，以及与对账的衔接。',
+      stage: '阶段 0 决策 → 阶段 1 执行（P0-2）', exit: '未就绪时不给可点击入口；就绪后一次切换到真实数据。'
+    },
+    'p0-3': {
+      type: 'p0', tag: 'P0 · 03', title: '系统设置真假难辨',
+      desc: '多个页签看起来都能改，但只有计费参数能保存；其余项保存必报错，还会冲掉其他页签的修改。用户无法信任配置结果。',
+      why: '配置保存必然失败，且会误删未保存修改，属于流程中断。', scope: '系统设置页；所有依赖配置正确的运营人员。',
+      stage: '阶段 1 · 打通核心链路（P0-3）', exit: '每个可编辑项都能真实保存；未保存修改不被误清空。'
+    },
+    'p0-4': {
+      type: 'p0', tag: 'P0 · 04', title: '成本查询链路三处断裂',
+      desc: '统计到对账的每一步都可能落错页：跳转被改道、筛选条件丢失、账本未开放却又成为中转。',
+      why: '影响多个页面与核心运营任务，用户无法独立完成成本核对。', scope: '统计、盈亏、账单、账单详情、账本、对账。',
+      stage: '阶段 1 · 打通核心链路（P0-4，依赖 P0-1 与阶段 0）', exit: '标准路径连续可达，筛选正确可见，全程无死链与循环。'
+    },
+    'p1-1': {
+      type: 'p1', tag: 'P1 · 01', title: '拓扑页操作与状态失真',
+      desc: '路由组的成本价永远点不到；自动新建对外模型没有确认；加载失败被显示成“暂无数据”。',
+      why: '影响范围集中在拓扑，但直接阻断定价与故障判断。', scope: '拓扑页的路由组抽屉、保存动作与加载状态。',
+      stage: '阶段 2 · 交互加固（P1-1）', exit: '售价与成本都可编辑；自动创建先确认；失败可识别、可重试。'
+    },
+    'p1-2': {
+      type: 'p1', tag: 'P1 · 02', title: '高风险动作缺少护栏',
+      desc: '角色、状态、令牌轮换一点即生效；未保存表单离开时不提醒，误操作没有回头路。',
+      why: '跨多个管理页面，直接关系到权限、密钥与未保存数据的安全。', scope: '用户列表/详情、开发端令牌、用户/模型/公告编辑表单。',
+      stage: '阶段 2 · 交互加固（P1-2）', exit: '高风险动作先确认；取消无副作用；未保存离开必提醒。'
+    },
+    'p1-3': {
+      type: 'p1', tag: 'P1 · 03', title: '面包屑误导位置感',
+      desc: '详情页顶部把返回链接写成了当前页名称，点击后回到列表，用户难以判断自己在哪里。',
+      why: '不影响任务完成，但影响全站所有详情与编辑页的导航清晰度。', scope: '管理端与开发端的全部详情、编辑、新建页。',
+      stage: '阶段 2 · 交互加固（P1-3，依赖 P0-1 最终菜单）', exit: '统一为“首页 / 模块 / 当前页”；模块可返回，当前页不可点。'
+    },
+    'p1-4': {
+      type: 'p1', tag: 'P1 · 04', title: '双端像两个产品',
+      desc: '品牌、主色、导航与主题能力不一致；亮色下仍有深色块；对外文案与版本号过时。',
+      why: '不影响单次操作完成，但影响全站品牌信任和长期一致性。', scope: '管理端与开发端壳层、主题、注册页文案、版本号。',
+      stage: '阶段 3 · 统一体验（P1-4）', exit: '品牌与导航统一；明暗主题均可读；对外文案与当前版本一致。'
+    },
+    'p1-5': {
+      type: 'p1', tag: 'P1 · 05', title: '小屏与无障碍覆盖不足',
+      desc: '窄屏下开发端内容被挤压，弹窗可能溢出；辅助文本偏小；部分操作只靠图标、鼠标或悬停。',
+      why: '影响全站多类用户，但不阻断桌面鼠标用户的常规路径。', scope: '开发端布局、全部弹窗、图标操作、表单与列表。',
+      stage: '阶段 3 · 统一体验（P1-5）', exit: '三档宽度可用；键盘可完成关键操作；触屏可打开悬停菜单。'
+    },
+    'p1-6': {
+      type: 'p1', tag: 'P1 · 06', title: '运营页面暴露研发语言',
+      desc: '接口地址、规范编号和内部状态直接出现在主界面，运营看不出能不能用、下一步做什么。',
+      why: '集中在部分运营页面，影响理解效率而非流程阻断。', scope: '运营类页面的状态提示、未就绪说明与技术诊断信息。',
+      stage: '阶段 3 · 统一体验（P1-6）', exit: '默认只显示业务语言；不可用状态讲清原因与下一步；诊断可折叠。'
+    }
+  };
+
+  var bubbles = Array.prototype.slice.call(document.querySelectorAll('.bubble'));
+  var info = {
+    tag: document.getElementById('miTag'),
+    title: document.getElementById('miTitle'),
+    desc: document.getElementById('miDesc'),
+    why: document.getElementById('miWhy'),
+    scope: document.getElementById('miScope'),
+    stage: document.getElementById('miStage'),
+    exit: document.getElementById('miExit')
+  };
+
+  function selectBubble(key) {
+    var item = items[key];
+    if (!item) return;
+    bubbles.forEach(function (b) {
+      var on = b.getAttribute('data-key') === key;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (!info.tag) return;
+    info.tag.innerHTML = '<span class="tag ' + (item.type === 'p0' ? 'soft-p0' : 'soft-p1') + '">' + item.tag + '</span>';
+    info.title.textContent = item.title;
+    info.desc.textContent = item.desc;
+    info.why.textContent = item.why;
+    info.scope.textContent = item.scope;
+    info.stage.textContent = item.stage;
+    info.exit.textContent = item.exit;
+  }
+
+  bubbles.forEach(function (b) {
+    b.addEventListener('click', function () { selectBubble(b.getAttribute('data-key')); });
+  });
+
+  /* sticky nav scroll spy */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.topnav a'));
+  var sections = navLinks.map(function (a) {
+    var id = a.getAttribute('href');
+    return { link: a, el: id && id.length > 1 ? document.querySelector(id) : null };
+  }).filter(function (x) { return x.el; });
+
+  function updateNav() {
+    var y = window.scrollY + 140;
+    var current = sections[0];
+    sections.forEach(function (s) {
+      if (s.el.offsetTop <= y) current = s;
+    });
+    navLinks.forEach(function (a) { a.classList.toggle('active', current && a === current.link); });
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () { updateNav(); ticking = false; });
+  }, { passive: true });
+  updateNav();
+
+  /* reveal sections */
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.04 });
+    reveals.forEach(function (el) { io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>
