@@ -76,6 +76,8 @@ const filters = reactive({
   request_id: (route.query.request_id ? String(route.query.request_id).trim() : undefined) as
     | string
     | undefined,
+  // 成本来源（盈亏页「去看这批账单」跳转带 cost_source=none）
+  cost_source: (route.query.cost_source ? String(route.query.cost_source) : undefined) as string | undefined,
   range: null as [string, string] | null,
 })
 
@@ -100,6 +102,7 @@ const paramKeyMap: Record<string, string> = {
   model: 'Model',
   status: 'Status',
   request_id: 'RequestID',
+  cost_source: 'CostSource',
 }
 
 function buildParams(extra: Record<string, unknown> = {}): Record<string, unknown> {
@@ -287,10 +290,37 @@ const activeTags = computed(() => {
   if (filters.user_id) out.push({ key: 'user_id', label: `用户: ${userName.value || filters.user_id}` })
   if (filters.token_id) out.push({ key: 'token_id', label: `密钥: ${tokenTagLabel(filters.token_id)}` })
   if (filters.model) out.push({ key: 'model', label: `模型: ${filters.model}` })
-  if (filters.status) out.push({ key: 'status', label: `状态: ${filters.status === 'completed' ? '成功' : '失败'}` })
+  if (filters.status) out.push({ key: 'status', label: `状态: ${statusLabel(filters.status)}` })
   if (filters.request_id) out.push({ key: 'request_id', label: `请求 ID: ${filters.request_id}` })
+  if (filters.cost_source) out.push({ key: 'cost_source', label: `成本来源: ${costSourceLabel(filters.cost_source)}` })
   return out
 })
+
+function statusLabel(s: string): string {
+  switch (s) {
+    case 'completed':
+      return '成功'
+    case 'upstream_error':
+      return '上游错误'
+    case 'unpriced':
+      return '未定价'
+    default:
+      return '失败'
+  }
+}
+
+function costSourceLabel(s: string): string {
+  switch (s) {
+    case 'ledger':
+      return '账本实付'
+    case 'amortized':
+      return '订阅摊销'
+    case 'none':
+      return '无成本口径'
+    default:
+      return s
+  }
+}
 
 // 关闭单个筛选标签（被 watch 监听的字段变化后自动重载）
 function clearTag(key: string) {
@@ -314,13 +344,16 @@ function clearTag(key: string) {
       filters.request_id = undefined
       requestIdInput.value = ''
       break
+    case 'cost_source':
+      filters.cost_source = undefined
+      break
   }
 }
 
 // ===== G4：筛选条件写回 URL（刷新 / 分享 / 后退结果一致）=====
 // 只写「可还原」的六项；旧链接里的 channel_key_id / channel_id 等已下线参数一律不读不写
 // （不带进请求，后端不会因为旧参数报 400/500）。
-const QUERY_KEYS = ['user_id', 'token_id', 'model', 'status', 'request_id', 'from', 'to'] as const
+const QUERY_KEYS = ['user_id', 'token_id', 'model', 'status', 'request_id', 'cost_source', 'from', 'to'] as const
 
 function desiredQuery(): Record<string, string> {
   const q: Record<string, string> = {}
@@ -329,6 +362,7 @@ function desiredQuery(): Record<string, string> {
   if (filters.model) q.model = filters.model
   if (filters.status) q.status = filters.status
   if (filters.request_id) q.request_id = filters.request_id
+  if (filters.cost_source) q.cost_source = filters.cost_source
   if (filters.range) {
     q.from = filters.range[0]
     q.to = filters.range[1]
@@ -360,6 +394,7 @@ watch(
     model: filters.model,
     status: filters.status,
     request_id: filters.request_id,
+    cost_source: filters.cost_source,
     range: filters.range,
   }),
   () => {
@@ -385,6 +420,8 @@ watch(
       filters.request_id = nextRid || undefined
       requestIdInput.value = nextRid
     }
+    const nextCost = typeof q.cost_source === 'string' && q.cost_source ? q.cost_source : undefined
+    if (nextCost !== filters.cost_source) filters.cost_source = nextCost
   },
 )
 
@@ -396,6 +433,7 @@ function reset() {
     filters.model ||
     filters.status ||
     filters.request_id ||
+    filters.cost_source ||
     filters.range
   )
   filters.user_id = undefined
@@ -403,6 +441,7 @@ function reset() {
   filters.model = undefined
   filters.status = undefined
   filters.request_id = undefined
+  filters.cost_source = undefined
   requestIdInput.value = ''
   filters.range = null
   if (!wasActive) {
@@ -804,6 +843,19 @@ function creditLines(row: AdminBillingItem): string[] {
         <!-- 归因 / 成本来源：成本侧字段（CostSource / UpstreamAccount）在开发者端属敏感键，
              开发者端整列不渲染（Spec P08 负向断言：无 Cost / CostSource / UpstreamAccount）。 -->
         <el-table-column v-if="hasAttribution && !isSelf" label="归因 / 成本来源" min-width="180">
+          <template #header>
+            <ColumnFilter
+              label="归因 / 成本来源"
+              :active="!!filters.cost_source"
+              @clear="() => (filters.cost_source = undefined)"
+            >
+              <el-select v-model="filters.cost_source" placeholder="成本来源" clearable size="small">
+                <el-option label="账本实付 (ledger)" value="ledger" />
+                <el-option label="订阅摊销 (amortized)" value="amortized" />
+                <el-option label="无成本口径 (none)" value="none" />
+              </el-select>
+            </ColumnFilter>
+          </template>
           <template #default="{ row }">
             <div class="t-time">
               <span class="t-date">
@@ -858,12 +910,13 @@ function creditLines(row: AdminBillingItem): string[] {
                 <el-option label="成功" value="completed" />
                 <el-option label="失败" value="failed" />
                 <el-option label="上游错误" value="upstream_error" />
+                <el-option label="未定价" value="unpriced" />
               </el-select>
             </ColumnFilter>
           </template>
           <template #default="{ row }">
             <span :class="['st', row.Status === 'completed' ? 'st-ok' : 'st-fail']">
-              {{ row.Status === 'completed' ? '成功' : row.Status === 'upstream_error' ? '上游错误' : '失败' }}
+              {{ statusLabel(row.Status) }}
             </span>
           </template>
         </el-table-column>        <!-- 积分 -->
@@ -894,7 +947,7 @@ function creditLines(row: AdminBillingItem): string[] {
           <div class="bc-head">
             <span class="bc-time">{{ fmtDate(row.CallTime) }} {{ fmtTime(row.CallTime) }}</span>
             <span :class="['st', row.Status === 'completed' ? 'st-ok' : 'st-fail']">
-              {{ row.Status === 'completed' ? '成功' : row.Status === 'upstream_error' ? '上游错误' : '失败' }}
+              {{ statusLabel(row.Status) }}
             </span>
           </div>
           <div class="bc-line">
